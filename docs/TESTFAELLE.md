@@ -162,7 +162,7 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-15.2 | Unit (XCTest bzw. Vitest) | Fixture aus TC-09.1 | Identische Kennzahlen wie Web | ⬜ |
 | TC-15.3 | Manuell | Flugmodus | Letzte Daten und Offline-Hinweis | ⬜ |
 
-## MW-16 – Windows-Installationspaket (MSI) (Issue folgt)
+## MW-16 – Windows-Installationspaket (MSI) ([#18](https://github.com/UweHenker/MeinWetter/issues/18))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|

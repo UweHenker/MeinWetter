@@ -6,7 +6,7 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ## 12.12.2026 – MW-16: Windows-Installationspaket (MSI)
 
-**Bearbeitet:** MW-16 (Issue folgt), Branch `claude/project-thread-yyur8v`
+**Bearbeitet:** MW-16 (#18), Branch `claude/project-thread-yyur8v`
 
 **Erledigt**
 - Starter `installer/windows/launcher` (Go, ohne Fremdabhängigkeiten): bettet den Vite-Build ein, lauscht nur auf `127.0.0.1:47321`, öffnet den Standardbrowser, erkennt eine laufende Instanz und lässt sich mit `--stop` beenden. Schutz vor DNS-Rebinding (Host-Prüfung) und vor fremdem Stopp (eigener Header).
@@ -31,7 +31,6 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 **Probleme / Offene Punkte**
 - Das MSI ist nicht signiert; Windows SmartScreen zeigt beim ersten Start eine Warnung („Weitere Informationen“ → „Trotzdem ausführen“).
-- Issue MW-16 muss noch in GitHub angelegt werden.
 
 **Nächste Schritte**
 - Workflow-Lauf prüfen, MSI-Artefakt manuell testen (TC-16.9, TC-16.10).

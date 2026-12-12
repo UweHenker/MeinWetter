@@ -65,7 +65,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-13 (#13)](https://github.com/UweHenker/MeinWetter/issues/13) | PWA: Installation auf dem iPhone-Home-Bildschirm und Offline-Betrieb | M4 – iPhone & Betrieb |
 | [MW-14 (#14)](https://github.com/UweHenker/MeinWetter/issues/14) | Deployment, Info-Seite und Datenschutzhinweis | M4 – iPhone & Betrieb |
 | [MW-15 (#15)](https://github.com/UweHenker/MeinWetter/issues/15) | iPhone-App: Architekturentscheidung (Capacitor vs. SwiftUI) und Prototyp | M5 – Native iPhone-App |
-| MW-16 (Issue folgt) | Windows-Installationspaket (MSI) | M4 – iPhone & Betrieb |
+| [MW-16 (#18)](https://github.com/UweHenker/MeinWetter/issues/18) | Windows-Installationspaket (MSI) | M4 – iPhone & Betrieb |
 
 Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
 MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
