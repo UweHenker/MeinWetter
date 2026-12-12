@@ -20,10 +20,10 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-02.1 | Integration | Previous Runs, Berlin, gestern, `temperature_2m_previous_day1` | 24 nicht-leere Stundenwerte | ⬜ |
-| TC-02.2 | Integration | Bright Sky, Berlin, gestern | ≥ 24 Stundenwerte mit Quelle/Station | ⬜ |
-| TC-02.3 | Integration | Bright Sky, Wien | Dokumentiertes Verhalten (keine oder weit entfernte Station) | ⬜ |
-| TC-02.4 | Unit | Alle Fixtures gegen die Schemas parsen | Keine Validierungsfehler | ⬜ |
+| TC-02.1 | Integration | Previous Runs, Berlin, gestern, `temperature_2m_previous_day1` | 24 nicht-leere Stundenwerte | ✅ 12.12.2026 (live und Fixture, `npm run test:live`) |
+| TC-02.2 | Integration | Bright Sky, Berlin, gestern | ≥ 24 Stundenwerte mit Quelle/Station | ✅ 12.12.2026 (25 Werte, Station Berlin-Friedrichshain/Spree) |
+| TC-02.3 | Integration | Bright Sky, Wien | Dokumentiertes Verhalten (keine oder weit entfernte Station) | ✅ 12.12.2026 (SYNOP-Station Wien/Hohe Warte 4,7 km, lückenhaft; ADR 001) |
+| TC-02.4 | Unit | Alle Fixtures gegen die Schemas parsen | Keine Validierungsfehler | ✅ 12.12.2026 (tests/unit/fixtures.test.ts) |
 | TC-02.5 | Unit | Gleiche URL zweimal in 15 min, dann nach 16 min | 2 Requests insgesamt; gleichzeitige Anfragen ergeben 1 Request | ✅ 12.12.2026 |
 | TC-02.6 | Unit | Zwei Anfragen gleichzeitig an denselben Host | Zweite startet ≥ 250 ms nach der ersten; andere Hosts unabhängig | ✅ 12.12.2026 |
 | TC-02.7 | Unit | Antwort 429, 429, 200 | Erfolg nach 2 Wiederholungen mit wachsender Wartezeit; `Retry-After` wird beachtet | ✅ 12.12.2026 |

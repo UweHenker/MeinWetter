@@ -4,6 +4,38 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 12.12.2026 – MW-02 (Teil 2): Echte Abrufe, Fixtures, Schemas, ADR
+
+**Bearbeitet:** MW-02 (#2), Branch `claude/project-thread-0kkmx8`
+
+**Erledigt**
+- Echte Abrufe für Berlin und Wien (Tag 11.12.2026) bei Previous Runs API, Historical Forecast API und Bright Sky; Vorhersage Berlin 7 Tage im Forecast-Format. Alle Antworten als Fixtures unter `tests/fixtures/` mit Herkunftstabelle.
+- Zod-Schemas für Open-Meteo (Antwort und Fehler, gleiche Array-Längen) und Bright Sky (`weather`, `sources`) in `src/core/schemas`.
+- ADR 001 fertig: Entscheidung je Zweck, Abdeckung, Verfügbarkeit von „gestern“, Variablen-Tabelle mit Einheiten und Bezugszeitraum, Lizenz/Attribution, Limits, Hosts.
+- Live-Tests `npm run test:live` (TC-02.1 bis TC-02.3) und Skript `npm run fixtures:abrufen`.
+- 429-Vermutung geprüft und bestätigt: erste eigene Anfrage an `api.open-meteo.com` bekam 429 mit `X-RateLimit-Remaining: 0.0` von 10.000/Tag; andere Open-Meteo-Hosts antworteten teils normal. Ursache sind geteilte, wechselnde Ausgangs-IPs.
+
+**Entscheidungen**
+- Ist-Wetter: Bright Sky in Deutschland, sonst und bei Lücken die Historical Forecast API (als Modellanalyse gekennzeichnet).
+- Fixtures bleiben rohes JSON; Unit-Tests rufen nie echte APIs auf.
+- Die Vorhersage-Fixture stammt vom Host der Previous Runs API (gleiches Format, neuester Lauf), weil `api.open-meteo.com` gesperrt war.
+
+**Testergebnisse**
+- TC-02.1 ✅ live und Fixture (24 Werte, keine `null`)
+- TC-02.2 ✅ live (25 Werte, Station Berlin-Friedrichshain/Spree)
+- TC-02.3 ✅ live (Wien: SYNOP-Station Hohe Warte, 4,7 km, Lücken bei Niederschlag und Böen)
+- TC-02.4 ✅ alle 8 Fixtures valide
+- Unit-Tests, Lint, Typecheck, Formatierung und Build grün
+
+**Probleme / Offene Punkte**
+- `api.open-meteo.com` war den ganzen Tag gesperrt (Tageskontingent der geteilten IP). Die Vorhersage-Fixture später gegen eine Antwort dieses Hosts tauschen.
+- Modellabdeckung der Previous Runs API prüft MW-07.
+
+**Nächste Schritte**
+- MW-04 Open-Meteo-Client auf Basis der Fixtures.
+
+---
+
 ## 12.12.2026 – MW-03: Standort
 
 **Bearbeitet:** MW-03 (#3), Branch `mw-03-standort`
