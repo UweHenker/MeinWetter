@@ -4,6 +4,32 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 12.12.2026 – MW-09: Vergleichs-Engine
+
+**Bearbeitet:** MW-09 (#9), Branch `mw-09-vergleich`
+
+**Erledigt**
+- `src/core/vergleich`: `hourlyDeviation`, `metrics` (Bias, MAE, RMSE, größte Abweichung mit Stunde, n, fehlend), `niederschlagKategorien` (Treffer, Fehlalarm, verpasst, korrekt trocken, Anteil richtig; Schwelle 0,1 mm/h konfigurierbar), `ampel` (Temperatur < 1 K grün, bis 2,5 K gelb, darüber rot; Schwellen konfigurierbar) und `dailySummary` (Tmax, Tmin, Tagesmittel, Niederschlagssumme, max. Wind und Böe, jeweils Vorhersage, Ist, Differenz, fehlende Stunden).
+- Tagesgrenzen nach der Ortszeit des Standorts über `Intl` (`lokalesDatum`, `tagesbeginn`, `stundenProTag`), ohne DOM-APIs.
+- `fast-check` als Entwicklungsabhängigkeit für den Property-Test.
+
+**Entscheidungen**
+- Tageswerte werden nur über Stunden gebildet, in denen Vorhersage **und** Ist vorliegen, damit beide Seiten über dieselben Stunden aggregiert werden. Die Zahl der fehlenden Stunden wird je Größe ausgewiesen.
+- Bei gleich großen Abweichungen gilt die erste Stunde als Maximum.
+- Die Engine arbeitet mit einem eigenen, quellenunabhängigen Format (`VergleichsStunde`); die Abbildung der API-Antworten folgt in MW-07/MW-08.
+
+**Testergebnisse**
+- TC-09.1 bis TC-09.9 ✅ (16 Tests in `src/core/vergleich`, Abdeckung 100 %)
+- Lint, Typecheck, Formatierung und Build grün
+
+**Probleme / Offene Punkte**
+- Noch nicht mit echten API-Daten geprüft (wartet auf MW-02 Teil 2 mit Netzzugang).
+
+**Nächste Schritte**
+- MW-10 (Rückblick-Ansicht) bzw. MW-07/MW-08, sobald MW-02 abgeschlossen ist.
+
+---
+
 ## 12.12.2026 – MW-01: Projekt-Setup und CI
 
 **Bearbeitet:** MW-01 (#1), Branch `mw-01-setup`
