@@ -46,12 +46,12 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-04.1 | Unit | Fixture Berlin, 7 Tage | 168 Stundenwerte, 7 Tageswerte, Typen korrekt | ⬜ |
-| TC-04.2 | Unit | URL-Aufbau prüfen | Query enthält alle Variablen, `timezone=auto` | ⬜ |
-| TC-04.3 | Unit | HTTP 400 mit `{"error":true,"reason":"Latitude must be in range"}` | `ApiError` mit diesem Grund | ⬜ |
-| TC-04.4 | Unit | `fetch` wirft TypeError | `NetworkError` | ⬜ |
-| TC-04.5 | Unit (Fake-Timer) | 2 Aufrufe in 15 min, dritter nach 16 min | 2 `fetch`-Aufrufe insgesamt | ⬜ |
-| TC-04.6 | Unit | Standort Tokio, Gerät in `Europe/Berlin` | Erste Stunde = 00:00 Ortszeit Tokio | ⬜ |
+| TC-04.1 | Unit | Fixture Berlin, 7 Tage | 168 Stundenwerte, 7 Tageswerte, Typen korrekt | ✅ 12.12.2026 |
+| TC-04.2 | Unit | URL-Aufbau prüfen | Query enthält alle Variablen, `timezone=auto` | ✅ 12.12.2026 |
+| TC-04.3 | Unit | HTTP 400 mit `{"error":true,"reason":"Latitude must be in range"}` | `ApiError` mit diesem Grund | ✅ 12.12.2026 |
+| TC-04.4 | Unit | `fetch` wirft TypeError | `NetworkError` | ✅ 12.12.2026 |
+| TC-04.5 | Unit (Fake-Timer) | 2 Aufrufe in 15 min, dritter nach 16 min | 2 `fetch`-Aufrufe insgesamt | ✅ 12.12.2026 |
+| TC-04.6 | Unit | Standort Tokio, Gerät in `Europe/Berlin` | Erste Stunde = 00:00 Ortszeit Tokio | ✅ 12.12.2026 |
 
 ## MW-05 – Vorhersage-Ansicht (aktuell, stündlich, 7 Tage) ([#5](https://github.com/UweHenker/MeinWetter/issues/5))
 

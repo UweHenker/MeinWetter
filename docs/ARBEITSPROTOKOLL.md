@@ -4,6 +4,34 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 12.12.2026 – MW-04: Open-Meteo-Client für die Vorhersage
+
+**Bearbeitet:** MW-04 (#4), Branch `claude/project-thread-0kkmx8-mw-04` (baut auf MW-02 Teil 2 auf)
+
+**Erledigt**
+- `src/core/vorhersage`: `forecastUrl`, `fetchForecast`, `parseForecast` mit den 11 Stunden- und 7 Tagesvariablen, `timezone=auto`, `forecast_days` 1 bis 16 (Standard 7), optional `models`.
+- Antwort wird per Zod-Schema geprüft und in ein internes Modell übersetzt: jede Stunde mit UTC-Zeitpunkt und Ortszeit des Standorts, Tage mit lokalem Datum, Sonnenauf- und -untergang. Fehlende Werte bleiben `null`.
+- Neuer Fehlertyp `AntwortFormatError` (deutsche Meldung) für Antworten, die nicht zum Schema passen; `{"error": true}` ergibt `ApiError`.
+- `lokaleZeitZuUtc` in `src/core/vergleich/zeit.ts` (doppelte Stunde: frühere Deutung, Sommerzeit-Lücke: nach vorn).
+
+**Entscheidungen**
+- UTC-Zeitpunkte werden von der ersten Stunde in Stundenschritten berechnet, weil Open-Meteo lückenlose UTC-Stunden in Ortszeit beschriftet; so bleiben 23- und 25-Stunden-Tage eindeutig.
+- Koordinaten werden in der URL auf 4 Nachkommastellen gerundet (etwa 11 m), damit der 15-Minuten-Cache bei minimal anderen GPS-Werten greift.
+- Cache, Drosselung und Wiederholungen kommen aus dem gemeinsamen HTTP-Client (MW-02 Teil 1).
+
+**Testergebnisse**
+- TC-04.1 bis TC-04.6 ✅ (TC-04.6 mit synthetischer Tokio-Antwort, weil `api.open-meteo.com` gesperrt war)
+- Abdeckung `src/core/vorhersage/client.ts`: 100 % Zeilen, 94 % Zweige
+- 106 Unit-Tests grün; Lint, Typecheck, Formatierung und Build grün
+
+**Probleme / Offene Punkte**
+- Tokio-Fixture als echte Antwort nachziehen (`npm run fixtures:abrufen` lädt sie mit).
+
+**Nächste Schritte**
+- MW-05 Vorhersage-Ansicht auf Basis von `fetchForecast`.
+
+---
+
 ## 12.12.2026 – MW-02 (Teil 2): Echte Abrufe, Fixtures, Schemas, ADR
 
 **Bearbeitet:** MW-02 (#2), Branch `claude/project-thread-0kkmx8`

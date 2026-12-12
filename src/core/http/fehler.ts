@@ -27,6 +27,17 @@ export class ApiError extends Error {
   }
 }
 
+/** Die Antwort kam an, passt aber nicht zum erwarteten Format (Schema-Prüfung fehlgeschlagen). */
+export class AntwortFormatError extends Error {
+  override readonly name = 'AntwortFormatError';
+  constructor(
+    readonly url: string,
+    readonly details: string,
+  ) {
+    super('Der Wetterdienst hat unerwartete Daten geliefert. Bitte später erneut versuchen.');
+  }
+}
+
 /** `minute`/`stunde`: kurzfristig, ein späterer Versuch hilft. `tag`/`monat`: Kontingent erschöpft. */
 export type RateLimitScope = 'minute' | 'stunde' | 'tag' | 'monat' | 'unbekannt';
 
