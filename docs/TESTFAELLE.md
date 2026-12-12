@@ -34,12 +34,12 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-03.1 | E2E | Playwright-Geolocation 52.52/13.405, „Mein Standort“ | Anzeige „52,5200, 13,4050“, Standort aktiv | ⬜ |
-| TC-03.2 | E2E | Berechtigung verweigert | Meldung sichtbar, Suchfeld fokussiert | ⬜ |
-| TC-03.3 | E2E (Mock) | Suche „Münch“ | Treffer „München, Bayern, Deutschland“ | ⬜ |
-| TC-03.4 | Unit | Breite 90, -90, 90.0001; Länge 180, -180.0001; „abc“ | gültig, gültig, ungültig; gültig, ungültig; ungültig | ⬜ |
-| TC-03.5 | E2E | Standort wählen, Seite neu laden | Gleicher Standort aktiv | ⬜ |
-| TC-03.6 | E2E | 11. Favorit hinzufügen | Hinweis auf Limit, Liste bleibt bei 10 | ⬜ |
+| TC-03.1 | E2E | Playwright-Geolocation 52.52/13.405, „Mein Standort“ | Anzeige „52,5200, 13,4050“, Standort aktiv | ✅ 12.12.2026 (Chromium lokal; iPhone/WebKit in CI) |
+| TC-03.2 | E2E | Berechtigung verweigert | Meldung sichtbar, Suchfeld fokussiert | ✅ 12.12.2026 (Chromium lokal; iPhone/WebKit in CI) |
+| TC-03.3 | E2E (Mock) | Suche „Münch“ | Treffer „München, Bayern, Deutschland“ | ✅ 12.12.2026 (Chromium lokal; iPhone/WebKit in CI) |
+| TC-03.4 | Unit | Breite 90, -90, 90.0001; Länge 180, -180.0001; „abc“ | gültig, gültig, ungültig; gültig, ungültig; ungültig | ✅ 12.12.2026 (Unit + E2E) |
+| TC-03.5 | E2E | Standort wählen, Seite neu laden | Gleicher Standort aktiv | ✅ 12.12.2026 (Chromium lokal; iPhone/WebKit in CI) |
+| TC-03.6 | E2E | 11. Favorit hinzufügen | Hinweis auf Limit, Liste bleibt bei 10 | ✅ 12.12.2026 (Chromium lokal; iPhone/WebKit in CI) |
 | TC-03.7 | Manuell | iPhone Safari, „Mein Standort“ | iOS-Berechtigungsdialog, Standort korrekt | ⬜ |
 
 ## MW-04 – Open-Meteo-Client für die Vorhersage ([#4](https://github.com/UweHenker/MeinWetter/issues/4))

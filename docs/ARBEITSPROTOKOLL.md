@@ -4,6 +4,34 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 12.12.2026 – MW-03: Standort
+
+**Bearbeitet:** MW-03 (#3), Branch `mw-03-standort`
+
+**Erledigt**
+- `src/core/standort`: Koordinatenprüfung (Dezimalpunkt und -komma, Bereichsgrenzen), Anzeige mit 4 Nachkommastellen, Ortssuche über die Open-Meteo Geocoding API (`language=de`, über den gemeinsamen HTTP-Client mit Cache und Drosselung), GPS-Abfrage mit 10 s Timeout und deutschen Fehlermeldungen, letzter Standort und bis zu 10 Favoriten im lokalen Speicher.
+- Browser-APIs (`localStorage`, `navigator.geolocation`, `fetch`) werden nur in `src/ui/dienste.ts` angebunden und in den Kern hineingereicht.
+- Oberfläche „Standort“: Mein Standort, Ortssuche mit Treffern (Ort, Region, Land), Koordinateneingabe, Favoriten mit Limit-Hinweis, Datenschutzhinweis.
+
+**Entscheidungen**
+- Die Suche startet ab 2 Zeichen, 300 ms nach der letzten Eingabe; veraltete Antworten werden verworfen.
+- Ist `localStorage` gesperrt (z. B. privater Modus), arbeitet die App mit einem flüchtigen Speicher weiter.
+- TC-03.2 stellt die Verweigerung im E2E-Test per Init-Skript nach, damit das Ergebnis nicht vom Berechtigungsverhalten des Browsers abhängt.
+
+**Testergebnisse**
+- TC-03.4 ✅ Unit und E2E
+- TC-03.1, TC-03.2, TC-03.3, TC-03.5, TC-03.6 ✅ E2E lokal in Chromium (9/9); iPhone/WebKit läuft in der CI
+- 77 Unit-Tests grün; Lint, Typecheck, Formatierung und Build grün
+- TC-03.7 ⬜ manuell auf dem iPhone, braucht HTTPS-Deployment (MW-14)
+
+**Probleme / Offene Punkte**
+- Die echte Geocoding-API ist in dieser Sitzung gesperrt; die Ortssuche ist nur mit gemockten Antworten getestet.
+
+**Nächste Schritte**
+- MW-02 Teil 2 und MW-04 in einer Sitzung mit Netzfreigabe.
+
+---
+
 ## 12.12.2026 – MW-02 (Teil 1): HTTP 429 bei Open-Meteo, Ratenbegrenzung
 
 **Bearbeitet:** MW-02 (#2), Branch `mw-02-ratenbegrenzung`
