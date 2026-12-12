@@ -95,15 +95,15 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-09.1 | Unit | V = [10, 12, 14], I = [11, 12, 12] | Abw. [-1, 0, 2]; Bias 0,333; MAE 1,000; RMSE 1,291; Max 2 in Stunde 3 | ⬜ |
-| TC-09.2 | Unit | Identische Reihen | Alle Kennzahlen 0, Ampel grün | ⬜ |
-| TC-09.3 | Unit | I[1] = null | n = 2, fehlend = 1, keine NaN | ⬜ |
-| TC-09.4 | Unit | Niederschlag V = [0, 0.5, 2, 0], I = [0, 0, 1.5, 0.3] | Treffer 1, Fehlalarm 1, verpasst 1, korrekt trocken 1, Anteil richtig 50 % | ⬜ |
-| TC-09.5 | Unit | Tagessumme Niederschlag V = 2,5 mm, I = 1,8 mm | Differenz +0,7 mm | ⬜ |
-| TC-09.6 | Unit | 29.03.2026 und 25.10.2026, Europe/Berlin | 23 bzw. 25 Stunden im Tag | ⬜ |
-| TC-09.7 | Unit | Leere Reihen | Ergebnis „keine Daten“, keine Exception | ⬜ |
-| TC-09.8 | Property | Zufällige Reihen (fast-check) | \|Bias\| ≤ MAE ≤ RMSE immer | ⬜ |
-| TC-09.9 | Unit | Temperatur-MAE 0,9 / 1,8 / 3,0 | grün / gelb / rot | ⬜ |
+| TC-09.1 | Unit | V = [10, 12, 14], I = [11, 12, 12] | Abw. [-1, 0, 2]; Bias 0,333; MAE 1,000; RMSE 1,291; Max 2 in Stunde 3 | ✅ 12.12.2026 |
+| TC-09.2 | Unit | Identische Reihen | Alle Kennzahlen 0, Ampel grün | ✅ 12.12.2026 |
+| TC-09.3 | Unit | I[1] = null | n = 2, fehlend = 1, keine NaN | ✅ 12.12.2026 |
+| TC-09.4 | Unit | Niederschlag V = [0, 0.5, 2, 0], I = [0, 0, 1.5, 0.3] | Treffer 1, Fehlalarm 1, verpasst 1, korrekt trocken 1, Anteil richtig 50 % | ✅ 12.12.2026 |
+| TC-09.5 | Unit | Tagessumme Niederschlag V = 2,5 mm, I = 1,8 mm | Differenz +0,7 mm | ✅ 12.12.2026 |
+| TC-09.6 | Unit | 29.03.2026 und 25.10.2026, Europe/Berlin | 23 bzw. 25 Stunden im Tag | ✅ 12.12.2026 |
+| TC-09.7 | Unit | Leere Reihen | Ergebnis „keine Daten“, keine Exception | ✅ 12.12.2026 |
+| TC-09.8 | Property | Zufällige Reihen (fast-check) | \|Bias\| ≤ MAE ≤ RMSE immer | ✅ 12.12.2026 (fast-check, 500 Läufe) |
+| TC-09.9 | Unit | Temperatur-MAE 0,9 / 1,8 / 3,0 | grün / gelb / rot | ✅ 12.12.2026 |
 
 ## MW-10 – Rückblick-Ansicht: Vorhersage von gestern vs. Realität ([#10](https://github.com/UweHenker/MeinWetter/issues/10))
 
