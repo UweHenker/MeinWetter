@@ -32,6 +32,23 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 12.12.2026 – MW-16: Testergebnisse nachgetragen
+
+**Bearbeitet:** MW-16 (#18)
+
+**Erledigt**
+- Ergebnisse des Workflows `MSI` (Lauf 48972534375) und des manuellen Installationstests eingetragen.
+
+**Testergebnisse**
+- TC-16.5 bis TC-16.8 ✅ im Workflow `MSI` auf `windows-latest`: Installation, Startmenü, Apps & Features, HTTP 200 auf localhost, nur 127.0.0.1, zweiter Start, Deinstallation.
+- TC-16.9 ✅ manuell: Der Nutzer hat das MSI per Doppelklick auf seinem Windows-Rechner installiert; die Installation hat funktioniert.
+- TC-16.10 ⬜ Upgrade bei laufendem Starter; erst mit der nächsten Version (z. B. 0.2.0) prüfbar.
+
+**Nächste Schritte**
+- TC-16.10 beim ersten Versionssprung prüfen.
+
+---
+
 ## 12.12.2026 – MW-02 (Teil 1): HTTP 429 bei Open-Meteo, Ratenbegrenzung
 
 **Bearbeitet:** MW-02 (#2), Branch `mw-02-ratenbegrenzung`
