@@ -1,0 +1,163 @@
+# Testfallkatalog – MeinWetter
+
+Alle Testfälle zu den Issues. **Quelle der Wahrheit ist das jeweilige Issue**; diese Datei wird bei Änderungen mitgepflegt.
+
+Arten: *Unit* (Vitest, `src/core`), *E2E* (Playwright, mit gemockten APIs, sofern „Mock“), *Integration* (echte API), *Manuell* (Ergebnis im Arbeitsprotokoll festhalten), *CI*.
+
+Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
+
+## MW-01 – Projekt-Setup, Tooling und CI ([#1](https://github.com/UweHenker/MeinWetter/issues/1))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-01.1 | Build | Frischer Clone → `npm ci` → `npm run build` | Exit-Code 0, `dist/index.html` existiert | ⬜ |
+| TC-01.2 | Unit | `npm test` | Beispieltest grün | ⬜ |
+| TC-01.3 | E2E | App öffnen | Titel „MeinWetter“ sichtbar | ⬜ |
+| TC-01.4 | Statisch | Datei in `src/core` importiert `react` → `npm run lint` | Lint schlägt mit Architekturregel fehl | ⬜ |
+| TC-01.5 | CI | PR mit absichtlich fehlschlagendem Test | CI-Check rot | ⬜ |
+
+## MW-02 – Spike: Datenquellen für Vorhersage, Vorhersage von gestern und Ist-Wetter ([#2](https://github.com/UweHenker/MeinWetter/issues/2))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-02.1 | Integration | Previous Runs, Berlin, gestern, `temperature_2m_previous_day1` | 24 nicht-leere Stundenwerte | ⬜ |
+| TC-02.2 | Integration | Bright Sky, Berlin, gestern | ≥ 24 Stundenwerte mit Quelle/Station | ⬜ |
+| TC-02.3 | Integration | Bright Sky, Wien | Dokumentiertes Verhalten (keine oder weit entfernte Station) | ⬜ |
+| TC-02.4 | Unit | Alle Fixtures gegen die Schemas parsen | Keine Validierungsfehler | ⬜ |
+
+## MW-03 – Standort: GPS, Ortssuche, manuelle Koordinaten und Favoriten ([#3](https://github.com/UweHenker/MeinWetter/issues/3))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-03.1 | E2E | Playwright-Geolocation 52.52/13.405, „Mein Standort“ | Anzeige „52,5200, 13,4050“, Standort aktiv | ⬜ |
+| TC-03.2 | E2E | Berechtigung verweigert | Meldung sichtbar, Suchfeld fokussiert | ⬜ |
+| TC-03.3 | E2E (Mock) | Suche „Münch“ | Treffer „München, Bayern, Deutschland“ | ⬜ |
+| TC-03.4 | Unit | Breite 90, -90, 90.0001; Länge 180, -180.0001; „abc“ | gültig, gültig, ungültig; gültig, ungültig; ungültig | ⬜ |
+| TC-03.5 | E2E | Standort wählen, Seite neu laden | Gleicher Standort aktiv | ⬜ |
+| TC-03.6 | E2E | 11. Favorit hinzufügen | Hinweis auf Limit, Liste bleibt bei 10 | ⬜ |
+| TC-03.7 | Manuell | iPhone Safari, „Mein Standort“ | iOS-Berechtigungsdialog, Standort korrekt | ⬜ |
+
+## MW-04 – Open-Meteo-Client für die Vorhersage ([#4](https://github.com/UweHenker/MeinWetter/issues/4))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-04.1 | Unit | Fixture Berlin, 7 Tage | 168 Stundenwerte, 7 Tageswerte, Typen korrekt | ⬜ |
+| TC-04.2 | Unit | URL-Aufbau prüfen | Query enthält alle Variablen, `timezone=auto` | ⬜ |
+| TC-04.3 | Unit | HTTP 400 mit `{"error":true,"reason":"Latitude must be in range"}` | `ApiError` mit diesem Grund | ⬜ |
+| TC-04.4 | Unit | `fetch` wirft TypeError | `NetworkError` | ⬜ |
+| TC-04.5 | Unit (Fake-Timer) | 2 Aufrufe in 15 min, dritter nach 16 min | 2 `fetch`-Aufrufe insgesamt | ⬜ |
+| TC-04.6 | Unit | Standort Tokio, Gerät in `Europe/Berlin` | Erste Stunde = 00:00 Ortszeit Tokio | ⬜ |
+
+## MW-05 – Vorhersage-Ansicht (aktuell, stündlich, 7 Tage) ([#5](https://github.com/UweHenker/MeinWetter/issues/5))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-05.1 | E2E (Mock) | Fixture laden | 48 Stundenkacheln, 7 Tageszeilen | ⬜ |
+| TC-05.2 | Unit | WMO-Code 61; Code 999 | „Leichter Regen“; „Unbekannt“ | ⬜ |
+| TC-05.3 | E2E | Viewport 360×740 | `scrollWidth` ≤ 360 | ⬜ |
+| TC-05.4 | E2E (Mock) | API antwortet nach 3 s | Ladeindikator sichtbar | ⬜ |
+| TC-05.5 | E2E (Mock) | API-Fehler, dann Klick auf „Erneut versuchen“ | Meldung, danach Daten sichtbar | ⬜ |
+| TC-05.6 | E2E | DOM prüfen | Attribution und Modellname vorhanden | ⬜ |
+| TC-05.7 | Unit | 12.5 formatieren | „12,5“ | ⬜ |
+
+## MW-06 – Wettermodell-Auswahl und Einheiten ([#6](https://github.com/UweHenker/MeinWetter/issues/6))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-06.1 | Unit | Modell ICON-D2 | URL enthält `models=icon_d2` | ⬜ |
+| TC-06.2 | Unit/E2E | ICON-D2-Fixture mit `null` ab Stunde 49 | Hinweis „keine Daten für dieses Modell“, keine 0-Werte | ⬜ |
+| TC-06.3 | Unit | °C→°F: 0, 20, -40 | 32, 68, -40 | ⬜ |
+| TC-06.4 | Unit | km/h→m/s: 36 | 10 | ⬜ |
+| TC-06.5 | E2E | Einstellungen ändern, neu laden | Einstellungen erhalten | ⬜ |
+
+## MW-07 – Vorhersage von gestern abrufen (Previous Runs API) ([#7](https://github.com/UweHenker/MeinWetter/issues/7))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-07.1 | Unit | D = 2026-12-11, N = 1 | URL: `start_date=2026-12-11&end_date=2026-12-11`, `temperature_2m_previous_day1` | ⬜ |
+| TC-07.2 | Unit | N = 2 | Variable `…_previous_day2` | ⬜ |
+| TC-07.3 | Unit | Fixture | 24 Werte korrekt gemappt (Zeit, Wert, Einheit) | ⬜ |
+| TC-07.4 | Unit | Fixture mit `null` in Stunde 5 | Wert bleibt `null` | ⬜ |
+| TC-07.5 | Unit | Datum morgen; Datum heute − 8 Tage | Validierungsfehler, kein `fetch` | ⬜ |
+
+## MW-08 – Ist-Wetter: DWD-Messwerte (Bright Sky) mit Fallback auf Modellanalyse ([#8](https://github.com/UweHenker/MeinWetter/issues/8))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-08.1 | Unit (Fixture) | Berlin | DWD-Station gewählt, Name und Entfernung gesetzt | ⬜ |
+| TC-08.2 | Unit | Station 40 km entfernt | Fallback Modellanalyse und Hinweis | ⬜ |
+| TC-08.3 | Unit | Bright Sky nicht erreichbar (HTTP 503) | Fallback und Hinweis „Messdaten nicht verfügbar“ | ⬜ |
+| TC-08.4 | Unit | Nur 20 von 24 Stunden | Kennzeichnung „unvollständig (20/24)“ | ⬜ |
+| TC-08.5 | Unit | Manuelle Quelle „Modellanalyse“ in Berlin | Modellanalyse verwendet | ⬜ |
+| TC-08.6 | Unit | Wind-Umrechnung m/s → km/h: 10 | 36 | ⬜ |
+
+## MW-09 – Vergleichs-Engine: stündliche Abweichung, Kennzahlen, Tageszusammenfassung ([#9](https://github.com/UweHenker/MeinWetter/issues/9))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-09.1 | Unit | V = [10, 12, 14], I = [11, 12, 12] | Abw. [-1, 0, 2]; Bias 0,333; MAE 1,000; RMSE 1,291; Max 2 in Stunde 3 | ⬜ |
+| TC-09.2 | Unit | Identische Reihen | Alle Kennzahlen 0, Ampel grün | ⬜ |
+| TC-09.3 | Unit | I[1] = null | n = 2, fehlend = 1, keine NaN | ⬜ |
+| TC-09.4 | Unit | Niederschlag V = [0, 0.5, 2, 0], I = [0, 0, 1.5, 0.3] | Treffer 1, Fehlalarm 1, verpasst 1, korrekt trocken 1, Anteil richtig 50 % | ⬜ |
+| TC-09.5 | Unit | Tagessumme Niederschlag V = 2,5 mm, I = 1,8 mm | Differenz +0,7 mm | ⬜ |
+| TC-09.6 | Unit | 29.03.2026 und 25.10.2026, Europe/Berlin | 23 bzw. 25 Stunden im Tag | ⬜ |
+| TC-09.7 | Unit | Leere Reihen | Ergebnis „keine Daten“, keine Exception | ⬜ |
+| TC-09.8 | Property | Zufällige Reihen (fast-check) | \|Bias\| ≤ MAE ≤ RMSE immer | ⬜ |
+| TC-09.9 | Unit | Temperatur-MAE 0,9 / 1,8 / 3,0 | grün / gelb / rot | ⬜ |
+
+## MW-10 – Rückblick-Ansicht: Vorhersage von gestern vs. Realität ([#10](https://github.com/UweHenker/MeinWetter/issues/10))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-10.1 | E2E (Mock) | Daten wie TC-09.1 | Karte: MAE „1,0 °C“, Bias „+0,3 °C“ | ⬜ |
+| TC-10.2 | E2E | Umschalter „Tageszusammenfassung“ | Tabelle mit Tmax, Tmin, Niederschlagssumme; kein neuer Request | ⬜ |
+| TC-10.3 | E2E | Datum auf vorgestern | Requests mit neuem Datum, Anzeige aktualisiert | ⬜ |
+| TC-10.4 | Unit | Bias +1,2 / -0,8 / +0,1 | „zu warm“ / „zu kalt“ / „ziemlich genau“ | ⬜ |
+| TC-10.5 | E2E (Mock) | Ist-Daten 20/24 | Hinweis „unvollständig“ | ⬜ |
+| TC-10.6 | E2E | Viewport 360 px | Seite ohne horizontales Scrollen | ⬜ |
+| TC-10.7 | E2E | Direktaufruf `/rueckblick` | Ansicht lädt | ⬜ |
+| TC-10.8 | Manuell | Echter Standort, Werte stichprobenartig mit DWD-Daten bzw. Wetterstation vergleichen | Werte plausibel, im Protokoll dokumentiert | ⬜ |
+
+## MW-11 – Eigene Vorhersage-Snapshots lokal speichern ([#11](https://github.com/UweHenker/MeinWetter/issues/11))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-11.1 | Unit (fake-indexeddb) | 2 Abrufe innerhalb von 10 min | 1 Snapshot | ⬜ |
+| TC-11.2 | Unit | Snapshot 31 Tage alt, App-Start | Gelöscht | ⬜ |
+| TC-11.3 | E2E | Rückblick für einen Tag mit bzw. ohne Snapshot | Quelle sichtbar bzw. ausgeblendet | ⬜ |
+| TC-11.4 | Unit | CSV-Export von 2 Snapshots × 48 h | Kopfzeile + 96 Datenzeilen | ⬜ |
+
+## MW-12 – Genauigkeitsstatistik über 7/30 Tage und Modellvergleich ([#12](https://github.com/UweHenker/MeinWetter/issues/12))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-12.1 | Unit | Fixture 7 Tage: Modell A MAE 0,9; B 1,4; C 1,1 | Rangliste A, C, B | ⬜ |
+| TC-12.2 | Unit (fetch-Spy) | 30 Tage × 3 Modelle | ≤ 3 Requests | ⬜ |
+| TC-12.3 | Unit | Zweiter Abruf am Folgetag | Nur 1 neuer Tag geladen | ⬜ |
+| TC-12.4 | Unit | Ein Tag ohne Ist-Daten | n = 29, Hinweis | ⬜ |
+
+## MW-13 – PWA: Installation auf dem iPhone-Home-Bildschirm und Offline-Betrieb ([#13](https://github.com/UweHenker/MeinWetter/issues/13))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-13.1 | E2E | Manifest und Icons abrufen | HTTP 200, Pflichtfelder vorhanden | ⬜ |
+| TC-13.2 | E2E | Einmal laden, dann `setOffline(true)` und neu laden | App lädt, letzte Vorhersage und „Stand“ sichtbar | ⬜ |
+| TC-13.3 | E2E (WebKit, iPhone-Profil) | Startseite und Rückblick | Kein Layout-Überlauf | ⬜ |
+| TC-13.4 | Manuell | iPhone: installieren, starten, GPS erlauben, Vorhersage und Rückblick | Alles funktioniert; Ergebnis im Arbeitsprotokoll | ⬜ |
+
+## MW-14 – Deployment, Info-Seite und Datenschutzhinweis ([#14](https://github.com/UweHenker/MeinWetter/issues/14))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-14.1 | CI | Merge nach `main` | Deployment-Job grün, URL liefert 200 | ⬜ |
+| TC-14.2 | CI | Merge mit fehlschlagendem Test | Kein Deployment | ⬜ |
+| TC-14.3 | Smoke | `curl <URL>/rueckblick` | 200 | ⬜ |
+| TC-14.4 | E2E | Info-Seite gegen Produktion | Commit-Hash = `GITHUB_SHA`, Attribution vorhanden | ⬜ |
+
+## MW-15 – iPhone-App: Architekturentscheidung (Capacitor vs. SwiftUI) und Prototyp ([#15](https://github.com/UweHenker/MeinWetter/issues/15))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-15.1 | Manuell/UI-Test | Start im Simulator → Standortfreigabe → Vorhersage | Daten sichtbar | ⬜ |
+| TC-15.2 | Unit (XCTest bzw. Vitest) | Fixture aus TC-09.1 | Identische Kennzahlen wie Web | ⬜ |
+| TC-15.3 | Manuell | Flugmodus | Letzte Daten und Offline-Hinweis | ⬜ |
