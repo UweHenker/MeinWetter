@@ -51,3 +51,123 @@ body {
   border-radius: 12px;
   padding: 1rem;
 }
+
+main {
+  display: grid;
+  gap: 1rem;
+}
+
+.card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.card h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.standort label {
+  display: block;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.standort input {
+  width: 100%;
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #9aa5b8;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+
+.standort button {
+  font: inherit;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #2f6fdb;
+  background: #2f6fdb;
+  color: #fff;
+  cursor: pointer;
+}
+
+.standort button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.standort button.link,
+.standort button.entfernen {
+  background: transparent;
+  color: inherit;
+  border-color: transparent;
+  text-align: left;
+  padding: 0.35rem 0.25rem;
+}
+
+.aktiver-standort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+
+.koordinaten {
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.liste {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+}
+
+.favorit {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.koordinaten-form {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.koordinaten-form button {
+  justify-self: start;
+  margin-top: 0.5rem;
+}
+
+details {
+  margin-top: 0.75rem;
+}
+
+summary {
+  cursor: pointer;
+}
+
+.fehler {
+  color: #b3261e;
+}
+
+.hinweis,
+.datenschutz {
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .fehler {
+    color: #ff8a80;
+  }
+}
