@@ -64,3 +64,23 @@ export function stundenProTag(datum: string, timeZone: string): number {
 function pad(n: number | undefined): string {
   return String(n).padStart(2, '0');
 }
+
+/**
+ * UTC-Zeitpunkt einer lokalen Zeit `JJJJ-MM-TTTHH:MM` in der angegebenen Zeitzone.
+ * In der doppelten Stunde bei Umstellung auf Winterzeit gilt die frühere (Sommerzeit-)Variante;
+ * eine in der Sommerzeit-Lücke nicht existierende Zeit wird um den Sprung nach vorn verschoben.
+ */
+export function lokaleZeitZuUtc(lokal: string, timeZone: string): number {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(lokal);
+  if (!m) throw new RangeError(`Ungültige lokale Zeit: ${lokal}`);
+  const [, y, mo, d, h = '0', mi = '0'] = m;
+  const naiv = Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi));
+  // Deutungen mit dem Offset vor bzw. nach einer möglichen Umstellung am selben Tag.
+  const vorher = naiv - utcOffsetMs(naiv - 14 * 3_600_000, timeZone);
+  const nachher = naiv - utcOffsetMs(naiv + 14 * 3_600_000, timeZone);
+  for (const t of [Math.min(vorher, nachher), Math.max(vorher, nachher)]) {
+    if (t + utcOffsetMs(t, timeZone) === naiv) return t;
+  }
+  // Sommerzeit-Lücke: mit dem alten Offset gerechnet landet die Zeit hinter dem Sprung.
+  return vorher;
+}
