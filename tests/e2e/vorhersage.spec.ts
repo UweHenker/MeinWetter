@@ -1,0 +1,83 @@
+import { expect, test, type Page } from '@playwright/test';
+import { FIXTURE_JETZT, mockeVorhersage, VORHERSAGE_FIXTURE } from './hilfen';
+
+/** Berlin als zuletzt gewählter Standort, Uhr passend zur Fixture. */
+async function vorbereiten(page: Page) {
+  await page.clock.setFixedTime(FIXTURE_JETZT);
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'meinwetter.standort.letzter',
+      JSON.stringify({
+        breite: 52.52,
+        laenge: 13.405,
+        name: 'Berlin',
+        region: 'Berlin',
+        land: 'Deutschland',
+        quelle: 'suche',
+      }),
+    );
+  });
+}
+
+const vorhersage = (page: Page) => page.getByRole('region', { name: 'Vorhersage' });
+
+test('TC-05.1: Fixture → 48 Stundenkacheln, 7 Tageszeilen', async ({ page }) => {
+  await vorbereiten(page);
+  await mockeVorhersage(page);
+  await page.goto('/');
+  await expect(page.getByTestId('stunde')).toHaveCount(48);
+  await expect(page.getByTestId('tag')).toHaveCount(7);
+  await expect(page.getByTestId('stunde').first()).toContainText('15:00');
+  await expect(page.getByTestId('jetzt')).toContainText('°C');
+});
+
+test('TC-05.3: bei 360×740 kein horizontaler Überlauf', async ({ page }) => {
+  await vorbereiten(page);
+  await mockeVorhersage(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  await expect(page.getByTestId('tag')).toHaveCount(7);
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(360);
+});
+
+test('TC-05.4: Antwort nach 3 s → Ladeindikator sichtbar', async ({ page }) => {
+  await vorbereiten(page);
+  await mockeVorhersage(page, 3000);
+  await page.goto('/');
+  await expect(vorhersage(page).getByRole('status')).toContainText('Vorhersage wird geladen');
+  await expect(page.getByTestId('stunde')).toHaveCount(48, { timeout: 10_000 });
+  await expect(vorhersage(page).getByRole('status')).toHaveCount(0);
+});
+
+test('TC-05.5: API-Fehler, dann „Erneut versuchen“ → Daten sichtbar', async ({ page }) => {
+  await vorbereiten(page);
+  let aufrufe = 0;
+  await page.route('https://api.open-meteo.com/**', (route) => {
+    aufrufe++;
+    return aufrufe === 1
+      ? route.fulfill({
+          status: 400,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: true, reason: 'Testfehler' }),
+        })
+      : route.fulfill({ contentType: 'application/json', body: VORHERSAGE_FIXTURE });
+  });
+  await page.goto('/');
+  await expect(vorhersage(page).getByRole('alert')).toContainText('Testfehler');
+  await page.getByRole('button', { name: 'Erneut versuchen' }).click();
+  await expect(page.getByTestId('stunde')).toHaveCount(48);
+  await expect(vorhersage(page).getByRole('alert')).toHaveCount(0);
+});
+
+test('TC-05.6: Attribution und Modellname im DOM', async ({ page }) => {
+  await vorbereiten(page);
+  await mockeVorhersage(page);
+  await page.goto('/');
+  await expect(vorhersage(page)).toContainText('Wetterdaten: Open-Meteo.com (CC BY 4.0)');
+  await expect(page.getByTestId('modell')).toContainText('Best Match');
+  await expect(page.getByRole('link', { name: 'Open-Meteo.com' })).toHaveAttribute(
+    'href',
+    'https://open-meteo.com/',
+  );
+});

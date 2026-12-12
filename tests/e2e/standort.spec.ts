@@ -1,4 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { mockeVorhersage } from './hilfen';
+
+// Nach der Standortwahl lädt die Vorhersage; sie wird hier immer gemockt.
+test.beforeEach(async ({ page }) => {
+  await mockeVorhersage(page);
+});
 
 /** Ortssuche wird gemockt; echte Wetter-Hosts werden in E2E-Tests nie aufgerufen. */
 async function mockeGeocoding(page: Page) {
@@ -22,6 +28,7 @@ async function mockeGeocoding(page: Page) {
 }
 
 const aktiverStandort = (page: Page) => page.getByTestId('aktiver-standort');
+const standortBereich = (page: Page) => page.getByRole('region', { name: 'Standort' });
 
 test('TC-03.1: „Mein Standort“ zeigt die GPS-Koordinaten', async ({ page, context }) => {
   await context.grantPermissions(['geolocation']);
@@ -44,7 +51,7 @@ test('TC-03.2: Berechtigung verweigert → Meldung, Suchfeld fokussiert', async 
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Mein Standort' }).click();
-  await expect(page.getByRole('alert')).toContainText('verweigert');
+  await expect(standortBereich(page).getByRole('alert')).toContainText('verweigert');
   await expect(page.getByLabel('Ort suchen')).toBeFocused();
 });
 
@@ -102,7 +109,7 @@ test('TC-03.6: 11. Favorit → Hinweis, Liste bleibt bei 10', async ({ page }) =
   await page.getByLabel('Länge').fill('16,37');
   await page.getByRole('button', { name: 'Übernehmen' }).click();
   await page.getByRole('button', { name: 'Als Favorit speichern' }).click();
-  await expect(page.getByRole('status')).toContainText('höchstens 10 Favoriten');
+  await expect(standortBereich(page).getByRole('status')).toContainText('höchstens 10 Favoriten');
   await expect(page.getByRole('list', { name: 'Favoriten' }).getByRole('listitem')).toHaveCount(10);
 });
 

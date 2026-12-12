@@ -1,0 +1,64 @@
+import type { Vorhersage, VorhersageStunde } from './client';
+
+/**
+ * Hilfen für die Vorhersage-Ansicht (MW-05). Framework-frei; alle Zeiten kommen
+ * aus der Ortszeit des Standorts (`lokal`), nie aus der Gerätezeit.
+ */
+
+/** Index der Stunde, in die `jetztMs` fällt; vor Beginn der Reihe 0, ohne Stunden `null`. */
+export function aktuellerIndex(
+  stunden: readonly VorhersageStunde[],
+  jetztMs: number,
+): number | null {
+  if (stunden.length === 0) return null;
+  let index = 0;
+  for (let i = 0; i < stunden.length; i++) {
+    if (stunden[i]!.zeit <= jetztMs) index = i;
+    else break;
+  }
+  return index;
+}
+
+/** Die aktuelle Stunde und die folgenden, insgesamt höchstens `anzahl` (Standard 48). */
+export function stundenAbJetzt(v: Vorhersage, jetztMs: number, anzahl = 48): VorhersageStunde[] {
+  const start = aktuellerIndex(v.stunden, jetztMs);
+  return start === null ? [] : v.stunden.slice(start, start + anzahl);
+}
+
+/** `2026-12-12T15:00` → `15:00`. */
+export function uhrzeit(lokal: string): string {
+  return lokal.slice(11, 16);
+}
+
+/** Eigene Kürzel, weil ICU-Versionen „Mo“ bzw. „Mo.“ liefern. */
+const WOCHENTAGE = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'] as const;
+
+function alsUtcMittag(datum: string): Date {
+  const [y, m, d] = datum.slice(0, 10).split('-').map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d, 12));
+}
+
+/** Tagesbeschriftung: „Heute“, „Morgen“ oder z. B. „Mo., 14.12.“ (Datum in Ortszeit). */
+export function tagesname(datum: string, heute: string): string {
+  if (datum === heute) return 'Heute';
+  const morgen = alsUtcMittag(heute);
+  morgen.setUTCDate(morgen.getUTCDate() + 1);
+  if (datum === morgen.toISOString().slice(0, 10)) return 'Morgen';
+  const t = alsUtcMittag(datum);
+  return `${WOCHENTAGE[t.getUTCDay()]}, ${t.getUTCDate()}.${t.getUTCMonth() + 1}.`;
+}
+
+const RICHTUNGEN = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] as const;
+
+/** Windrichtung in Grad → Himmelsrichtung (aus der der Wind kommt). */
+export function himmelsrichtung(grad: number | null): string | null {
+  if (grad === null || !Number.isFinite(grad)) return null;
+  const i = Math.round((((grad % 360) + 360) % 360) / 45) % 8;
+  return RICHTUNGEN[i]!;
+}
+
+/** Anzeigename des Modells. Ohne Angabe wählt Open-Meteo automatisch („Best Match“). */
+export function modellName(modell?: string | null): string {
+  if (!modell || modell === 'best_match') return 'Open-Meteo Best Match (automatische Modellwahl)';
+  return modell;
+}
