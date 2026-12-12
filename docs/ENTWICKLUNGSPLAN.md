@@ -1,0 +1,106 @@
+# Entwicklungsplan – MeinWetter
+
+Stand: 12.12.2026 · Lebendiges Dokument; Änderungen werden im [Arbeitsprotokoll](ARBEITSPROTOKOLL.md) vermerkt.
+
+## 1. Ziel
+
+MeinWetter ist eine WebApp (später eine iPhone-App), die
+1. eine **Wettervorhersage** für den aktuellen GPS-Standort oder einen gesuchten Ort aus frei zugänglichen Wettermodellen zeigt und
+2. als **Kernfunktion** das Wetter von gestern mit der **Vorhersage von gestern** vergleicht: stündliche Abweichung oder Tageszusammenfassung, damit sichtbar wird, wie stark die Vorhersage von der Realität abwich.
+
+## 2. Datenquellen (vorläufig, wird in MW-02 bestätigt)
+
+| Zweck | Quelle | Warum |
+|---|---|---|
+| Aktuelle Vorhersage | Open-Meteo Forecast API | Frei, ohne Schlüssel, viele Modelle wählbar (ICON-D2, ICON-EU, ECMWF IFS, GFS, AROME …) |
+| **Vorhersage von gestern** | Open-Meteo **Previous Runs API** (`*_previous_day1…7`) | Liefert, was frühere Modellläufe für einen Tag vorhergesagt haben. Wir müssen nichts selbst mitschreiben, und auch Tage vor der Installation sind verfügbar. |
+| **Ist-Wetter (Realität)** | **DWD-Stationsmessungen über Bright Sky** (Deutschland) | Echte Messungen statt Modellwerte; der beste Maßstab für „Realität“ |
+| Ist-Wetter, Fallback | Open-Meteo Historical Forecast API | Weltweit, aber eine Modellanalyse und keine Messung; wird in der UI so gekennzeichnet |
+| Ortssuche | Open-Meteo Geocoding API | Frei, deutsche Ortsnamen |
+| Eigene Snapshots (optional) | Lokal in IndexedDB | „Was mir die App gestern angezeigt hat“ |
+
+Nicht geeignet für „gestern“: Open-Meteo Archive (ERA5), weil die Daten erst nach etwa 5 Tagen vorliegen.
+Lizenzen: Open-Meteo frei für nicht-kommerzielle Nutzung (CC BY 4.0, Tageslimit beachten); DWD Open Data mit Quellenangabe.
+
+## 3. Fachliche Festlegungen
+
+- **Abweichung = Vorhersage − Ist.** Positiv heißt zu warm, zu nass oder zu windig vorhergesagt.
+- **Vorlauf N Tage** = Modelllauf etwa N × 24 h vor der Zielstunde. Standard ist N = 1 („Vorhersage von gestern“).
+- Kennzahlen: **Bias**, **MAE**, **RMSE**, maximale Abweichung. Beim Niederschlag zusätzlich Treffer, Fehlalarm, verpasst und korrekt trocken (Schwelle 0,1 mm/h).
+- Tagesgrenzen nach der **Ortszeit des Standorts**; Tage der Zeitumstellung haben 23 bzw. 25 Stunden.
+- Fehlende Werte bleiben `null` und werden nie als 0 behandelt.
+
+## 4. Architektur
+
+```
+src/core/   Framework-freies TypeScript: API-Clients, Normalisierung, Vergleichs-Engine
+            → in der iPhone-App wiederverwendbar (Capacitor) bzw. Referenz für eine Swift-Portierung
+src/ui/     React-Oberfläche (Vorhersage, Rückblick, Genauigkeit, Einstellungen)
+tests/      Fixtures (echte API-Antworten), Unit-, E2E-Tests
+docs/       Plan, Protokoll, Testfälle, ADRs
+```
+
+Technik: Vite, React, TypeScript (strict), Zod, Vitest, Playwright, PWA (vite-plugin-pwa), GitHub Actions.
+iPhone: zuerst als **PWA** (M4, ohne App Store); danach Entscheidung zwischen Capacitor und SwiftUI (MW-15).
+Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
+
+## 5. Meilensteine und Issues
+
+| Issue | Titel | Meilenstein |
+|---|---|---|
+| [MW-01 (#1)](https://github.com/UweHenker/MeinWetter/issues/1) | Projekt-Setup, Tooling und CI | M0 – Grundlagen |
+| [MW-02 (#2)](https://github.com/UweHenker/MeinWetter/issues/2) | Spike: Datenquellen für Vorhersage, Vorhersage von gestern und Ist-Wetter | M0 – Grundlagen |
+| [MW-03 (#3)](https://github.com/UweHenker/MeinWetter/issues/3) | Standort: GPS, Ortssuche, manuelle Koordinaten und Favoriten | M1 – Vorhersage (MVP) |
+| [MW-04 (#4)](https://github.com/UweHenker/MeinWetter/issues/4) | Open-Meteo-Client für die Vorhersage | M1 – Vorhersage (MVP) |
+| [MW-05 (#5)](https://github.com/UweHenker/MeinWetter/issues/5) | Vorhersage-Ansicht (aktuell, stündlich, 7 Tage) | M1 – Vorhersage (MVP) |
+| [MW-06 (#6)](https://github.com/UweHenker/MeinWetter/issues/6) | Wettermodell-Auswahl und Einheiten | M1 – Vorhersage (MVP) |
+| [MW-07 (#7)](https://github.com/UweHenker/MeinWetter/issues/7) | Vorhersage von gestern abrufen (Previous Runs API) | M2 – Rückblick (Kernfunktion) |
+| [MW-08 (#8)](https://github.com/UweHenker/MeinWetter/issues/8) | Ist-Wetter: DWD-Messwerte (Bright Sky) mit Fallback auf Modellanalyse | M2 – Rückblick (Kernfunktion) |
+| [MW-09 (#9)](https://github.com/UweHenker/MeinWetter/issues/9) | Vergleichs-Engine: stündliche Abweichung, Kennzahlen, Tageszusammenfassung | M2 – Rückblick (Kernfunktion) |
+| [MW-10 (#10)](https://github.com/UweHenker/MeinWetter/issues/10) | Rückblick-Ansicht: Vorhersage von gestern vs. Realität | M2 – Rückblick (Kernfunktion) |
+| [MW-11 (#11)](https://github.com/UweHenker/MeinWetter/issues/11) | Eigene Vorhersage-Snapshots lokal speichern | M3 – Auswertung über Zeit |
+| [MW-12 (#12)](https://github.com/UweHenker/MeinWetter/issues/12) | Genauigkeitsstatistik über 7/30 Tage und Modellvergleich | M3 – Auswertung über Zeit |
+| [MW-13 (#13)](https://github.com/UweHenker/MeinWetter/issues/13) | PWA: Installation auf dem iPhone-Home-Bildschirm und Offline-Betrieb | M4 – iPhone & Betrieb |
+| [MW-14 (#14)](https://github.com/UweHenker/MeinWetter/issues/14) | Deployment, Info-Seite und Datenschutzhinweis | M4 – iPhone & Betrieb |
+| [MW-15 (#15)](https://github.com/UweHenker/MeinWetter/issues/15) | iPhone-App: Architekturentscheidung (Capacitor vs. SwiftUI) und Prototyp | M5 – Native iPhone-App |
+
+Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
+MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
+
+## 6. Arbeitsweise
+
+- **Jedes Issue** enthält *Ziel*, *Aufgaben*, **Abnahmekriterien**, **Testfälle** (ID `TC-<Issue>.<n>`) und *Abhängigkeiten*. Vorlage: `.github/ISSUE_TEMPLATE/aufgabe.md`.
+- Testfälle werden zusätzlich in [TESTFAELLE.md](TESTFAELLE.md) geführt, inklusive Status.
+- Ein Branch pro Issue (`mw-XX-kurzname`), ein PR mit „Closes #N“, und Merge nur bei grüner CI.
+- Jede Arbeitssitzung bekommt einen Eintrag im [Arbeitsprotokoll](ARBEITSPROTOKOLL.md).
+
+### Definition of Done
+1. Alle Abnahmekriterien des Issues sind abgehakt.
+2. Alle Testfälle des Issues sind automatisiert und grün, oder bei manuellen Tests im Protokoll dokumentiert.
+3. Lint, Typecheck und Build sind grün; die Abdeckung in `src/core` liegt bei ≥ 90 %.
+4. Doku, TESTFAELLE.md und Arbeitsprotokoll sind aktualisiert.
+
+## 7. Teststrategie
+
+| Ebene | Werkzeug | Inhalt |
+|---|---|---|
+| Unit | Vitest (+ fast-check) | `src/core`: Clients mit Fixtures, Normalisierung, Vergleichs-Engine |
+| E2E | Playwright (Chromium + WebKit/iPhone) | UI-Abläufe mit gemockten APIs, Viewport 360 px, offline |
+| Integration | Vitest, separat (`npm run test:live`) | Echte API-Aufrufe; nicht in jeder CI, sondern täglich bzw. manuell |
+| Manuell | Checkliste | iPhone-Installation, GPS, Plausibilität gegen echte Messwerte |
+
+## 8. Risiken
+
+| Risiko | Gegenmaßnahme |
+|---|---|
+| Die Previous Runs API deckt nicht alle Modelle oder Variablen ab | MW-02 prüft das; als Fallback dienen eigene Snapshots (MW-11) |
+| Eine DWD-Station ist weit entfernt oder liegt höher bzw. tiefer als der Ort | Entfernung und Höhe anzeigen; Fallback Modellanalyse; Schwelle 25 km |
+| Ein Modellwert steht für eine Gitterzelle, die Messung für einen Punkt | Im UI erklären; Vergleich mehrerer Modelle (MW-12) |
+| API-Limits und Änderungen bei Open-Meteo | Cache, gebündelte Abfragen, Schema-Validierung, Live-Tests |
+| Eigenheiten von iOS bei PWAs (Speicher, Hintergrund) | Früh auf echtem Gerät testen (MW-13); native Option in MW-15 |
+
+## 9. Offene Entscheidungen
+
+- Hosting (GitHub Pages erfordert bei privatem Repo einen kostenpflichtigen Plan; Alternativen: Cloudflare Pages, Netlify) → MW-14
+- Native iPhone-App: Capacitor oder SwiftUI → MW-15
+- Netzwerkfreigabe der Wetter-Hosts für die Cloud-Entwicklungsumgebung (siehe Arbeitsprotokoll)
