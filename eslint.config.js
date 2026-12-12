@@ -41,7 +41,16 @@ export const coreRestrictions = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results'] },
+  {
+    ignores: [
+      'dist',
+      'coverage',
+      'playwright-report',
+      'test-results',
+      'installer/windows/out',
+      'installer/windows/launcher/web',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
