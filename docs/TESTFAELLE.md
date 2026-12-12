@@ -100,15 +100,15 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-09.1 | Unit | V = [10, 12, 14], I = [11, 12, 12] | Abw. [-1, 0, 2]; Bias 0,333; MAE 1,000; RMSE 1,291; Max 2 in Stunde 3 | ⬜ |
-| TC-09.2 | Unit | Identische Reihen | Alle Kennzahlen 0, Ampel grün | ⬜ |
-| TC-09.3 | Unit | I[1] = null | n = 2, fehlend = 1, keine NaN | ⬜ |
-| TC-09.4 | Unit | Niederschlag V = [0, 0.5, 2, 0], I = [0, 0, 1.5, 0.3] | Treffer 1, Fehlalarm 1, verpasst 1, korrekt trocken 1, Anteil richtig 50 % | ⬜ |
-| TC-09.5 | Unit | Tagessumme Niederschlag V = 2,5 mm, I = 1,8 mm | Differenz +0,7 mm | ⬜ |
-| TC-09.6 | Unit | 29.03.2026 und 25.10.2026, Europe/Berlin | 23 bzw. 25 Stunden im Tag | ⬜ |
-| TC-09.7 | Unit | Leere Reihen | Ergebnis „keine Daten“, keine Exception | ⬜ |
-| TC-09.8 | Property | Zufällige Reihen (fast-check) | \|Bias\| ≤ MAE ≤ RMSE immer | ⬜ |
-| TC-09.9 | Unit | Temperatur-MAE 0,9 / 1,8 / 3,0 | grün / gelb / rot | ⬜ |
+| TC-09.1 | Unit | V = [10, 12, 14], I = [11, 12, 12] | Abw. [-1, 0, 2]; Bias 0,333; MAE 1,000; RMSE 1,291; Max 2 in Stunde 3 | ✅ 12.12.2026 |
+| TC-09.2 | Unit | Identische Reihen | Alle Kennzahlen 0, Ampel grün | ✅ 12.12.2026 |
+| TC-09.3 | Unit | I[1] = null | n = 2, fehlend = 1, keine NaN | ✅ 12.12.2026 |
+| TC-09.4 | Unit | Niederschlag V = [0, 0.5, 2, 0], I = [0, 0, 1.5, 0.3] | Treffer 1, Fehlalarm 1, verpasst 1, korrekt trocken 1, Anteil richtig 50 % | ✅ 12.12.2026 |
+| TC-09.5 | Unit | Tagessumme Niederschlag V = 2,5 mm, I = 1,8 mm | Differenz +0,7 mm | ✅ 12.12.2026 |
+| TC-09.6 | Unit | 29.03.2026 und 25.10.2026, Europe/Berlin | 23 bzw. 25 Stunden im Tag | ✅ 12.12.2026 |
+| TC-09.7 | Unit | Leere Reihen | Ergebnis „keine Daten“, keine Exception | ✅ 12.12.2026 |
+| TC-09.8 | Property | Zufällige Reihen (fast-check) | \|Bias\| ≤ MAE ≤ RMSE immer | ✅ 12.12.2026 (fast-check, 500 Läufe) |
+| TC-09.9 | Unit | Temperatur-MAE 0,9 / 1,8 / 3,0 | grün / gelb / rot | ✅ 12.12.2026 |
 
 ## MW-10 – Rückblick-Ansicht: Vorhersage von gestern vs. Realität ([#10](https://github.com/UweHenker/MeinWetter/issues/10))
 
@@ -166,3 +166,18 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-15.1 | Manuell/UI-Test | Start im Simulator → Standortfreigabe → Vorhersage | Daten sichtbar | ⬜ |
 | TC-15.2 | Unit (XCTest bzw. Vitest) | Fixture aus TC-09.1 | Identische Kennzahlen wie Web | ⬜ |
 | TC-15.3 | Manuell | Flugmodus | Letzte Daten und Offline-Hinweis | ⬜ |
+
+## MW-16 – Windows-Installationspaket (MSI) ([#18](https://github.com/UweHenker/MeinWetter/issues/18))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-16.1 | Unit (Go) | Starter: `/`, `/rueckblick`, `/assets/…js`, `/fehlt.js` abrufen | 200 mit index.html, 200 mit index.html, 200 mit `immutable`-Cache, 404 | ✅ 12.12.2026 (lokal, Linux) |
+| TC-16.2 | Unit (Go) | Anfrage mit Host `evil.example:47321`, `localhost:1234`, `127.0.0.1:47321` | 421, 421, 200 | ✅ 12.12.2026 (lokal, Linux) |
+| TC-16.3 | Unit (Go) | `/__meinwetter/stop` per GET, per POST ohne Header, per POST mit `X-MeinWetter: stop` | 403, 403, 204 und Server stoppt | ✅ 12.12.2026 (lokal, Linux) |
+| TC-16.4 | Unit (Go) | Zweite Instanz auf belegtem Port, `--stop` | Laufende Instanz erkannt, Stopp bestätigt | ✅ 12.12.2026 (lokal, Linux) |
+| TC-16.5 | CI (Windows) | `msiexec /i … /qn` | Exit-Code 0, `MeinWetter.exe` in Program Files, 2 Startmenü-Einträge, Eintrag in „Apps & Features“ | ⬜ |
+| TC-16.6 | CI (Windows) | Starter mit `--no-browser` starten, `http://localhost:47321/` und `/rueckblick` abrufen | HTTP 200, Titel „MeinWetter“; Port lauscht nur auf 127.0.0.1 | ⬜ |
+| TC-16.7 | CI (Windows) | Starter ein zweites Mal starten | Beendet sich sofort mit Exit-Code 0 | ⬜ |
+| TC-16.8 | CI (Windows) | `msiexec /x … /qn` bei laufendem Starter | Exit-Code 0, Dateien und Startmenü-Einträge entfernt, Starter beendet | ⬜ |
+| TC-16.9 | Manuell | MSI per Doppelklick installieren, „MeinWetter jetzt starten“ angehakt lassen | Deutsche Dialoge, Browser öffnet `http://localhost:47321/`, GPS-Abfrage des Browsers erscheint | ⬜ |
+| TC-16.10 | Manuell | Neueres MSI bei laufendem Starter installieren | Upgrade ohne Neustart-Aufforderung, Favoriten bleiben erhalten | ⬜ |

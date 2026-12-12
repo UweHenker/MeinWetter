@@ -5,3 +5,6 @@ test-results
 package-lock.json
 *.md
 tests/fixtures
+installer/windows/out
+installer/windows/launcher/web
+*.wxs

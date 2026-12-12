@@ -44,6 +44,8 @@ Technik: Vite, React, TypeScript (strict), Zod, Vitest, Playwright, PWA (vite-pl
 iPhone: zuerst als **PWA** (M4, ohne App Store); danach Entscheidung zwischen Capacitor und SwiftUI (MW-15).
 Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 
+**Windows-Installation (MW-16):** `installer/windows/` enthält einen kleinen Starter in Go (`MeinWetter.exe`), der den Vite-Build einbettet, ihn nur unter `http://localhost:47321` bereitstellt und den Standardbrowser öffnet. localhost ist ein sicherer Kontext, daher funktionieren GPS und später der Service Worker. Das MSI wird mit dem WiX Toolset 6 gebaut und installiert nach `C:\Program Files\MeinWetter` (pro Rechner, x64) mit Startmenü-Einträgen. Weitere Komponenten (Node.js, .NET, Dienste, Firewall-Regeln) sind auf dem Zielrechner nicht nötig. Der GitHub-Workflow `MSI` baut und testet das Paket auf `windows-latest` und stellt es als Artefakt bereit.
+
 ## 5. Meilensteine und Issues
 
 | Issue | Titel | Meilenstein |
@@ -63,6 +65,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-13 (#13)](https://github.com/UweHenker/MeinWetter/issues/13) | PWA: Installation auf dem iPhone-Home-Bildschirm und Offline-Betrieb | M4 – iPhone & Betrieb |
 | [MW-14 (#14)](https://github.com/UweHenker/MeinWetter/issues/14) | Deployment, Info-Seite und Datenschutzhinweis | M4 – iPhone & Betrieb |
 | [MW-15 (#15)](https://github.com/UweHenker/MeinWetter/issues/15) | iPhone-App: Architekturentscheidung (Capacitor vs. SwiftUI) und Prototyp | M5 – Native iPhone-App |
+| [MW-16 (#18)](https://github.com/UweHenker/MeinWetter/issues/18) | Windows-Installationspaket (MSI) | M4 – iPhone & Betrieb |
 
 Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
 MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
