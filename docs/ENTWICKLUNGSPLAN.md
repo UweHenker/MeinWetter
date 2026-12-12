@@ -8,7 +8,7 @@ MeinWetter ist eine WebApp (später eine iPhone-App), die
 1. eine **Wettervorhersage** für den aktuellen GPS-Standort oder einen gesuchten Ort aus frei zugänglichen Wettermodellen zeigt und
 2. als **Kernfunktion** das Wetter von gestern mit der **Vorhersage von gestern** vergleicht: stündliche Abweichung oder Tageszusammenfassung, damit sichtbar wird, wie stark die Vorhersage von der Realität abwich.
 
-## 2. Datenquellen (vorläufig, wird in MW-02 bestätigt)
+## 2. Datenquellen (in MW-02 bestätigt, siehe [ADR 001](adr/001-datenquellen.md))
 
 | Zweck | Quelle | Warum |
 |---|---|---|
@@ -89,7 +89,7 @@ MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
 |---|---|---|
 | Unit | Vitest (+ fast-check) | `src/core`: Clients mit Fixtures, Normalisierung, Vergleichs-Engine |
 | E2E | Playwright (Chromium + WebKit/iPhone) | UI-Abläufe mit gemockten APIs, Viewport 360 px, offline |
-| Integration | Vitest, separat (`npm run test:live`) | Echte API-Aufrufe; nicht in jeder CI, sondern täglich bzw. manuell |
+| Integration | Vitest, separat (`npm run test:live`) | Echte API-Aufrufe; nicht in jeder CI, sondern manuell. Fixtures neu laden mit `npm run fixtures:abrufen`, am besten vom eigenen Rechner (geteiltes Open-Meteo-Kontingent in der Cloud, ADR 001) |
 | Manuell | Checkliste | iPhone-Installation, GPS, Plausibilität gegen echte Messwerte |
 
 ## 8. Risiken
@@ -106,4 +106,3 @@ MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
 
 - Hosting (GitHub Pages erfordert bei privatem Repo einen kostenpflichtigen Plan; Alternativen: Cloudflare Pages, Netlify) → MW-14
 - Native iPhone-App: Capacitor oder SwiftUI → MW-15
-- Netzwerkfreigabe der Wetter-Hosts für die Cloud-Entwicklungsumgebung (siehe Arbeitsprotokoll)
