@@ -10,11 +10,11 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-01.1 | Build | Frischer Clone → `npm ci` → `npm run build` | Exit-Code 0, `dist/index.html` existiert | ⬜ |
-| TC-01.2 | Unit | `npm test` | Beispieltest grün | ⬜ |
-| TC-01.3 | E2E | App öffnen | Titel „MeinWetter“ sichtbar | ⬜ |
-| TC-01.4 | Statisch | Datei in `src/core` importiert `react` → `npm run lint` | Lint schlägt mit Architekturregel fehl | ⬜ |
-| TC-01.5 | CI | PR mit absichtlich fehlschlagendem Test | CI-Check rot | ⬜ |
+| TC-01.1 | Build | Frischer Clone → `npm ci` → `npm run build` | Exit-Code 0, `dist/index.html` existiert | ✅ 12.12.2026 |
+| TC-01.2 | Unit | `npm test` | Beispieltest grün | ✅ 12.12.2026 |
+| TC-01.3 | E2E | App öffnen | Titel „MeinWetter“ sichtbar | ✅ 12.12.2026 (Chromium + iPhone/WebKit in CI) |
+| TC-01.4 | Statisch | Datei in `src/core` importiert `react` → `npm run lint` | Lint schlägt mit Architekturregel fehl | ✅ 12.12.2026 (automatisiert: tests/unit/architektur.test.ts) |
+| TC-01.5 | CI | PR mit absichtlich fehlschlagendem Test | CI-Check rot | ✅ 12.12.2026 (Wegwerf-Branch, CI-Lauf 48969888611 rot) |
 
 ## MW-02 – Spike: Datenquellen für Vorhersage, Vorhersage von gestern und Ist-Wetter ([#2](https://github.com/UweHenker/MeinWetter/issues/2))
 

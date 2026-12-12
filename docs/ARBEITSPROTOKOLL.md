@@ -4,6 +4,43 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 12.12.2026 – MW-01: Projekt-Setup und CI
+
+**Bearbeitet:** MW-01 (#1), Branch `mw-01-setup`
+
+**Erledigt**
+- Vite 8 + React 19 + TypeScript 6 (strict, `noUncheckedIndexedAccess`) eingerichtet.
+- Struktur `src/core` (Fachlogik), `src/ui` (React), `tests/unit`, `tests/e2e`, `tests/fixtures`.
+- Architekturregel per ESLint: `src/core` darf weder React noch `src/ui` importieren noch Browser-Globals (`window`, `document`, `localStorage`, `navigator`, `indexedDB` …) nutzen. Die Regel ist selbst automatisiert getestet.
+- Vitest mit Abdeckungsschwelle für `src/core` (Zeilen 90 %), Testing Library für UI-Tests.
+- Playwright 1.63 mit zwei Projekten: Chromium (Desktop) und iPhone 15 (WebKit).
+- GitHub Actions `CI`: Formatierung → Lint → Typecheck → Unit-Tests mit Abdeckung → Build; danach E2E. Läuft bei jedem Push und PR.
+- Erste Hilfsfunktion `formatNumber` (Dezimalkomma; fehlende Werte als „–“, nie 0) als Beispiel für `src/core`.
+- README mit Schnellstart (5 Befehle).
+
+**Entscheidungen**
+- Vite 8 statt 7, weil das React-Plugin in der aktuellen Version Vite 8 voraussetzt.
+- `@playwright/test` exakt auf 1.63.0 festgelegt (passend zur Browser-Installation der Cloud-Umgebung).
+- Markdown-Dateien sind von Prettier ausgenommen, damit die Doku-Tabellen nicht umformatiert werden.
+
+**Testergebnisse**
+- TC-01.1 ✅ `npm ci` + `npm run build` nach Löschen von `node_modules`/`dist` → `dist/index.html` vorhanden
+- TC-01.2 ✅ 8 Unit-Tests grün, Abdeckung `src/core` 100 %
+- TC-01.3 ✅ E2E-Smoke lokal (Chromium) und in CI (Chromium + iPhone/WebKit) grün
+- TC-01.4 ✅ automatisiert, 4 Prüfungen grün
+- TC-01.5 ✅ Wegwerf-Branch `mw-01-ci-rottest` mit fehlschlagendem Test → CI-Lauf 48969888611 rot, E2E übersprungen
+- CI-Lauf auf `mw-01-setup` (48969711010): beide Jobs grün
+
+**Probleme / Offene Punkte**
+- Der Wegwerf-Branch `mw-01-ci-rottest` konnte aus der Cloud-Umgebung nicht gelöscht werden (Proxy erlaubt kein Löschen von Branches) → bitte manuell auf GitHub löschen.
+- WebKit ist in der Cloud-Umgebung nicht installiert; die iPhone-E2E-Tests laufen daher nur in der CI.
+- Branch-Schutz für `main` (Merge nur mit grüner CI) muss in den GitHub-Einstellungen aktiviert werden.
+
+**Nächste Schritte**
+- MW-02 (Datenquellen-Spike): Dafür müssen die Hosts von Open-Meteo und Bright Sky in der Cloud-Umgebung freigegeben werden.
+
+---
+
 ## 12.12.2026 – Projektstart, Entwicklungsplan
 
 **Bearbeitet:** Planung (noch keine Issues umgesetzt)
