@@ -30,6 +30,7 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 - TC-16.9, TC-16.10 ⬜ manuell auf einem Windows-Rechner.
 
 **Probleme / Offene Punkte**
+- `main` war nach dem Merge von #19 (Wegwerf-Branch `mw-01-ci-rottest`) rot. Der absichtlich fehlschlagende Test `src/core/rot.test.ts` wurde in diesem PR auf Wunsch wieder entfernt.
 - Das MSI ist nicht signiert; Windows SmartScreen zeigt beim ersten Start eine Warnung („Weitere Informationen“ → „Trotzdem ausführen“).
 
 **Nächste Schritte**
