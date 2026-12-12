@@ -24,6 +24,11 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-02.2 | Integration | Bright Sky, Berlin, gestern | ≥ 24 Stundenwerte mit Quelle/Station | ⬜ |
 | TC-02.3 | Integration | Bright Sky, Wien | Dokumentiertes Verhalten (keine oder weit entfernte Station) | ⬜ |
 | TC-02.4 | Unit | Alle Fixtures gegen die Schemas parsen | Keine Validierungsfehler | ⬜ |
+| TC-02.5 | Unit | Gleiche URL zweimal in 15 min, dann nach 16 min | 2 Requests insgesamt; gleichzeitige Anfragen ergeben 1 Request | ✅ 12.12.2026 |
+| TC-02.6 | Unit | Zwei Anfragen gleichzeitig an denselben Host | Zweite startet ≥ 250 ms nach der ersten; andere Hosts unabhängig | ✅ 12.12.2026 |
+| TC-02.7 | Unit | Antwort 429, 429, 200 | Erfolg nach 2 Wiederholungen mit wachsender Wartezeit; `Retry-After` wird beachtet | ✅ 12.12.2026 |
+| TC-02.8 | Unit | 429 „Daily API request limit exceeded“ | Keine Wiederholung, `RateLimitError` (Zeitraum „tag“) mit deutscher Meldung | ✅ 12.12.2026 |
+| TC-02.9 | Unit | Gewicht 15 Variablen × 14 Tage / × 28 Tage | 1,5 / 3,0 Aufrufe | ✅ 12.12.2026 |
 
 ## MW-03 – Standort: GPS, Ortssuche, manuelle Koordinaten und Favoriten ([#3](https://github.com/UweHenker/MeinWetter/issues/3))
 
