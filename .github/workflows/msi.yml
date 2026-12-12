@@ -1,0 +1,53 @@
+name: MSI
+
+# Baut das Windows-Installationspaket und testet es (installieren, starten,
+# deinstallieren). Windows-Runner kosten im privaten Repo doppelte Minuten,
+# daher nicht bei jedem Push, sondern nur für main, Tags, Installer-Änderungen
+# und manuell.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'installer/**'
+      - '.github/workflows/msi.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: msi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  msi:
+    name: MSI bauen und testen
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: installer/windows/launcher/go.mod
+          cache: false
+      - name: MSI bauen
+        shell: pwsh
+        run: ./installer/windows/build.ps1
+      - name: Rauchtest (installieren, starten, deinstallieren)
+        shell: pwsh
+        run: ./installer/windows/test-msi.ps1 -Msi (Get-ChildItem installer/windows/out/*.msi | Select-Object -First 1).FullName
+      - name: MSI hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeinWetter-MSI
+          path: installer/windows/out/*.msi
+          retention-days: 30
+      - name: Installationsprotokolle hochladen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: msi-logs
+          path: installer/windows/out/*.log
+          retention-days: 7

@@ -1,0 +1,4 @@
+# Wird vom Build-Skript mit dem Vite-Build (dist/) befüllt
+web/*
+!web/.gitkeep
+*.exe
