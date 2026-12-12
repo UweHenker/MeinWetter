@@ -161,3 +161,18 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-15.1 | Manuell/UI-Test | Start im Simulator → Standortfreigabe → Vorhersage | Daten sichtbar | ⬜ |
 | TC-15.2 | Unit (XCTest bzw. Vitest) | Fixture aus TC-09.1 | Identische Kennzahlen wie Web | ⬜ |
 | TC-15.3 | Manuell | Flugmodus | Letzte Daten und Offline-Hinweis | ⬜ |
+
+## MW-16 – Windows-Installationspaket (MSI) ([#18](https://github.com/UweHenker/MeinWetter/issues/18))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-16.1 | Unit (Go) | Starter: `/`, `/rueckblick`, `/assets/…js`, `/fehlt.js` abrufen | 200 mit index.html, 200 mit index.html, 200 mit `immutable`-Cache, 404 | ✅ 12.12.2026 (lokal, Linux) |
+| TC-16.2 | Unit (Go) | Anfrage mit Host `evil.example:47321`, `localhost:1234`, `127.0.0.1:47321` | 421, 421, 200 | ✅ 12.12.2026 (lokal, Linux) |
+| TC-16.3 | Unit (Go) | `/__meinwetter/stop` per GET, per POST ohne Header, per POST mit `X-MeinWetter: stop` | 403, 403, 204 und Server stoppt | ✅ 12.12.2026 (lokal, Linux) |
+| TC-16.4 | Unit (Go) | Zweite Instanz auf belegtem Port, `--stop` | Laufende Instanz erkannt, Stopp bestätigt | ✅ 12.12.2026 (lokal, Linux) |
+| TC-16.5 | CI (Windows) | `msiexec /i … /qn` | Exit-Code 0, `MeinWetter.exe` in Program Files, 2 Startmenü-Einträge, Eintrag in „Apps & Features“ | ⬜ |
+| TC-16.6 | CI (Windows) | Starter mit `--no-browser` starten, `http://localhost:47321/` und `/rueckblick` abrufen | HTTP 200, Titel „MeinWetter“; Port lauscht nur auf 127.0.0.1 | ⬜ |
+| TC-16.7 | CI (Windows) | Starter ein zweites Mal starten | Beendet sich sofort mit Exit-Code 0 | ⬜ |
+| TC-16.8 | CI (Windows) | `msiexec /x … /qn` bei laufendem Starter | Exit-Code 0, Dateien und Startmenü-Einträge entfernt, Starter beendet | ⬜ |
+| TC-16.9 | Manuell | MSI per Doppelklick installieren, „MeinWetter jetzt starten“ angehakt lassen | Deutsche Dialoge, Browser öffnet `http://localhost:47321/`, GPS-Abfrage des Browsers erscheint | ⬜ |
+| TC-16.10 | Manuell | Neueres MSI bei laufendem Starter installieren | Upgrade ohne Neustart-Aufforderung, Favoriten bleiben erhalten | ⬜ |

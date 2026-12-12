@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSI-Paket für MeinWetter (WiX Toolset v6).
+  Gebaut von build.ps1; benötigte Präprozessor-Variablen:
+    Version      Produktversion (aus package.json, z. B. 0.1.0)
+    StarterExe   Pfad zur gebauten MeinWetter.exe (Starter mit eingebetteter Web-App)
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <Package Name="MeinWetter"
+           Manufacturer="MeinWetter"
+           Version="$(var.Version)"
+           UpgradeCode="888C7CCE-55FD-4B06-890B-1761BCD73C63"
+           Language="1031"
+           Codepage="1252"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <SummaryInformation Description="MeinWetter – Wettervorhersage und Rückblick" />
+
+    <!-- Neuere Version ersetzt ältere; gleiche Version (z. B. neuer CI-Build) darf neu installiert werden. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="Eine neuere Version von MeinWetter ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="MeinWetter.ico" SourceFile="MeinWetter.ico" />
+    <Property Id="ARPPRODUCTICON" Value="MeinWetter.ico" />
+    <Property Id="ARPCOMMENTS" Value="Wettervorhersage und Rückblick: Wie gut war die Vorhersage von gestern?" />
+
+    <!-- Installationsort: C:\Program Files\MeinWetter (änderbar im Dialog) -->
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="MeinWetter" />
+    </StandardDirectory>
+
+    <Feature Id="Hauptprogramm" Title="MeinWetter" Level="1">
+      <Component Id="Starter" Directory="INSTALLFOLDER" Bitness="always64">
+        <File Id="MeinWetterExe" Name="MeinWetter.exe" Source="$(var.StarterExe)" KeyPath="yes">
+          <Shortcut Id="StartmenueMeinWetter"
+                    Directory="ProgramMenuFolder"
+                    Name="MeinWetter"
+                    Description="Wettervorhersage und Rückblick"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="MeinWetter.ico"
+                    Advertise="yes" />
+          <Shortcut Id="StartmenueMeinWetterBeenden"
+                    Directory="ProgramMenuFolder"
+                    Name="MeinWetter beenden"
+                    Description="Beendet den lokalen MeinWetter-Dienst"
+                    Arguments="--stop"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="MeinWetter.ico"
+                    Advertise="yes" />
+        </File>
+      </Component>
+      <Component Id="Hinweise" Directory="INSTALLFOLDER" Bitness="always64">
+        <File Id="HinweiseRtf" Name="Hinweise.rtf" Source="Hinweise.rtf" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <!--
+      Vor Deinstallation und Upgrade den laufenden Starter beenden, damit
+      MeinWetter.exe nicht gesperrt ist. Fehler (z. B. läuft gar nicht) werden ignoriert.
+    -->
+    <CustomAction Id="StoppeMeinWetter"
+                  Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[INSTALLFOLDER]MeinWetter.exe&quot; --stop"
+                  Execute="immediate"
+                  Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="StoppeMeinWetter" Before="InstallValidate"
+              Condition="Installed OR WIX_UPGRADE_DETECTED" />
+    </InstallExecuteSequence>
+
+    <!-- „MeinWetter jetzt starten“ am Ende der Installation (als angemeldeter Benutzer, nicht als Admin) -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="MeinWetter jetzt starten" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#MeinWetterExe]" />
+    <CustomAction Id="StarteMeinWetter"
+                  BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+                  DllEntry="WixShellExec"
+                  Impersonate="yes" />
+
+    <WixVariable Id="WixUILicenseRtf" Value="Hinweise.rtf" />
+    <UI>
+      <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="StarteMeinWetter"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+</Wix>

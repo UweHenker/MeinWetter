@@ -30,6 +30,40 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 12.12.2026 – MW-16: Windows-Installationspaket (MSI)
+
+**Bearbeitet:** MW-16 (#18), Branch `claude/project-thread-yyur8v`
+
+**Erledigt**
+- Starter `installer/windows/launcher` (Go, ohne Fremdabhängigkeiten): bettet den Vite-Build ein, lauscht nur auf `127.0.0.1:47321`, öffnet den Standardbrowser, erkennt eine laufende Instanz und lässt sich mit `--stop` beenden. Schutz vor DNS-Rebinding (Host-Prüfung) und vor fremdem Stopp (eigener Header).
+- WiX-Definition `installer/windows/MeinWetter.wxs` (WiX 6.0.2): Installation pro Rechner nach `C:\Program Files\MeinWetter`, Startmenü „MeinWetter“ und „MeinWetter beenden“, deutsche Dialoge mit Hinweistext (Datenquellen, Datenschutz), „MeinWetter jetzt starten“ am Ende, Major-Upgrade, Starter wird vor Deinstallation/Upgrade beendet.
+- Build-Skript `installer/windows/build.ps1` und Rauchtest `installer/windows/test-msi.ps1`.
+- Workflow `.github/workflows/msi.yml` auf `windows-latest`: baut das MSI, installiert, startet, ruft ab, deinstalliert und lädt `MeinWetter-<Version>-x64.msi` als Artefakt hoch.
+
+**Entscheidungen**
+- Fester Port 47321 statt zufälligem Port, weil Browser Favoriten und Einstellungen je Origin speichern.
+- Go-Starter statt mitgeliefertem Node.js: eine Datei mit etwa 7 MB, keine Laufzeit auf dem Zielrechner nötig.
+- Kein Windows-Dienst und keine Firewall-Regel; der Starter läuft im Benutzerkontext, solange er nicht beendet wird.
+- WiX 6.0.2 fest eingestellt; WiX 7 verlangt die Zustimmung zur OSMF-EULA.
+- Der MSI-Workflow läuft nur für `main`, Tags `v*`, Änderungen unter `installer/` und manuell, weil Windows-Minuten im privaten Repo doppelt zählen.
+- Platzhalter-Icon `installer/windows/MeinWetter.ico` (Sonne mit Wolke).
+
+**Testergebnisse**
+- TC-16.1 bis TC-16.4 ✅ lokal (Linux, `go test`); zusätzlich Starter manuell unter Linux gestartet: Seite lädt in Chromium, `isSecureContext` = true, fremder Host → 421, zweiter Start Exit-Code 0, `--stop` beendet.
+- Cross-Build `MeinWetter.exe` (windows/amd64) lokal erfolgreich.
+- Format, Lint, Typecheck, Unit-Tests (8) grün.
+- TC-16.5 bis TC-16.8 ⬜ laufen im Workflow `MSI` (kein Windows lokal verfügbar).
+- TC-16.9, TC-16.10 ⬜ manuell auf einem Windows-Rechner.
+
+**Probleme / Offene Punkte**
+- `main` war nach dem Merge von #19 (Wegwerf-Branch `mw-01-ci-rottest`) rot. Der absichtlich fehlschlagende Test `src/core/rot.test.ts` wurde in diesem PR auf Wunsch wieder entfernt.
+- Das MSI ist nicht signiert; Windows SmartScreen zeigt beim ersten Start eine Warnung („Weitere Informationen“ → „Trotzdem ausführen“).
+
+**Nächste Schritte**
+- Workflow-Lauf prüfen, MSI-Artefakt manuell testen (TC-16.9, TC-16.10).
+
+---
+
 ## 12.12.2026 – MW-01: Projekt-Setup und CI
 
 **Bearbeitet:** MW-01 (#1), Branch `mw-01-setup`

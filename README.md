@@ -38,6 +38,16 @@ tests/fixtures/  aufgezeichnete API-Antworten
 
 Unit-Tests liegen neben dem Code (`*.test.ts`). Die CI (`.github/workflows/ci.yml`) läuft bei jedem Push und Pull Request.
 
+## Windows-Installationspaket (MSI)
+
+Das MSI installiert MeinWetter als eigenständige Windows-Anwendung (ohne Node.js). Es wird vom Workflow **MSI** gebaut und als Artefakt `MeinWetter-MSI` bereitgestellt (Actions → MSI → letzter Lauf). Lokal unter Windows:
+
+```powershell
+pwsh installer/windows/build.ps1        # → installer/windows/out/MeinWetter-<Version>-x64.msi
+```
+
+Voraussetzungen: Node.js ≥ 20, Go ≥ 1.24, .NET SDK ≥ 8. Details: [installer/windows/README.md](installer/windows/README.md).
+
 ## Dokumentation
 - [Entwicklungsplan](docs/ENTWICKLUNGSPLAN.md)
 - [Arbeitsprotokoll](docs/ARBEITSPROTOKOLL.md)
