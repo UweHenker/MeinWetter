@@ -4,6 +4,31 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 12.12.2026 – MW-02 (Teil 1): HTTP 429 bei Open-Meteo, Ratenbegrenzung
+
+**Bearbeitet:** MW-02 (#2), Branch `mw-02-ratenbegrenzung`
+
+**Erledigt**
+- Ursache des HTTP 429 recherchiert: Open-Meteo begrenzt pro IP (600/min, 5.000/h, 10.000/Tag); die Cloud-Umgebung nutzt geteilte Ausgangs-IPs. Festgehalten im ADR-Entwurf `docs/adr/001-datenquellen.md`.
+- Gemeinsamer HTTP-Client `src/core/http`: Cache 15 min, Zusammenführen gleichzeitiger Anfragen, Drosselung pro Host (250 ms), Backoff mit Jitter bei 429/5xx, `Retry-After`, kein Wiederholen bei erschöpftem Tageskontingent, typisierte Fehler (`NetworkError`, `ApiError`, `RateLimitError`) mit deutschen Meldungen.
+- Neue Testfälle TC-02.5 bis TC-02.9.
+
+**Entscheidungen**
+- Alle Abhängigkeiten (fetch, Uhr, sleep, Zufall) werden injiziert, damit `src/core` ohne Browser-APIs bleibt und die Tests ohne echte Wartezeiten laufen.
+
+**Testergebnisse**
+- TC-02.5 bis TC-02.9 ✅ (22 Unit-Tests im Client, insgesamt 30 grün; Abdeckung `src/core/http` 99 %)
+- Lint und Typecheck grün
+- TC-02.1 bis TC-02.4 ⬜ nicht ausführbar: Diese Sitzung lief in der Default-Umgebung, deren Proxy alle Wetter-Hosts mit 403 sperrt.
+
+**Probleme / Offene Punkte**
+- Echte Abrufe, Fixtures, Variablen-Tabelle und Schemas fehlen noch; dafür eine Sitzung in der Umgebung „meinwetter“ starten (dort sind die Hosts freigegeben).
+
+**Nächste Schritte**
+- MW-02 Teil 2 mit Netzzugang; parallel MW-09 (Vergleichs-Engine) mit Testdaten.
+
+---
+
 ## 12.12.2026 – MW-01: Projekt-Setup und CI
 
 **Bearbeitet:** MW-01 (#1), Branch `mw-01-setup`
