@@ -118,7 +118,7 @@ function Daten({ v, jetzt, id }: { v: Vorhersage; jetzt: number; id: string }) {
               <span className="symbol" role="img" aria-label={bild.text}>
                 {bild.symbol}
               </span>
-              <span className="temp">{formatNumber(s.temperatur, 0)}°</span>
+              <span className="temp">{grad(s.temperatur)}°</span>
               <span className="nass">{formatNumber(s.niederschlag, 1)} mm</span>
               <span className="wkt">{formatNumber(s.niederschlagWahrscheinlichkeit, 0)} %</span>
             </li>
@@ -138,10 +138,10 @@ function Daten({ v, jetzt, id }: { v: Vorhersage; jetzt: number; id: string }) {
               </span>
               <span className="temps">
                 <span className="tmax" aria-label="Höchsttemperatur">
-                  {formatNumber(t.tmax, 0)}°
+                  {grad(t.tmax)}°
                 </span>{' '}
                 <span className="tmin" aria-label="Tiefsttemperatur">
-                  {formatNumber(t.tmin, 0)}°
+                  {grad(t.tmin)}°
                 </span>
               </span>
               <span className="nass">
@@ -192,4 +192,9 @@ function Jetzt({ s }: { s: VorhersageStunde }) {
       </dl>
     </div>
   );
+}
+
+/** Ganze Grad ohne „-0“ (−0,4 °C wird als 0° angezeigt). */
+function grad(t: number | null): string {
+  return formatNumber(t === null ? null : Math.round(t) + 0, 0);
 }

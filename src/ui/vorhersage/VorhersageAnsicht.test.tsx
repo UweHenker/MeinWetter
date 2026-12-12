@@ -57,6 +57,8 @@ describe('Vorhersage-Ansicht', () => {
     expect(jetzt).toHaveTextContent('15:00 Uhr Ortszeit');
     expect(jetzt).toHaveTextContent(/\d+,\d °C/);
     expect(screen.getAllByTestId('tag')[0]).toHaveTextContent('Heute');
+    // Tmin −0,4 °C erscheint als 0°, nicht als „-0°“.
+    expect(screen.getAllByTestId('tag')[0]).not.toHaveTextContent('-0°');
     expect(screen.getByText(/Wetterdaten:/)).toHaveTextContent(
       'Wetterdaten: Open-Meteo.com (CC BY 4.0)',
     );

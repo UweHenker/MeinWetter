@@ -63,7 +63,7 @@ export function Diagramm({ stunden }: { stunden: readonly VorhersageStunde[] }) 
           {formatNumber(tMin, 0)} °C
         </text>
         {stunden.map((s, i) =>
-          i % 6 === 0 ? (
+          i % 6 === 0 && i > 0 ? (
             <text key={`t${s.zeit}`} x={x(i)} y={HOEHE - 4} className="achse" textAnchor="middle">
               {uhrzeit(s.lokal)}
             </text>
