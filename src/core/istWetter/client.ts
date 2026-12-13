@@ -170,6 +170,8 @@ export function parseBrightSky(
   zeitzone: string,
   jetzt?: number,
   url = BRIGHT_SKY_URL,
+  /** Alle Tage der Antwort übernehmen (Bereichsabfrage, MW-12). */
+  alleTage = false,
 ): BrightSkyErgebnis {
   const geprueft = brightSkyAntwortSchema.safeParse(antwort);
   if (!geprueft.success) {
@@ -179,7 +181,7 @@ export function parseBrightSky(
       .join('; ');
     throw new AntwortFormatError(url, details);
   }
-  return uebersetzeBrightSky(geprueft.data, datum, zeitzone, jetzt);
+  return uebersetzeBrightSky(geprueft.data, datum, zeitzone, jetzt, alleTage);
 }
 
 function uebersetzeBrightSky(
@@ -187,13 +189,15 @@ function uebersetzeBrightSky(
   datum: string,
   zeitzone: string,
   jetzt?: number,
+  alleTage = false,
 ): BrightSkyErgebnis {
   const grenze = jetzt === undefined ? Infinity : Math.floor(jetzt / STUNDE_MS) * STUNDE_MS;
   const zaehler = new Map<number, number>();
   const stunden = new Map<number, ZeitreihenWert[]>();
   for (const w of a.weather) {
     const zeit = Date.parse(w.timestamp);
-    if (zeit > grenze || lokalesDatum(zeit, zeitzone) !== datum || stunden.has(zeit)) continue;
+    if (zeit > grenze || stunden.has(zeit)) continue;
+    if (!alleTage && lokalesDatum(zeit, zeitzone) !== datum) continue;
     if (w.temperature !== null) zaehler.set(w.source_id, (zaehler.get(w.source_id) ?? 0) + 1);
     const lokal = lokaleZeit(zeit, zeitzone);
     stunden.set(

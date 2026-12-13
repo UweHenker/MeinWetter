@@ -140,10 +140,10 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-12.1 | Unit | Fixture 7 Tage: Modell A MAE 0,9; B 1,4; C 1,1 | Rangliste A, C, B | ⬜ |
-| TC-12.2 | Unit (fetch-Spy) | 30 Tage × 3 Modelle | ≤ 3 Requests | ⬜ |
-| TC-12.3 | Unit | Zweiter Abruf am Folgetag | Nur 1 neuer Tag geladen | ⬜ |
-| TC-12.4 | Unit | Ein Tag ohne Ist-Daten | n = 29, Hinweis | ⬜ |
+| TC-12.1 | Unit | Fixture 7 Tage: Modell A MAE 0,9; B 1,4; C 1,1 | Rangliste A, C, B | ✅ 13.12.2026 (Unit) |
+| TC-12.2 | Unit (fetch-Spy) | 30 Tage × 3 Modelle | ≤ 3 Requests | ✅ 13.12.2026 (Unit: 2 Requests; E2E: 2 Requests für 30 Tage × 6 Modelle) |
+| TC-12.3 | Unit | Zweiter Abruf am Folgetag | Nur 1 neuer Tag geladen | ✅ 13.12.2026 (Unit; E2E: zweites Öffnen ohne Request) |
+| TC-12.4 | Unit | Ein Tag ohne Ist-Daten | n = 29, Hinweis | ✅ 13.12.2026 (Unit) |
 
 ## MW-13 – PWA: Installation auf dem iPhone-Home-Bildschirm und Offline-Betrieb ([#13](https://github.com/UweHenker/MeinWetter/issues/13))
 

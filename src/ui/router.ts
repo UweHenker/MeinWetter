@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 export const SEITEN = {
   '/': 'Vorhersage',
   '/rueckblick': 'Rückblick',
+  '/genauigkeit': 'Genauigkeit',
 } as const;
 
 export type Pfad = keyof typeof SEITEN;

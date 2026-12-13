@@ -4,7 +4,7 @@ import { FIXTURE_JETZT, mockeVorhersage } from './hilfen';
 
 // Ergänzt die Lighthouse-Prüfung (TC-05.8): Lighthouse nutzt für Accessibility dieselben axe-Regeln.
 for (const farbschema of ['light', 'dark'] as const) {
-  test(`Vorhersage und Rückblick ohne axe-Verstöße (WCAG 2 A/AA, ${farbschema})`, async ({
+  test(`Vorhersage, Rückblick und Genauigkeit ohne axe-Verstöße (WCAG 2 A/AA, ${farbschema})`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: farbschema });
@@ -38,6 +38,10 @@ for (const farbschema of ['light', 'dark'] as const) {
     await pruefe();
     await page.getByRole('button', { name: 'Tageszusammenfassung' }).click();
     await expect(page.getByTestId('tages-tabelle')).toBeVisible();
+    await pruefe();
+    // Genauigkeit (MW-12): Die Mocks liefern keine Modellspalten, die Rangliste ist trotzdem da.
+    await page.getByRole('link', { name: 'Genauigkeit' }).click();
+    await expect(page.getByTestId('rangliste')).toBeVisible();
     await pruefe();
   });
 }

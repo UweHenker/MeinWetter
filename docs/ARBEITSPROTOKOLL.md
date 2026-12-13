@@ -4,6 +4,33 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-12: Genauigkeitsstatistik und Modellvergleich
+
+**Bearbeitet:** MW-12 (#12), Branch `claude/project-thread-15d48h-mw-12`
+
+**Erledigt**
+- `src/core/genauigkeit`: `ladeGenauigkeit(http, ort, { zeitraum: 7 | 30, wahl, speicher })`. Ein Request an die Previous Runs API für alle Modelle im Gebiet und alle fehlenden Tage (`models=a,b,c`, Vorlauf 1, Temperatur und Niederschlag), ein Request an Bright Sky für den ganzen Zeitraum (`date` bis `last_date`), höchstens ein weiterer an die Historical Forecast API für Tage ohne brauchbare Messung.
+- Tagesstatistik je Modell (n, Summe, Betrags- und Quadratsumme, Regen richtig) wird in `localStorage` zwischengespeichert; beim nächsten Öffnen werden nur fehlende Tage geladen. Tage ohne Ist-Daten werden nicht gespeichert, ausgelassen und angezeigt.
+- Neue Seite „Genauigkeit“ (`/genauigkeit`): Zeitraum 7/30 Tage, Rangliste nach Temperatur-MAE mit Bias, „Regen richtig“ und n (Tage/Stunden), Hinweise zu ausgelassenen Tagen und Modellanalyse, Verlauf des Tages-MAE für ein wählbares Modell.
+- `parseBrightSky` kann alle Tage einer Bereichsabfrage übernehmen; Live-Tests für MW-08 und MW-12 ergänzt.
+
+**Entscheidungen**
+- Verglichen werden alle sechs Modelle der Einstellungen, soweit sie den Ort abdecken (Berlin: 6, weltweit mindestens 3).
+- Spaltennamen bei mehreren Modellen: `<variable>_<modell>` (Open-Meteo-Konvention). In der Cloud war die API am 13.12. wegen des Tageskontingents gesperrt (HTTP 429); der Live-Test `MW-12 ladeGenauigkeit` prüft das gegen die echte API.
+
+**Testergebnisse**
+- TC-12.1 bis TC-12.4 ✅ (Unit; E2E Chromium mit synthetischen Daten: 30 Tage × 6 Modelle mit 2 Requests, zweites Öffnen ohne Request)
+- Unit-Tests 228/228; Abdeckung `src/core` über den Schwellen; E2E Chromium 32/32 inklusive axe
+- Live-Test MW-12 ⬜ (Open-Meteo-Kontingent in der Cloud erschöpft)
+
+**Probleme / Offene Punkte**
+- Live-Bestätigung des Modell-Zusatzes in der Previous Runs API steht aus (`npm run test:live` vom eigenen Rechner).
+
+**Nächste Schritte**
+- MW-14 (Cloudflare Pages, Info-Seite), MW-15 (ADR iPhone-App).
+
+---
+
 ## 13.12.2026 – MW-11: Eigene Vorhersage-Snapshots
 
 **Bearbeitet:** MW-11 (#11), Branch `claude/project-thread-15d48h-mw-11`
