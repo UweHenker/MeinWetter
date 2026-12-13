@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHttpClient } from '../../src/core/http/client';
 import { brightSkyAntwortSchema, openMeteoAntwortSchema } from '../../src/core/schemas';
+import { alsStunden, fetchPastForecast } from '../../src/core/vorhersageVonGestern';
 
 /**
  * Integrationstests gegen die echten APIs (`npm run test:live`). Laufen nacheinander und
@@ -41,5 +42,21 @@ describe('Live: Datenquellen', () => {
     const url = `https://api.brightsky.dev/weather?lat=48.2082&lon=16.3738&date=${tag}&tz=Europe/Vienna`;
     const a = brightSkyAntwortSchema.parse(await http.getJson(url));
     for (const s of a.sources) expect(s.dwd_station_id).toBeNull();
+  });
+
+  it('MW-07 fetchPastForecast, Berlin, gestern, ICON-D2, Vorlauf 1: 24 vollständige Stunden', async () => {
+    const v = await fetchPastForecast(
+      http,
+      { breite: 52.52, laenge: 13.405 },
+      gestern('Europe/Berlin'),
+      1,
+      {
+        modell: 'icon_d2',
+        zeitzone: 'Europe/Berlin',
+      },
+    );
+    const stunden = alsStunden(v.werte);
+    expect(stunden).toHaveLength(24);
+    expect(stunden.every((s) => s.temperatur !== null && s.boe !== null)).toBe(true);
   });
 });

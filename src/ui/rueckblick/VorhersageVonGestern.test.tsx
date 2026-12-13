@@ -1,0 +1,127 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { STANDARD_EINSTELLUNGEN } from '../../core/einstellungen';
+import { createHttpClient } from '../../core/http/client';
+import type { Standort } from '../../core/standort';
+import type { Dienste } from '../dienste';
+import { VorhersageVonGestern } from './VorhersageVonGestern';
+
+const fixture = (name: string) =>
+  readFileSync(join(import.meta.dirname, '../../../tests/fixtures/open-meteo', name), 'utf8');
+const BERLIN: Standort = {
+  breite: 52.52,
+  laenge: 13.405,
+  name: 'Berlin',
+  region: null,
+  land: null,
+  quelle: 'suche',
+};
+const TOKIO: Standort = { ...BERLIN, breite: 35.6895, laenge: 139.6917, name: 'Tokio' };
+/** 12.12.2026 mittags: „gestern“ ist der 11.12. (Fixture). */
+const JETZT = Date.UTC(2026, 11, 12, 11);
+
+function dienste(...antworten: Response[]) {
+  const fetch = vi.fn(async (...args: [string]) => {
+    void args;
+    return antworten.shift() ?? new Response(fixture('previous-runs-berlin-2026-12-11.json'));
+  });
+  const d: Dienste = {
+    http: createHttpClient({ fetch, maxRetries: 0 }),
+    speicher: { getItem: () => null, setItem: () => {} },
+    geolocation: null,
+  };
+  return { d, fetch };
+}
+
+afterEach(cleanup);
+
+describe('Vorhersage von gestern', () => {
+  it('ohne Standort: Hinweis und kein Abruf', () => {
+    const { d, fetch } = dienste();
+    render(<VorhersageVonGestern dienste={d} standort={null} jetzt={JETZT} />);
+    expect(screen.getByText('Bitte zuerst einen Standort wählen.')).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('zeigt für gestern mit Vorlauf 1 alle 24 Stunden und eine Zusammenfassung', async () => {
+    const { d, fetch } = dienste();
+    render(<VorhersageVonGestern dienste={d} standort={BERLIN} jetzt={JETZT} />);
+    expect(screen.getByLabelText('Tag')).toHaveValue('2026-12-11');
+    expect(screen.getByLabelText('Tag')).toHaveDisplayValue('Gestern');
+    expect(screen.getByLabelText('Vorlauf')).toHaveValue('1');
+    expect(screen.getByRole('status')).toHaveTextContent('wird geladen');
+    const zeilen = await screen.findAllByTestId('gestern-stunde');
+    expect(zeilen).toHaveLength(24);
+    expect(zeilen[0]).toHaveTextContent('00:002,90,01947');
+    const url = String(fetch.mock.calls[0]![0]);
+    expect(url).toContain('start_date=2026-12-11&end_date=2026-12-11');
+    expect(url).toContain('temperature_2m_previous_day1');
+    const summe = screen.getByTestId('gestern-summe');
+    expect(summe).toHaveTextContent('0,3 bis 3,5 °C');
+    expect(summe).toHaveTextContent('4,1 mm');
+    expect(summe).toHaveTextContent('47 km/h');
+  });
+
+  it('Auswahl: 8 Tage (heute bis heute − 7); Vorlauf 2 fragt *_previous_day2 ab', async () => {
+    const { d, fetch } = dienste();
+    render(<VorhersageVonGestern dienste={d} standort={BERLIN} jetzt={JETZT} />);
+    const tage = within(screen.getByLabelText('Tag')).getAllByRole('option');
+    expect(tage).toHaveLength(8);
+    expect(tage[0]).toHaveTextContent('Heute (bis jetzt)');
+    expect(tage[7]).toHaveValue('2026-12-05');
+    await screen.findAllByTestId('gestern-stunde');
+    fireEvent.change(screen.getByLabelText('Vorlauf'), { target: { value: '2' } });
+    await screen.findByRole('status');
+    // Fehlende Variablen (Fixture hat bei Vorlauf 2 nur die Temperatur) bleiben „–“, nicht 0.
+    const zeilen = await screen.findAllByTestId('gestern-stunde');
+    expect(zeilen[0]).toHaveTextContent('00:001,6–––');
+    expect(String(fetch.mock.calls[1]![0])).toContain('temperature_2m_previous_day2');
+    expect(screen.getByRole('table')).toHaveAccessibleName(/Vorlauf 2 Tage/);
+  });
+
+  it('erklärt den Vorlauf', () => {
+    const { d } = dienste();
+    render(<VorhersageVonGestern dienste={d} standort={null} jetzt={JETZT} />);
+    expect(screen.getByText('Was bedeutet Vorlauf?')).toBeInTheDocument();
+    expect(screen.getByTestId('vorlauf-hilfe')).toHaveTextContent(/24 Stunden vorher/);
+  });
+
+  it('Einheiten °F und m/s', async () => {
+    const { d } = dienste();
+    const e = { ...STANDARD_EINSTELLUNGEN, temperatur: 'F' as const, wind: 'ms' as const };
+    render(<VorhersageVonGestern dienste={d} standort={BERLIN} einstellungen={e} jetzt={JETZT} />);
+    const zeilen = await screen.findAllByTestId('gestern-stunde');
+    expect(zeilen[0]).toHaveTextContent('00:0037,20,05,213,1');
+    expect(screen.getByRole('columnheader', { name: 'Temp. (°F)' })).toBeInTheDocument();
+  });
+
+  it('Fehler: Meldung und erneuter Versuch', async () => {
+    const { d, fetch } = dienste(
+      new Response(fixture('fehler-429-tageslimit.json'), { status: 429 }),
+    );
+    render(<VorhersageVonGestern dienste={d} standort={BERLIN} jetzt={JETZT} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('aufgebraucht');
+    fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
+    expect(await screen.findAllByTestId('gestern-stunde')).toHaveLength(24);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('außerhalb des Modellgebiets: Hinweis ohne Abruf', () => {
+    const { d, fetch } = dienste();
+    const e = { ...STANDARD_EINSTELLUNGEN, modell: 'icon_d2' };
+    render(<VorhersageVonGestern dienste={d} standort={TOKIO} einstellungen={e} jetzt={JETZT} />);
+    expect(screen.getByTestId('gestern-keine-daten')).toHaveTextContent('außerhalb');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('unerwartete Zeitangaben → Fehlermeldung', async () => {
+    const { d } = dienste(
+      new Response(fixture('previous-runs-berlin-2026-12-11.json').replaceAll('2026-12-11', 'x')),
+    );
+    render(<VorhersageVonGestern dienste={d} standort={BERLIN} jetzt={JETZT} />);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+});

@@ -1,9 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FIXTURE_JETZT, mockeVorhersage, VORHERSAGE_FIXTURE } from './hilfen';
+import {
+  FIXTURE_JETZT,
+  mockeVorhersage,
+  mockeVorhersageVonGestern,
+  VORHERSAGE_FIXTURE,
+} from './hilfen';
 
 /** Berlin als zuletzt gewählter Standort, Uhr passend zur Fixture. */
 async function vorbereiten(page: Page) {
   await page.clock.setFixedTime(FIXTURE_JETZT);
+  await mockeVorhersageVonGestern(page);
   await page.addInitScript(() => {
     localStorage.setItem(
       'meinwetter.standort.letzter',
@@ -19,7 +25,7 @@ async function vorbereiten(page: Page) {
   });
 }
 
-const vorhersage = (page: Page) => page.getByRole('region', { name: 'Vorhersage' });
+const vorhersage = (page: Page) => page.getByRole('region', { name: 'Vorhersage', exact: true });
 
 test('TC-05.1: Fixture → 48 Stundenkacheln, 7 Tageszeilen', async ({ page }) => {
   await vorbereiten(page);
@@ -76,7 +82,7 @@ test('TC-05.6: Attribution und Modellname im DOM', async ({ page }) => {
   await page.goto('/');
   await expect(vorhersage(page)).toContainText('Wetterdaten: Open-Meteo.com (CC BY 4.0)');
   await expect(page.getByTestId('modell')).toContainText('Best Match');
-  await expect(page.getByRole('link', { name: 'Open-Meteo.com' })).toHaveAttribute(
+  await expect(vorhersage(page).getByRole('link', { name: 'Open-Meteo.com' })).toHaveAttribute(
     'href',
     'https://open-meteo.com/',
   );
