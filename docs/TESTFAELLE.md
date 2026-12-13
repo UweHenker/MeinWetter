@@ -93,12 +93,12 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-08.1 | Unit (Fixture) | Berlin | DWD-Station gewählt, Name und Entfernung gesetzt | ⬜ |
-| TC-08.2 | Unit | Station 40 km entfernt | Fallback Modellanalyse und Hinweis | ⬜ |
-| TC-08.3 | Unit | Bright Sky nicht erreichbar (HTTP 503) | Fallback und Hinweis „Messdaten nicht verfügbar“ | ⬜ |
-| TC-08.4 | Unit | Nur 20 von 24 Stunden | Kennzeichnung „unvollständig (20/24)“ | ⬜ |
-| TC-08.5 | Unit | Manuelle Quelle „Modellanalyse“ in Berlin | Modellanalyse verwendet | ⬜ |
-| TC-08.6 | Unit | Wind-Umrechnung m/s → km/h: 10 | 36 | ⬜ |
+| TC-08.1 | Unit (Fixture) | Berlin | DWD-Station gewählt, Name und Entfernung gesetzt | ✅ 13.12.2026 (Unit und E2E: Berlin-Friedrichshain/Spree, 1,9 km, Höhenunterschied) |
+| TC-08.2 | Unit | Station 40 km entfernt | Fallback Modellanalyse und Hinweis | ✅ 13.12.2026 |
+| TC-08.3 | Unit | Bright Sky nicht erreichbar (HTTP 503) | Fallback und Hinweis „Messdaten nicht verfügbar“ | ✅ 13.12.2026 (Unit und E2E) |
+| TC-08.4 | Unit | Nur 20 von 24 Stunden | Kennzeichnung „unvollständig (20/24)“ | ✅ 13.12.2026 |
+| TC-08.5 | Unit | Manuelle Quelle „Modellanalyse“ in Berlin | Modellanalyse verwendet | ✅ 13.12.2026 (kein Bright-Sky-Abruf) |
+| TC-08.6 | Unit | Wind-Umrechnung m/s → km/h: 10 | 36 | ✅ 13.12.2026 |
 
 ## MW-09 – Vergleichs-Engine: stündliche Abweichung, Kennzahlen, Tageszusammenfassung ([#9](https://github.com/UweHenker/MeinWetter/issues/9))
 

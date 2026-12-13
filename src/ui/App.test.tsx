@@ -39,6 +39,7 @@ describe('App', () => {
       modell: 'icon_eu',
       temperatur: 'F',
       wind: 'ms',
+      istQuelle: 'automatisch',
     });
     expect(within(bereich).getByTestId('modell-info')).toHaveTextContent('7 km · Europa');
     expect(screen.getByTestId('modell')).toHaveTextContent('DWD ICON-EU');

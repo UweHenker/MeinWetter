@@ -4,6 +4,37 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-08: Ist-Wetter (DWD-Messwerte mit Fallback)
+
+**Bearbeitet:** MW-08 (#8), Branch `claude/project-thread-15d48h-mw-08`
+
+**Erledigt**
+- `src/core/istWetter`: Schnittstelle `ObservationSource` mit `DwdStationSource` (Bright Sky `/weather`) und `ModelAnalysisSource` (Open-Meteo Historical Forecast API). `fetchObservations(http, ort, datum, { wahl, zeitzone, hoeheOrt })` wendet die Auswahlregel an.
+- Auswahlregel: DWD-Station, wenn sie eine DWD-Kennung hat, höchstens 25 km entfernt ist und höchstens 4 Stunden fehlen (20 von 24); sonst Modellanalyse mit Hinweis. Bei HTTP-Fehlern oder fehlender Verbindung: „Messdaten nicht verfügbar“; bei 404 „Keine DWD-Station in der Nähe“.
+- Manuelle Wahl „Automatisch / DWD-Messung / Modellanalyse“ in den Einstellungen (`istQuelle`, gespeichert). „DWD-Messung“ nutzt die Station auch bei > 25 km oder Lücken, mit Hinweis.
+- Beide Quellen liefern dieselbe normalisierte Zeitreihe wie MW-07 (`ZeitreihenWert`, °C, mm, km/h); die Open-Meteo-Übersetzung ist dafür als `openMeteoZeitreihe()` herausgelöst. `msZuKmh()` für Quellen in m/s.
+- Unvollständige Tage: `vollstaendigkeit { vorhanden, erwartet }` und Text „unvollständig (20/24)“; heute zählen nur die vergangenen Stunden, Zeitumstellungstage 23/25 Stunden.
+- Karte „Vorhersage von gestern“ zeigt darunter die Ist-Quelle: Station, Entfernung (km), Höhenunterschied zum Gitterpunkt (m), Hinweise und Quellenangabe (DWD über Bright Sky bzw. Open-Meteo).
+- E2E: Bright Sky und Historical Forecast API werden in allen Specs gemockt.
+
+**Entscheidungen**
+- Ausländische SYNOP-Stationen (z. B. Wien/Hohe Warte, ohne DWD-Kennung) gelten nicht als DWD-Station; dort wird die Modellanalyse genutzt (ADR 001).
+- Eine Stunde gilt als vorhanden, wenn ein Temperaturwert vorliegt. Hauptstation ist die Quelle der meisten Temperaturwerte (Bright Sky füllt Lücken aus Nachbarstationen).
+- Der Höhenunterschied bezieht sich auf die Höhe des Modell-Gitterpunkts aus der Previous-Runs-Antwort, weil der Standort selbst keine Höhe hat.
+
+**Testergebnisse**
+- TC-08.1 bis TC-08.6 ✅ (Unit; TC-08.1 und TC-08.3 zusätzlich E2E)
+- 196 Unit-Tests grün; Abdeckung `src/core` 98 % Zeilen; Lint, Typecheck, Formatierung grün
+- E2E lokal in Chromium 22/22 grün; iPhone/WebKit in der CI
+
+**Probleme / Offene Punkte**
+- Ist Bright Sky nicht erreichbar, dauert der Fallback wegen der Wiederholungen bis zu 7 s.
+
+**Nächste Schritte**
+- MW-10: Rückblick-Ansicht mit Vergleich Vorhersage vs. Ist.
+
+---
+
 ## 13.12.2026 – MW-17: macOS-Installationspaket (DMG)
 
 **Bearbeitet:** MW-17 (#30), Branch `claude/project-thread-0btfkl`

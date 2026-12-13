@@ -11,6 +11,7 @@ import {
   type Einstellungen,
 } from '../../core/einstellungen';
 import { formatNumber } from '../../core/format';
+import { fetchObservations, mitOrtshoehe, type IstWetter } from '../../core/istWetter';
 import type { Standort } from '../../core/standort';
 import { lokalesDatum } from '../../core/vergleich';
 import { tagesname, uhrzeit } from '../../core/vorhersage';
@@ -25,6 +26,7 @@ import {
   type VergangeneVorhersage,
 } from '../../core/vorhersageVonGestern';
 import type { Dienste } from '../dienste';
+import { IstQuelle } from './IstQuelle';
 
 interface Props {
   dienste: Dienste;
@@ -34,8 +36,10 @@ interface Props {
   jetzt?: number;
 }
 
+type IstErgebnis = { art: 'daten'; ist: IstWetter } | { art: 'fehler'; meldung: string };
+
 type Ergebnis =
-  | { schluessel: string; art: 'daten'; v: VergangeneVorhersage }
+  | { schluessel: string; art: 'daten'; v: VergangeneVorhersage; ist: IstErgebnis }
   | { schluessel: string; art: 'fehler'; meldung: string };
 
 const VORLAEUFE = Array.from({ length: MAX_VORLAUF - MIN_VORLAUF + 1 }, (_, i) => MIN_VORLAUF + i);
@@ -66,18 +70,36 @@ export function VorhersageVonGestern({ dienste, standort, einstellungen, jetzt: 
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
   const e = einstellungen ?? STANDARD_EINSTELLUNGEN;
   const modell = e.modell;
+  const istQuelle = e.istQuelle;
   const imGebiet = standort ? imModellgebiet(modell, standort) : true;
 
   const schluessel = standort
-    ? `${standort.breite},${standort.laenge},${modell},${datum},${vorlauf}#${versuch}`
+    ? `${standort.breite},${standort.laenge},${modell},${datum},${vorlauf},${istQuelle}#${versuch}`
     : null;
 
   useEffect(() => {
     if (!standort || !schluessel || !imGebiet) return;
     let aktuell = true;
-    fetchPastForecast(dienste.http, standort, datum, vorlauf, { modell, zeitzone, jetzt }).then(
-      (v) => {
-        if (aktuell) setErgebnis({ schluessel, art: 'daten', v });
+    const ist: Promise<IstErgebnis> = fetchObservations(dienste.http, standort, datum, {
+      wahl: istQuelle,
+      zeitzone,
+      jetzt,
+    }).then(
+      (i): IstErgebnis => ({ art: 'daten', ist: i }),
+      (f: unknown): IstErgebnis => ({
+        art: 'fehler',
+        meldung: f instanceof Error ? f.message : 'Das Ist-Wetter ist nicht verfügbar.',
+      }),
+    );
+    Promise.all([
+      fetchPastForecast(dienste.http, standort, datum, vorlauf, { modell, zeitzone, jetzt }),
+      ist,
+    ]).then(
+      ([v, i]) => {
+        if (!aktuell) return;
+        const mitHoehe: IstErgebnis =
+          i.art === 'daten' ? { art: 'daten', ist: mitOrtshoehe(i.ist, v.hoehe) } : i;
+        setErgebnis({ schluessel, art: 'daten', v, ist: mitHoehe });
       },
       (fehler: unknown) => {
         if (!aktuell) return;
@@ -124,7 +146,18 @@ export function VorhersageVonGestern({ dienste, standort, einstellungen, jetzt: 
       </div>
     );
   } else {
-    inhalt = <Tabelle v={ergebnis.v} e={e} id={id} />;
+    inhalt = (
+      <>
+        <Tabelle v={ergebnis.v} e={e} id={id} />
+        {ergebnis.ist.art === 'daten' ? (
+          <IstQuelle ist={ergebnis.ist.ist} />
+        ) : (
+          <p className="hinweis" role="note" data-testid="ist-fehler">
+            Ist-Wetter nicht verfügbar: {ergebnis.ist.meldung}
+          </p>
+        )}
+      </>
+    );
   }
 
   return (

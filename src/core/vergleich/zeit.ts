@@ -37,6 +37,12 @@ export function lokalesDatum(zeitMs: number, timeZone: string): string {
   return `${t.year}-${pad(t.month)}-${pad(t.day)}`;
 }
 
+/** Lokale Zeit `JJJJ-MM-TTTHH:MM` eines Zeitpunkts in der angegebenen Zeitzone. */
+export function lokaleZeit(zeitMs: number, timeZone: string): string {
+  const t = teile(zeitMs, timeZone);
+  return `${t.year}-${pad(t.month)}-${pad(t.day)}T${pad(t.hour)}:${pad(t.minute)}`;
+}
+
 /** Abstand Ortszeit − UTC in Millisekunden zum Zeitpunkt `zeitMs`. */
 export function utcOffsetMs(zeitMs: number, timeZone: string): number {
   const t = teile(zeitMs, timeZone);

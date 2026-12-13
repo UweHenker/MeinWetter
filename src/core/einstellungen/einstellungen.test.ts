@@ -179,7 +179,7 @@ describe('Einstellungen speichern', () => {
 
   it('speichern und wieder laden', () => {
     const sp = speicher();
-    const e = { modell: 'icon_d2', temperatur: 'F', wind: 'ms' } as const;
+    const e = { modell: 'icon_d2', temperatur: 'F', wind: 'ms', istQuelle: 'dwd' } as const;
     expect(speichereEinstellungen(sp, e)).toBe(true);
     expect(ladeEinstellungen(sp)).toEqual(e);
   });
@@ -190,7 +190,9 @@ describe('Einstellungen speichern', () => {
     expect(ladeEinstellungen(speicher({ [k]: '42' }))).toEqual(STANDARD_EINSTELLUNGEN);
     expect(
       ladeEinstellungen(
-        speicher({ [k]: JSON.stringify({ modell: 'xyz', temperatur: 'K', wind: 'ms' }) }),
+        speicher({
+          [k]: JSON.stringify({ modell: 'xyz', temperatur: 'K', wind: 'ms', istQuelle: 'x' }),
+        }),
       ),
     ).toEqual({ ...STANDARD_EINSTELLUNGEN, wind: 'ms' });
   });

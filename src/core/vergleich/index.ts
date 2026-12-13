@@ -1,3 +1,3 @@
 export * from './kennzahlen';
 export * from './tag';
-export { lokaleZeitZuUtc, lokalesDatum, stundenProTag, tagesbeginn } from './zeit';
+export { lokaleZeit, lokaleZeitZuUtc, lokalesDatum, stundenProTag, tagesbeginn } from './zeit';
