@@ -723,3 +723,19 @@ summary {
 .feld-quelle select {
   max-width: 100%;
 }
+
+/* Info (MW-14) */
+.info-liste {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.info-liste dd {
+  margin: 0;
+}
+
+.info ul {
+  padding-left: 1.25rem;
+}

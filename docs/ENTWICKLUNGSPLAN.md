@@ -107,7 +107,8 @@ MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
 | API-Limits und Änderungen bei Open-Meteo | Cache, gebündelte Abfragen, Schema-Validierung, Live-Tests |
 | Eigenheiten von iOS bei PWAs (Speicher, Hintergrund) | Früh auf echtem Gerät testen (MW-13); native Option in MW-15 |
 
+**Hosting (MW-14, am 13.12.2026 entschieden):** Cloudflare Pages (kostenlos, HTTPS, SPA-Fallback ohne Konfiguration). Der Workflow `Deploy` startet nach grüner CI auf `main`, baut mit dem Commit-Hash, veröffentlicht per `wrangler pages deploy` und prüft `https://meinwetter.pages.dev` (`version.json`, Deep-Links). Benötigt die Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID`.
+
 ## 9. Offene Entscheidungen
 
-- Hosting (GitHub Pages erfordert bei privatem Repo einen kostenpflichtigen Plan; Alternativen: Cloudflare Pages, Netlify) → MW-14
 - Native iPhone-App: Capacitor oder SwiftUI → MW-15

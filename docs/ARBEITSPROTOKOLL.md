@@ -4,6 +4,31 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-14: Info-Seite und Deployment (Cloudflare Pages)
+
+**Bearbeitet:** MW-14 (#14), Branch `claude/project-thread-15d48h-mw-14`
+
+**Erledigt**
+- Hosting entschieden: Cloudflare Pages (Entscheidung von Uwe am 13.12.2026).
+- Workflow `Deploy`: läuft nur nach erfolgreicher CI eines Pushs auf `main` (oder manuell), baut mit `VITE_COMMIT`, legt das Pages-Projekt bei Bedarf an, veröffentlicht mit `wrangler pages deploy` und prüft danach `version.json` (Commit = `GITHUB_SHA`) sowie `/`, `/rueckblick`, `/genauigkeit`, `/info` und das Manifest auf HTTP 200. Ohne Secrets wird mit Hinweis übersprungen.
+- `public/_headers` für Cloudflare: Service Worker und `index.html` ohne Cache, Assets unveränderlich, `nosniff`, `Permissions-Policy` (nur Standort).
+- Build schreibt `version.json` (Version aus `package.json`, Commit); die neue Seite „Info“ (`/info`) zeigt Version, Commit, Datenquellen mit Lizenzen (Open-Meteo CC BY 4.0, DWD über Bright Sky) und den Datenschutzhinweis.
+
+**Entscheidungen**
+- SPA-Fallback: Cloudflare Pages liefert ohne `404.html` automatisch `index.html` für Deep-Links; keine `_redirects` nötig.
+
+**Testergebnisse**
+- TC-14.2 ✅ (Workflow-Bedingung), TC-14.4 ✅ lokal (E2E); TC-14.1 und TC-14.3 ⬜ bis die Secrets gesetzt sind
+- Unit-Tests 229/229; E2E Chromium 33/33
+
+**Probleme / Offene Punkte**
+- Uwe muss bei Cloudflare ein Konto anlegen und die Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` im Repository hinterlegen; danach „Deploy“ einmal manuell starten.
+
+**Nächste Schritte**
+- MW-13 TC-13.4 auf dem iPhone über die neue HTTPS-Adresse; MW-15.
+
+---
+
 ## 13.12.2026 – MW-12: Genauigkeitsstatistik und Modellvergleich
 
 **Bearbeitet:** MW-12 (#12), Branch `claude/project-thread-15d48h-mw-12`

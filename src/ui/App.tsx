@@ -10,6 +10,7 @@ import { browserDienste, type Dienste } from './dienste';
 import { SnapshotExport } from './einstellungen/SnapshotExport';
 import { EinstellungenAuswahl } from './einstellungen/EinstellungenAuswahl';
 import { Genauigkeit } from './genauigkeit/Genauigkeit';
+import { Info } from './info/Info';
 import { Rueckblick } from './rueckblick/Rueckblick';
 import { SEITEN, usePfad, type Pfad } from './router';
 import { StandortAuswahl } from './standort/StandortAuswahl';
@@ -63,16 +64,26 @@ export function App({ dienste: vorgegeben }: { dienste?: Dienste } = {}) {
         ))}
       </nav>
       <main>
-        <StandortAuswahl dienste={dienste} aktiv={standort} onWaehle={waehle} />
-        {pfad === '/rueckblick' ? (
-          <Rueckblick dienste={dienste} standort={standort} einstellungen={einstellungen} />
-        ) : pfad === '/genauigkeit' ? (
-          <Genauigkeit dienste={dienste} standort={standort} einstellungen={einstellungen} />
+        {pfad === '/info' ? (
+          <Info />
         ) : (
-          <VorhersageAnsicht dienste={dienste} standort={standort} einstellungen={einstellungen} />
+          <>
+            <StandortAuswahl dienste={dienste} aktiv={standort} onWaehle={waehle} />
+            {pfad === '/rueckblick' ? (
+              <Rueckblick dienste={dienste} standort={standort} einstellungen={einstellungen} />
+            ) : pfad === '/genauigkeit' ? (
+              <Genauigkeit dienste={dienste} standort={standort} einstellungen={einstellungen} />
+            ) : (
+              <VorhersageAnsicht
+                dienste={dienste}
+                standort={standort}
+                einstellungen={einstellungen}
+              />
+            )}
+            <EinstellungenAuswahl einstellungen={einstellungen} onAendern={aendere} />
+            {dienste.snapshots && <SnapshotExport speicher={dienste.snapshots} />}
+          </>
         )}
-        <EinstellungenAuswahl einstellungen={einstellungen} onAendern={aendere} />
-        {dienste.snapshots && <SnapshotExport speicher={dienste.snapshots} />}
       </main>
     </div>
   );

@@ -158,10 +158,10 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-14.1 | CI | Merge nach `main` | Deployment-Job grün, URL liefert 200 | ⬜ |
-| TC-14.2 | CI | Merge mit fehlschlagendem Test | Kein Deployment | ⬜ |
-| TC-14.3 | Smoke | `curl <URL>/rueckblick` | 200 | ⬜ |
-| TC-14.4 | E2E | Info-Seite gegen Produktion | Commit-Hash = `GITHUB_SHA`, Attribution vorhanden | ⬜ |
+| TC-14.1 | CI | Merge nach `main` | Deployment-Job grün, URL liefert 200 | ⬜ Workflow „Deploy“ vorhanden; läuft, sobald die Cloudflare-Secrets gesetzt sind |
+| TC-14.2 | CI | Merge mit fehlschlagendem Test | Kein Deployment | ✅ 13.12.2026 (Bedingung: nur nach erfolgreicher CI auf main, ) |
+| TC-14.3 | Smoke | `curl <URL>/rueckblick` | 200 | ⬜ Rauchtest im Workflow (/, /rueckblick, /genauigkeit, /info) |
+| TC-14.4 | E2E | Info-Seite gegen Produktion | Commit-Hash = `GITHUB_SHA`, Attribution vorhanden | ✅ 13.12.2026 lokal (E2E gegen version.json); Produktion im Workflow-Rauchtest |
 
 ## MW-15 – iPhone-App: Architekturentscheidung (Capacitor vs. SwiftUI) und Prototyp ([#15](https://github.com/UweHenker/MeinWetter/issues/15))
 
