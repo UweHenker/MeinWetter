@@ -49,6 +49,7 @@ export default tseslint.config(
       'test-results',
       'installer/windows/out',
       'installer/windows/launcher/web',
+      'ios',
     ],
   },
   js.configs.recommended,

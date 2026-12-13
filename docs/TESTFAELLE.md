@@ -167,9 +167,9 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-15.1 | Manuell/UI-Test | Start im Simulator → Standortfreigabe → Vorhersage | Daten sichtbar | ⬜ |
-| TC-15.2 | Unit (XCTest bzw. Vitest) | Fixture aus TC-09.1 | Identische Kennzahlen wie Web | ⬜ |
-| TC-15.3 | Manuell | Flugmodus | Letzte Daten und Offline-Hinweis | ⬜ |
+| TC-15.1 | Manuell/UI-Test | Start im Simulator → Standortfreigabe → Vorhersage | Daten sichtbar | ⬜ Simulator-Build und Start im Workflow „iOS“; Ablauf Standort → Vorhersage → Rückblick manuell auf dem Mac |
+| TC-15.2 | Unit (XCTest bzw. Vitest) | Fixture aus TC-09.1 | Identische Kennzahlen wie Web | ✅ 13.12.2026 (Capacitor nutzt denselben Code; TC-09.1 läuft in Vitest) |
+| TC-15.3 | Manuell | Flugmodus | Letzte Daten und Offline-Hinweis | ⬜ manuell (Flugmodus) |
 
 ## MW-16 – Windows-Installationspaket (MSI) ([#18](https://github.com/UweHenker/MeinWetter/issues/18))
 

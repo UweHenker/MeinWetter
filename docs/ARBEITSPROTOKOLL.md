@@ -4,6 +4,33 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-15: iPhone-App mit Capacitor (ADR und Prototyp)
+
+**Bearbeitet:** MW-15 (#15), Branch `claude/project-thread-15d48h-mw-15`
+
+**Erledigt**
+- ADR 002: PWA, Capacitor und SwiftUI nach Aufwand, Wiederverwendung, Widgets, Hintergrund, Mitteilungen, Kosten und Wartung verglichen; entschieden für Capacitor.
+- Capacitor 9.2 eingerichtet (`capacitor.config.ts`, App-ID `de.henker.meinwetter`), Xcode-Projekt `ios/` mit Swift Package Manager erzeugt, Standort-Begründung in `Info.plist`, Region Deutsch, App-Symbol 1024 px aus dem MeinWetter-Symbol.
+- Skripte `npm run ios:sync` und `npm run ios:open`; Workflow `iOS` baut die App auf `macos-latest` für den Simulator, startet sie und lädt einen Screenshot hoch.
+
+**Entscheidungen**
+- Capacitor statt SwiftUI: eine Codebasis, identische Vergleichswerte per Konstruktion, native Erweiterungen (Widget, Mitteilungen) bleiben möglich.
+- Der Workflow `iOS` läuft nur bei Änderungen an `ios/` bzw. der Capacitor-Konfiguration und manuell (macOS-Minuten).
+
+**Testergebnisse**
+- TC-15.2 ✅ (derselbe Code; Vitest TC-09.1)
+- TC-15.1 ⬜ (Simulator-Build im Workflow, Ablauf manuell), TC-15.3 ⬜ (manuell)
+- Lint, Typecheck, Formatierung, Unit-Tests grün
+
+**Probleme / Offene Punkte**
+- Die Capacitor-CLI braucht Node.js ≥ 24; in der Cloud per `npx -p node@24` ausgeführt.
+- Auf dem eigenen iPhone ohne Developer Program nur 7 Tage gültige Signatur.
+
+**Nächste Schritte**
+- Auf dem MacBook: `npm run ios:sync`, `npm run ios:open`, im Simulator und auf dem iPhone testen.
+
+---
+
 ## 13.12.2026 – MW-14: Info-Seite und Deployment (Cloudflare Pages)
 
 **Bearbeitet:** MW-14 (#14), Branch `claude/project-thread-15d48h-mw-14`
