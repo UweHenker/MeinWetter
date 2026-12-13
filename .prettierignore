@@ -6,5 +6,6 @@ package-lock.json
 *.md
 tests/fixtures
 installer/windows/out
+installer/macos/out
 installer/windows/launcher/web
 *.wxs

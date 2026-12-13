@@ -1,0 +1,52 @@
+name: DMG
+
+# Baut das macOS-Installationspaket (Universal: Apple Silicon und Intel) und
+# testet es (einhängen, starten, zweiter Start, beenden). macOS-Runner kosten
+# im privaten Repo das Zehnfache an Minuten, daher nicht bei jedem Push,
+# sondern nur für main, Tags, Installer-Änderungen und manuell.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'installer/macos/**'
+      - 'installer/windows/launcher/**'
+      - '.github/workflows/dmg.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: dmg-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dmg:
+    name: DMG bauen und testen
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: installer/windows/launcher/go.mod
+          cache: false
+      - name: DMG bauen
+        run: ./installer/macos/build.sh
+      - name: Rauchtest (einhängen, starten, beenden)
+        run: ./installer/macos/test-dmg.sh installer/macos/out/MeinWetter-*-universal.dmg
+      - name: DMG hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeinWetter-DMG
+          path: installer/macos/out/*.dmg
+          retention-days: 30
+      - name: Starter-Protokoll hochladen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dmg-logs
+          path: ~/Library/Caches/MeinWetter/starter.log
+          retention-days: 7

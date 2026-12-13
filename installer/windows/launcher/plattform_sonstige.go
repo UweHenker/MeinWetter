@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build !windows && !darwin
 
 package main
 
@@ -6,16 +6,13 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"runtime"
 )
 
-// Nur für Entwicklung und Tests unter Linux/macOS.
+// Nur für Entwicklung und Tests unter Linux.
+const hintergrundStandard = false
+
 func oeffneBrowser(url string) {
-	programm := "xdg-open"
-	if runtime.GOOS == "darwin" {
-		programm = "open"
-	}
-	_ = exec.Command(programm, url).Start()
+	_ = exec.Command("xdg-open", url).Start()
 }
 
 func zeigeFehler(text string) {

@@ -10,7 +10,7 @@ on:
     tags: ['v*']
   pull_request:
     paths:
-      - 'installer/**'
+      - 'installer/windows/**'
       - '.github/workflows/msi.yml'
   workflow_dispatch:
 

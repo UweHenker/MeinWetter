@@ -4,6 +4,37 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-17: macOS-Installationspaket (DMG)
+
+**Bearbeitet:** MW-17 (#30), Branch `claude/project-thread-0btfkl`
+
+**Erledigt**
+- Issue MW-17 (#30) mit Abnahmekriterien und Testfällen TC-17.1 bis TC-17.9 angelegt.
+- Starter (Go, aus MW-16) erweitert: `--hintergrund` startet den Server als abgelösten Prozess (`--dienst`, eigene Sitzung), wartet auf ihn, öffnet den Browser und beendet sich. Unter macOS ist das der Standard. Fehlerdialoge unter macOS per `osascript`; der abgelöste Server zeigt keine Dialoge.
+- Log wird fortgeschrieben (Starter, Server und `--stop` schreiben in dieselbe Datei) und erst ab 1 MiB geleert.
+- `installer/macos/`: `build.sh` (Universal-Binary per `lipo`, `MeinWetter.app`, ad-hoc-Signatur, DMG per `hdiutil`), `test-dmg.sh` (Rauchtest), `Info.plist`, `MeinWetter.icns` (aus dem Windows-Icon), `Bitte lesen.txt`, README.
+- Workflow `DMG` auf `macos-latest` mit Artefakt `MeinWetter-DMG`. Der Workflow `MSI` reagiert bei PRs nur noch auf `installer/windows/**`.
+
+**Entscheidungen**
+- DMG statt PKG: Die App ist ein einzelnes Bundle ohne Systemkomponenten, Ziehen nach „Programme“ genügt und Deinstallation ist der Papierkorb.
+- Server abgelöst statt im App-Prozess: Ein weiterlaufender Bundle-Prozess gilt für macOS als geöffnet, ein zweiter Doppelklick würde ohne Cocoa-Ereignisschleife ins Leere gehen. `LSUIElement` verhindert ein Dock-Symbol ohne Funktion.
+- Keine Notarisierung (bräuchte ein kostenpflichtiges Apple-Entwicklerkonto). Ad-hoc-Signatur, damit der Code auf Apple Silicon läuft; Freigabe einmalig über „Datenschutz & Sicherheit“, beschrieben in `Bitte lesen.txt`.
+- Der Starter bleibt unter `installer/windows/launcher`, um MSI-Build und Go-Modulpfad nicht zu ändern.
+
+**Testergebnisse**
+- TC-17.1 bis TC-17.3 ✅ (lokal, Linux; `go test` inklusive TC-16.1 bis TC-16.4)
+- Cross-Build darwin/arm64 und darwin/amd64 sowie windows/amd64 lokal erfolgreich; `shellcheck` ohne Befund; Formatierung grün
+- TC-17.4 bis TC-17.7 ⬜ (laufen im Workflow `DMG` nach dem Push)
+- TC-17.8, TC-17.9 ⬜ (manuell auf dem MacBook Pro)
+
+**Probleme / Offene Punkte**
+- macOS-Werkzeuge (`lipo`, `codesign`, `hdiutil`) stehen in der Cloud-Umgebung nicht zur Verfügung; Build und Rauchtest laufen nur im Workflow.
+
+**Nächste Schritte**
+- Workflow `DMG` grün, danach manueller Test auf dem MacBook Pro (TC-17.8).
+
+---
+
 ## 13.12.2026 – MW-06: Wettermodell-Auswahl und Einheiten
 
 **Bearbeitet:** MW-06 (#6), Branch `claude/project-thread-0teh9i`
