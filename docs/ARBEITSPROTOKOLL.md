@@ -4,6 +4,37 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-07: Vorhersage von gestern
+
+**Bearbeitet:** MW-07 (#7), Branch `claude/project-thread-yoohm5`
+
+**Erledigt**
+- `src/core/vorhersageVonGestern`: `fetchPastForecast(http, ort, datum, vorlaufTage, { modell, zeitzone })` über die Open-Meteo Previous Runs API. Ein Tag pro Anfrage (`start_date = end_date`), vier Variablen mit `_previous_dayN` (Temperatur, Niederschlag, Wind, Böen), optional `models=`.
+- Prüfung vor dem Abruf: Vorlauf 1 bis 3 Tage, Datum von heute bis heute − 7 (Ortszeit); ungültige Kalenderdaten, Zukunft und ältere Tage werden ohne Netzwerkzugriff mit `UngueltigeAnfrageError` abgelehnt. Für heute nur Stunden bis zur letzten vollen Stunde.
+- Normalisierte Zeitreihe `ZeitreihenWert { zeit (UTC), lokal (Ortszeit), variable, wert | null, einheit }` in `src/core/zeitreihe.ts`, damit das Ist-Wetter (MW-08) dieselbe Struktur nutzt. `alsStunden()` fasst sie je Stunde für die Vergleichs-Engine (MW-09) zusammen.
+- Neue Karte „Vorhersage von gestern“: Auswahl Tag (Heute bis 7 Tage zurück, Standard Gestern) und Vorlauf (1–3 Tage), Hilfe „Was bedeutet Vorlauf?“, Kurzfassung (Temperaturspanne, Niederschlagssumme, stärkste Böe) und Stundentabelle in den gewählten Einheiten. Fehlende Werte erscheinen als „–“.
+- Neue echte Fixture `previous-runs-wien-2026-12-12-tag2.json`; Live-Test für `fetchPastForecast` mit ICON-D2.
+- E2E: Die Previous Runs API wird in allen Specs gemockt; neue Spec `gestern.spec.ts`.
+
+**Entscheidungen**
+- Vorlauf N = Wert aus dem Lauf etwa N × 24 h vor der jeweiligen Zielstunde; die Erklärung steht im Code (`VORLAUF_ERKLAERUNG`) und in der UI.
+- „Heute“ wird in der Zeitzone des Standorts bestimmt, falls bekannt; die Ansicht nutzt vorerst die Gerätezeitzone, weil die Zeitzone des Ortes erst mit der Antwort kommt. Abweichungen gibt es nur nahe Mitternacht bei Orten in anderen Zeitzonen.
+- Die Previous Runs API liefert mit `models=icon_d2` vollständige Werte (am 13.12. geprüft, ADR 001 ergänzt).
+
+**Testergebnisse**
+- TC-07.1 bis TC-07.5 ✅; neu TC-07.6 (heute bis zur letzten vollen Stunde) ✅ und TC-07.7 (Ansicht) ✅
+- 167 Unit-Tests grün; Lint, Typecheck, Formatierung und Build grün
+- E2E lokal in Chromium 20/20 grün (inklusive axe hell und dunkel mit der neuen Karte); iPhone/WebKit läuft in der CI
+- Screenshot im iPhone-15-Format geprüft: kein horizontaler Überlauf
+
+**Probleme / Offene Punkte**
+- Weitere Fixture-Abrufe (ICON-D2 mit Vorlauf 1–3, „heute“) scheiterten am geteilten Tageskontingent (HTTP 429); TC-07.4 nutzt deshalb die Berlin-Fixture mit gezielt gesetztem `null`.
+
+**Nächste Schritte**
+- MW-08 Ist-Wetter (Bright Sky mit Fallback), danach MW-10 Rückblick-Ansicht.
+
+---
+
 ## 13.12.2026 – MW-06: Wettermodell-Auswahl und Einheiten
 
 **Bearbeitet:** MW-06 (#6), Branch `claude/project-thread-0teh9i`

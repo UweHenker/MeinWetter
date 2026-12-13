@@ -23,6 +23,7 @@ for (const farbschema of ['light', 'dark'] as const) {
     await mockeVorhersage(page);
     await page.goto('/');
     await expect(page.getByTestId('tag')).toHaveCount(7);
+    await expect(page.getByTestId('gestern-stunde')).toHaveCount(24);
     const ergebnis = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(
       ergebnis.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`),

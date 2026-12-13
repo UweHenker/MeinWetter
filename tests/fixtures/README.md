@@ -7,6 +7,7 @@ Abgerufen am 12.12.2026 aus der Cloud-Entwicklungsumgebung (MW-02). Die Dateien 
 | `open-meteo/forecast-berlin-7d.json` | `previous-runs-api.open-meteo.com/v1/forecast` ¹ | Berlin 52,52/13,405, 11 Stunden- und 7 Tagesvariablen aus MW-04, `forecast_days=7`, `timezone=auto` |
 | `open-meteo/previous-runs-berlin-2026-12-11.json` | Previous Runs API | Berlin, 11.12.2026, `temperature_2m`, `_previous_day1/2`, Niederschlag, Wind, Böen |
 | `open-meteo/previous-runs-wien-2026-12-11.json` | Previous Runs API | Wien 48,2082/16,3738, wie Berlin |
+| `open-meteo/previous-runs-wien-2026-12-12-tag2.json` | Previous Runs API (13.12.2026) | Wien, 12.12.2026, Vorlauf 2: Temperatur, Niederschlag, Wind, Böen `_previous_day2` (MW-07) |
 | `open-meteo/historical-forecast-berlin-2026-12-11.json` | Historical Forecast API | Berlin, 11.12.2026, Temperatur, Niederschlag, Wind, Böen |
 | `open-meteo/historical-forecast-wien-2026-12-11.json` | Historical Forecast API | Wien, wie Berlin |
 | `open-meteo/forecast-berlin-icon-d2-7d.json` | `api.open-meteo.com/v1/forecast` (13.12.2026) | Berlin, Variablen wie oben, `models=icon_d2`, `forecast_days=7`; Werte nur bis 14.12. 22:00, danach `null` (MW-06) |

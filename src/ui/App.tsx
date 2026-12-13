@@ -7,6 +7,7 @@ import {
 import { ladeLetztenStandort, speichereLetztenStandort, type Standort } from '../core/standort';
 import { browserDienste, type Dienste } from './dienste';
 import { EinstellungenAuswahl } from './einstellungen/EinstellungenAuswahl';
+import { VorhersageVonGestern } from './rueckblick/VorhersageVonGestern';
 import { StandortAuswahl } from './standort/StandortAuswahl';
 import { VorhersageAnsicht } from './vorhersage/VorhersageAnsicht';
 
@@ -38,6 +39,7 @@ export function App({ dienste: vorgegeben }: { dienste?: Dienste } = {}) {
       <main>
         <StandortAuswahl dienste={dienste} aktiv={standort} onWaehle={waehle} />
         <VorhersageAnsicht dienste={dienste} standort={standort} einstellungen={einstellungen} />
+        <VorhersageVonGestern dienste={dienste} standort={standort} einstellungen={einstellungen} />
         <EinstellungenAuswahl einstellungen={einstellungen} onAendern={aendere} />
       </main>
     </div>
