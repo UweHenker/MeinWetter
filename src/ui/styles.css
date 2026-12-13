@@ -516,3 +516,181 @@ summary {
     color: #ffcc80;
   }
 }
+
+/* Navigation (MW-10) */
+.navigation {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+  flex-wrap: wrap;
+}
+
+.navigation a {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid #9aa5b8;
+}
+
+.navigation a[aria-current='page'] {
+  background: #1d4fa8;
+  border-color: #1d4fa8;
+  color: #fff;
+}
+
+/* Rückblick (MW-10) */
+.umschalter {
+  display: inline-flex;
+  margin: 0.75rem 0 0.25rem;
+  border: 1px solid #9aa5b8;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.umschalter button {
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.umschalter button[aria-pressed='true'] {
+  background: #1d4fa8;
+  color: #fff;
+}
+
+.kennzahlen {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border-radius: 10px;
+  border-left: 6px solid #9aa5b8;
+  background: rgb(127 127 127 / 8%);
+}
+
+.kennzahlen.ampel-gruen {
+  border-left-color: #2e7d32;
+}
+
+.kennzahlen.ampel-gelb {
+  border-left-color: #c77700;
+}
+
+.kennzahlen.ampel-rot {
+  border-left-color: #c62828;
+}
+
+.ampel {
+  margin: 0;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ampel-punkt {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: #9aa5b8;
+}
+
+.ampel-gruen .ampel-punkt {
+  background: #2e7d32;
+}
+
+.ampel-gelb .ampel-punkt {
+  background: #c77700;
+}
+
+.ampel-rot .ampel-punkt {
+  background: #c62828;
+}
+
+.klartext {
+  margin: 0.35rem 0 0.5rem;
+}
+
+.rueckblick-diagramm .linie-vorhersage {
+  fill: none;
+  stroke: #d9480f;
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+
+.rueckblick-diagramm .linie-ist {
+  fill: none;
+  stroke: #1d4fa8;
+  stroke-width: 2.5;
+}
+
+.rueckblick-diagramm .balken-vorhersage,
+.abw-plus {
+  fill: #d9480f;
+  opacity: 0.75;
+}
+
+.rueckblick-diagramm .balken-ist,
+.abw-minus {
+  fill: #1d4fa8;
+  opacity: 0.75;
+}
+
+.rueckblick-diagramm .nulllinie {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.legende-linie-vorhersage,
+.legende-linie-ist,
+.legende-balken-vorhersage,
+.legende-balken-ist {
+  display: inline-block;
+  width: 1rem;
+  vertical-align: middle;
+}
+
+.legende-linie-vorhersage {
+  border-top: 3px dashed #d9480f;
+}
+
+.legende-linie-ist {
+  border-top: 3px solid #1d4fa8;
+  margin-left: 0.5rem;
+}
+
+.legende-balken-vorhersage {
+  height: 0.6rem;
+  background: #d9480f;
+}
+
+.legende-balken-ist {
+  height: 0.6rem;
+  background: #1d4fa8;
+  margin-left: 0.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .navigation a[aria-current='page'],
+  .umschalter button[aria-pressed='true'] {
+    background: #8fb4ff;
+    border-color: #8fb4ff;
+    color: #0b1020;
+  }
+
+  .rueckblick-diagramm .linie-ist,
+  .legende-linie-ist {
+    stroke: #8fb4ff;
+    border-top-color: #8fb4ff;
+  }
+
+  .rueckblick-diagramm .balken-ist,
+  .abw-minus,
+  .legende-balken-ist {
+    fill: #8fb4ff;
+    background: #8fb4ff;
+  }
+}
