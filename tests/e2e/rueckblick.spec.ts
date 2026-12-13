@@ -39,7 +39,7 @@ async function vorhersageUrls(page: Page, body = GESTERN_FIXTURE) {
 
 const rueckblick = (page: Page) => page.getByRole('region', { name: 'Rückblick' });
 
-test('TC-10.7: Direktaufruf /rueckblick lädt die Ansicht mit gestern, Vorlauf 1', async ({
+test('TC-10.7/TC-18.2: Direktaufruf /rueckblick lädt gestern, nur 2 Tage, 24 h Vorlauf', async ({
   page,
 }) => {
   await vorbereiten(page);
@@ -48,7 +48,11 @@ test('TC-10.7: Direktaufruf /rueckblick lädt die Ansicht mit gestern, Vorlauf 1
   const bereich = rueckblick(page);
   await expect(bereich.getByTestId('gestern-stunde')).toHaveCount(24);
   await expect(bereich.getByRole('combobox', { name: 'Tag' })).toHaveValue('2026-12-11');
-  await expect(bereich.getByRole('combobox', { name: 'Vorlauf' })).toHaveValue('1');
+  await expect(bereich.getByRole('combobox', { name: 'Vorlauf' })).toHaveCount(0);
+  await expect(bereich.getByRole('combobox', { name: 'Tag' }).locator('option')).toHaveText([
+    'Gestern',
+    'Vorgestern',
+  ]);
   await expect(page.getByRole('link', { name: 'Rückblick' })).toHaveAttribute(
     'aria-current',
     'page',
@@ -98,7 +102,7 @@ test('TC-10.2: Tageszusammenfassung ohne neuen Request', async ({ page }) => {
   expect(urls.length).toBe(anzahl);
 });
 
-test('TC-10.3: Datum auf vorgestern lädt neu', async ({ page }) => {
+test('TC-10.3/TC-18.3: Datum auf vorgestern lädt neu', async ({ page }) => {
   await vorbereiten(page);
   const urls = await vorhersageUrls(page);
   const ist: string[] = [];
@@ -108,8 +112,8 @@ test('TC-10.3: Datum auf vorgestern lädt neu', async ({ page }) => {
   await rueckblick(page).getByRole('combobox', { name: 'Tag' }).selectOption('2026-12-10');
   await expect.poll(() => urls.at(-1)).toContain('start_date=2026-12-10');
   await expect.poll(() => ist.at(-1)).toContain('date=2026-12-10');
-  await rueckblick(page).getByRole('combobox', { name: 'Vorlauf' }).selectOption('2');
-  await expect.poll(() => urls.at(-1)).toContain('temperature_2m_previous_day2');
+  // TC-18.3: auch vorgestern mit 24 h Vorlauf
+  expect(urls.at(-1)).toContain('temperature_2m_previous_day1');
 });
 
 test('TC-10.5: Ist-Daten 20/24 → Hinweis „unvollständig“', async ({ page }) => {

@@ -34,10 +34,7 @@ import { standText, tagesname, uhrzeit } from '../../core/vorhersage';
 import {
   erlaubteTage,
   fetchPastForecast,
-  MAX_VORLAUF,
-  MIN_VORLAUF,
   STANDARD_VORLAUF,
-  VORLAUF_ERKLAERUNG,
   type VergangeneVorhersage,
 } from '../../core/vorhersageVonGestern';
 import { GROESSEN, type Groesse } from '../../core/zeitreihe';
@@ -61,7 +58,8 @@ type Ergebnis =
 
 type Ansicht = 'stunden' | 'tag';
 
-const VORLAEUFE = Array.from({ length: MAX_VORLAUF - MIN_VORLAUF + 1 }, (_, i) => MIN_VORLAUF + i);
+/** MW-18: Im Rückblick nur gestern und vorgestern, immer mit 24 Stunden Vorlauf. */
+const RUECKBLICK_TAGE = 2;
 
 function geraeteZeitzone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -70,6 +68,7 @@ function geraeteZeitzone(): string {
 function tagText(datum: string, heute: string): string {
   if (datum === heute) return 'Heute (bis jetzt)';
   if (datum === erlaubteTage(heute)[1]) return 'Gestern';
+  if (datum === erlaubteTage(heute)[2]) return 'Vorgestern';
   return tagesname(datum, heute);
 }
 
@@ -90,9 +89,9 @@ export function Rueckblick({ dienste, standort, einstellungen, jetzt: vorgabe }:
   const [jetzt] = useState(() => vorgabe ?? Date.now());
   const zeitzone = geraeteZeitzone();
   const heute = lokalesDatum(jetzt, zeitzone);
-  const tage = erlaubteTage(heute);
-  const [datum, setDatum] = useState(tage[1]!);
-  const [vorlauf, setVorlauf] = useState(STANDARD_VORLAUF);
+  const tage = erlaubteTage(heute).slice(1, 1 + RUECKBLICK_TAGE);
+  const [datum, setDatum] = useState(tage[0]!);
+  const vorlauf = STANDARD_VORLAUF;
   /** `lauf` = Previous Runs API, sonst die ID eines eigenen Snapshots (MW-11). */
   const [quelleWahl, setQuelleWahl] = useState('lauf');
   const [snapshots, setSnapshots] = useState<{ datum: string; liste: Snapshot[] }>({
@@ -244,20 +243,6 @@ export function Rueckblick({ dienste, standort, einstellungen, jetzt: vorgabe }:
           </select>
         </label>
         <label className="feld">
-          <span>Vorlauf</span>
-          <select
-            value={vorlauf}
-            disabled={snapshot !== null}
-            onChange={(ev) => setVorlauf(Number(ev.target.value))}
-          >
-            {VORLAEUFE.map((n) => (
-              <option key={n} value={n}>
-                {n === 1 ? '1 Tag (gestern)' : `${n} Tage`}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="feld">
           <span>Größe</span>
           <select value={groesse} onChange={(ev) => setGroesse(ev.target.value as Groesse)}>
             {GROESSEN.map((g) => (
@@ -276,7 +261,7 @@ export function Rueckblick({ dienste, standort, einstellungen, jetzt: vorgabe }:
             onChange={(ev) => setQuelleWahl(ev.target.value)}
             data-testid="vorhersage-quelle"
           >
-            <option value="lauf">Modelllauf mit Vorlauf (Open-Meteo)</option>
+            <option value="lauf">Modell, 24 Stunden vorher (Open-Meteo)</option>
             {tagesSnapshots.map((x) => (
               <option key={x.id} value={x.id}>
                 Meine gespeicherte Vorhersage vom {standText(x.abgerufen, x.zeitzone).slice(7)} (
@@ -298,10 +283,10 @@ export function Rueckblick({ dienste, standort, einstellungen, jetzt: vorgabe }:
           Tageszusammenfassung
         </button>
       </div>
-      <details className="hilfe">
-        <summary>Was bedeutet Vorlauf?</summary>
-        <p data-testid="vorlauf-hilfe">{VORLAUF_ERKLAERUNG}</p>
-      </details>
+      <p className="hinweis" data-testid="vorlauf-hilfe">
+        Vorhersage: was das Modell 24 Stunden vor der jeweiligen Stunde vorhergesagt hat. Ist: der
+        später gemessene Wert.
+      </p>
       {inhalt}
       <p className="quelle">
         Vorhersage: <a href="https://open-meteo.com/">Open-Meteo.com</a> (
@@ -446,14 +431,14 @@ function StundenTabelle({
           {GROESSEN_NAME[g]} stündlich ({einheit}),{' '}
           {vorlauf === 0
             ? 'meine gespeicherte Vorhersage'
-            : `Vorlauf ${vorlauf} ${vorlauf === 1 ? 'Tag' : 'Tage'}`}
+            : `Vorhersage ${vorlauf * 24} Stunden vorher`}
           , Ortszeit
         </caption>
         <thead>
           <tr>
             <th scope="col">Zeit</th>
-            <th scope="col">Vorhersage</th>
-            <th scope="col">Ist</th>
+            <th scope="col">{vorlauf === 0 ? 'Vorhersage' : 'Vorhersage (24 h vorher)'}</th>
+            <th scope="col">Ist (gemessen)</th>
             <th scope="col">Abweichung</th>
           </tr>
         </thead>

@@ -213,4 +213,10 @@ describe('Modellwahl und Einheiten (MW-06)', () => {
     );
     expect(screen.getByTestId('jetzt')).toBeInTheDocument();
   });
+
+  it('TC-18.1: keine gefühlte Temperatur', async () => {
+    const { d } = dienste();
+    render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+    expect(await screen.findByTestId('jetzt')).not.toHaveTextContent(/gefühlt/i);
+  });
 });
