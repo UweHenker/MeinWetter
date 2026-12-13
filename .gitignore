@@ -6,3 +6,4 @@ playwright-report/
 *.tsbuildinfo
 .DS_Store
 installer/windows/out/
+installer/macos/out/

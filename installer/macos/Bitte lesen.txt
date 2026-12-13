@@ -1,0 +1,78 @@
+﻿MeinWetter – Hinweise zur Installation
+======================================
+
+MeinWetter zeigt die Wettervorhersage für Ihren Standort und vergleicht die
+Vorhersage von gestern mit dem tatsächlichen Wetter.
+
+
+Installieren
+------------
+1. Ziehen Sie „MeinWetter“ in dieses Fenster auf „Programme“ (Applications).
+2. Werfen Sie das Laufwerk „MeinWetter“ danach aus.
+3. Starten Sie MeinWetter aus dem Ordner „Programme“ oder über Launchpad/Spotlight.
+
+Ältere Version ersetzen: beim Ziehen „Ersetzen“ wählen. Favoriten und
+Einstellungen bleiben erhalten.
+
+
+Erster Start: Warnung von macOS
+-------------------------------
+MeinWetter ist ein privates Projekt und nicht bei Apple registriert
+(keine Notarisierung). macOS blockiert deshalb den ersten Start mit der Meldung
+„Apple konnte nicht überprüfen, ob ‚MeinWetter‘ frei von Schadsoftware ist“.
+So geben Sie die App einmalig frei:
+
+macOS 15 (Sequoia) und neuer:
+  1. MeinWetter per Doppelklick starten, Meldung mit „Fertig“ schließen.
+  2. Apple-Menü > Systemeinstellungen > Datenschutz & Sicherheit öffnen.
+  3. Ganz unten bei „‚MeinWetter‘ wurde blockiert …“ auf „Dennoch öffnen“
+     klicken, mit Passwort oder Touch ID bestätigen und nochmals
+     „Dennoch öffnen“ wählen.
+
+macOS 11 bis 14:
+  Im Ordner „Programme“ bei gedrückter ctrl-Taste auf MeinWetter klicken,
+  „Öffnen“ wählen und im Dialog nochmals „Öffnen“ klicken.
+
+Danach startet MeinWetter ohne Rückfrage.
+
+
+Bedienung
+---------
+• MeinWetter öffnet die App in Ihrem Standardbrowser unter
+  http://localhost:47321. Ein erneuter Start öffnet nur ein neues Browserfenster.
+• Die App läuft ohne Dock-Symbol im Hintergrund weiter, bis Sie sich abmelden
+  oder den Mac neu starten. Sie verbraucht dabei kaum Ressourcen.
+• Beenden: Aktivitätsanzeige öffnen, „MeinWetter“ suchen und mit (x) beenden.
+  Oder im Terminal:
+    /Applications/MeinWetter.app/Contents/MacOS/MeinWetter --stop
+• Beim ersten Mal fragt der Browser, ob die App Ihren Standort verwenden darf.
+
+
+Was installiert wird
+--------------------
+Nur „MeinWetter.app“ im Ordner „Programme“. Es werden keine weiteren
+Programme (z. B. Node.js), keine Hintergrunddienste und keine Anmeldeobjekte
+eingerichtet. Die App ist aus dem Netzwerk nicht erreichbar (nur 127.0.0.1).
+Protokoll: ~/Library/Caches/MeinWetter/starter.log
+
+Deinstallieren: Beenden (siehe oben) und „MeinWetter“ aus „Programme“ in den
+Papierkorb ziehen.
+
+
+Daten und Datenschutz
+---------------------
+Die App hat kein eigenes Backend. Ihr Standort bleibt auf diesem Gerät und wird
+nur als Koordinate an die Wetterdienste übermittelt. Für Wetterdaten ist eine
+Internetverbindung nötig.
+
+
+Datenquellen
+------------
+Wetterdaten: Open-Meteo (open-meteo.com, CC BY 4.0, frei für nicht-kommerzielle
+Nutzung). Messwerte: Deutscher Wetterdienst (DWD Open Data) über Bright Sky
+(brightsky.dev).
+
+
+Nutzung
+-------
+Privates Projekt, ohne Gewähr. Die Vorhersagen dienen nur zur Information.

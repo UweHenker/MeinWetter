@@ -8,6 +8,10 @@ import (
 	"unsafe"
 )
 
+// Unter Windows bleibt der Starter selbst der Server (Startmenü „MeinWetter
+// beenden“ ruft --stop auf).
+const hintergrundStandard = false
+
 func oeffneBrowser(url string) {
 	_ = exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
 }

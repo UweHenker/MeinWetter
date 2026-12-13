@@ -46,6 +46,8 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 
 **Windows-Installation (MW-16):** `installer/windows/` enthält einen kleinen Starter in Go (`MeinWetter.exe`), der den Vite-Build einbettet, ihn nur unter `http://localhost:47321` bereitstellt und den Standardbrowser öffnet. localhost ist ein sicherer Kontext, daher funktionieren GPS und später der Service Worker. Das MSI wird mit dem WiX Toolset 6 gebaut und installiert nach `C:\Program Files\MeinWetter` (pro Rechner, x64) mit Startmenü-Einträgen. Weitere Komponenten (Node.js, .NET, Dienste, Firewall-Regeln) sind auf dem Zielrechner nicht nötig. Der GitHub-Workflow `MSI` baut und testet das Paket auf `windows-latest` und stellt es als Artefakt bereit.
 
+**macOS-Installation (MW-17):** `installer/macos/` baut aus demselben Starter ein Universal-Binary (Apple Silicon und Intel, ab macOS 11) und daraus `MeinWetter.app` (ad-hoc signiert, ohne Dock-Symbol) in einem DMG mit Verknüpfung zu „Programme“. Unter macOS löst sich der Server als Hintergrundprozess ab und der Starter beendet sich sofort, damit ein erneuter Doppelklick wieder den Browser öffnet; beendet wird der Server über die Aktivitätsanzeige oder `--stop`. Ohne Apple-Entwicklerkonto gibt es keine Notarisierung; der erste Start wird einmalig unter „Datenschutz & Sicherheit“ freigegeben. Der GitHub-Workflow `DMG` baut und testet das Paket auf `macos-latest` und stellt es als Artefakt bereit.
+
 ## 5. Meilensteine und Issues
 
 | Issue | Titel | Meilenstein |
@@ -66,6 +68,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-14 (#14)](https://github.com/UweHenker/MeinWetter/issues/14) | Deployment, Info-Seite und Datenschutzhinweis | M4 – iPhone & Betrieb |
 | [MW-15 (#15)](https://github.com/UweHenker/MeinWetter/issues/15) | iPhone-App: Architekturentscheidung (Capacitor vs. SwiftUI) und Prototyp | M5 – Native iPhone-App |
 | [MW-16 (#18)](https://github.com/UweHenker/MeinWetter/issues/18) | Windows-Installationspaket (MSI) | M4 – iPhone & Betrieb |
+| [MW-17 (#30)](https://github.com/UweHenker/MeinWetter/issues/30) | macOS-Installationspaket (DMG) | M4 – iPhone & Betrieb |
 
 Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
 MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.

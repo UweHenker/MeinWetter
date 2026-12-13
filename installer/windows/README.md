@@ -32,6 +32,7 @@ Das Skript baut die Web-App, kopiert `dist/` nach `launcher/web/`, baut `MeinWet
 In GitHub Actions übernimmt das der Workflow `.github/workflows/msi.yml`.
 
 Starter-Tests (auch unter Linux/macOS): `cd installer/windows/launcher && go test ./...`
+Der Starter wird auch für macOS genutzt (siehe `installer/macos/README.md`). Das Log wird seitdem fortgeschrieben und erst ab 1 MiB geleert.
 
 ## Installation ohne Dialog
 

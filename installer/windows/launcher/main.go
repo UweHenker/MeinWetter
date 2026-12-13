@@ -1,4 +1,4 @@
-// MeinWetter-Starter für Windows.
+// MeinWetter-Starter für Windows und macOS.
 //
 // Die Web-App ist eine reine Browser-Anwendung ohne eigenes Backend. Damit sie
 // nach der Installation ohne Node.js, Internet-Hosting oder Admin-Rechte läuft,
@@ -6,6 +6,10 @@
 // http://localhost:<Port> bereit und öffnet den Standardbrowser.
 // localhost gilt als sicherer Kontext, daher funktionieren GPS (Geolocation)
 // und später der Service Worker (PWA).
+//
+// Unter macOS löst sich der Server als Hintergrundprozess ab (siehe
+// hintergrund.go), damit ein erneuter Doppelklick auf die App wieder ausgeführt
+// wird und nur den Browser öffnet.
 package main
 
 import (
@@ -33,9 +37,15 @@ func main() {
 	port := flag.String("port", umgebungOder("MEINWETTER_PORT", standardPort), "lokaler Port")
 	stop := flag.Bool("stop", false, "laufende Instanz beenden")
 	ohneBrowser := flag.Bool("no-browser", false, "Browser nicht öffnen")
+	hintergrund := flag.Bool("hintergrund", hintergrundStandard,
+		"Server als abgelösten Hintergrundprozess starten und sofort zurückkehren")
+	dienst := flag.Bool("dienst", false, "intern: als abgelöster Server laufen")
 	flag.Parse()
 
+	// Der abgelöste Server zeigt keine Dialoge; Fehler meldet der Starter,
+	// der auf ihn wartet.
 	richteLogEin()
+	ohneDialog = *dienst
 	basisURL := "http://localhost:" + *port
 	client := &http.Client{Timeout: 2 * time.Second}
 
@@ -43,6 +53,11 @@ func main() {
 		if stoppeLaufendeInstanz(client, basisURL) {
 			log.Println("Laufende Instanz beendet.")
 		}
+		return
+	}
+
+	if *hintergrund && !*dienst {
+		starteImHintergrund(client, basisURL, *port, *ohneBrowser)
 		return
 	}
 
@@ -96,8 +111,11 @@ func umgebungOder(name, standard string) string {
 	return standard
 }
 
-// richteLogEin schreibt nach %LOCALAPPDATA%\MeinWetter\starter.log, weil die
-// Windows-GUI-Anwendung keine Konsole hat.
+// richteLogEin schreibt nach %LOCALAPPDATA%\MeinWetter\starter.log (Windows)
+// bzw. ~/Library/Caches/MeinWetter/starter.log (macOS), weil die
+// GUI-Anwendung keine Konsole hat. Starter, abgelöster Server und --stop
+// schreiben in dieselbe Datei, daher wird angehängt und erst ab
+// maxLogGroesse geleert.
 func richteLogEin() {
 	verzeichnis, err := os.UserCacheDir()
 	if err != nil {
@@ -107,16 +125,41 @@ func richteLogEin() {
 	if err := os.MkdirAll(verzeichnis, 0o755); err != nil {
 		return
 	}
-	datei, err := os.OpenFile(filepath.Join(verzeichnis, "starter.log"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
+	pfad := logDatei(verzeichnis)
+	modus := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if info, err := os.Stat(pfad); err == nil && info.Size() > maxLogGroesse {
+		modus |= os.O_TRUNC
+	}
+	datei, err := os.OpenFile(pfad, modus, 0o644)
 	if err != nil {
 		return
 	}
 	log.SetOutput(datei)
 }
 
+const maxLogGroesse = 1 << 20 // 1 MiB
+
+func logDatei(verzeichnis string) string {
+	return filepath.Join(verzeichnis, "starter.log")
+}
+
+// logPfad liefert den Pfad des Logs für Fehlermeldungen.
+func logPfad() string {
+	verzeichnis, err := os.UserCacheDir()
+	if err != nil {
+		return "starter.log"
+	}
+	return logDatei(filepath.Join(verzeichnis, "MeinWetter"))
+}
+
+// ohneDialog unterdrückt Fehlerdialoge (abgelöster Server).
+var ohneDialog bool
+
 func fehler(format string, args ...any) {
 	text := fmt.Sprintf(format, args...)
 	log.Println(text)
-	zeigeFehler(text)
+	if !ohneDialog {
+		zeigeFehler(text)
+	}
 	os.Exit(1)
 }
