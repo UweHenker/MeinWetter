@@ -24,7 +24,7 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 **Testergebnisse**
 - TC-17.1 bis TC-17.3 ✅ (lokal, Linux; `go test` inklusive TC-16.1 bis TC-16.4)
 - Cross-Build darwin/arm64 und darwin/amd64 sowie windows/amd64 lokal erfolgreich; `shellcheck` ohne Befund; Formatierung grün
-- TC-17.4 bis TC-17.7 ⬜ (laufen im Workflow `DMG` nach dem Push)
+- TC-17.1 bis TC-17.3 auch unter macOS ✅ und TC-17.4 bis TC-17.7 ✅ (Workflow `DMG`, Lauf 49118838404 auf macos-latest; DMG 6 MB, x86_64 zusätzlich unter Rosetta gestartet)
 - TC-17.8, TC-17.9 ⬜ (manuell auf dem MacBook Pro)
 
 **Probleme / Offene Punkte**
