@@ -52,7 +52,8 @@ func freierPort(t *testing.T) string {
 func starte(t *testing.T, programm, cache string, args ...string) (int, string) {
 	t.Helper()
 	cmd := exec.Command(programm, args...)
-	cmd.Env = append(os.Environ(), "XDG_CACHE_HOME="+cache, "HOME="+cache, "MEINWETTER_PORT=")
+	cmd.Env = append(os.Environ(), "XDG_CACHE_HOME="+cache, "HOME="+cache, "MEINWETTER_PORT=",
+		"MEINWETTER_OHNE_DIALOG=1")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	fertig := make(chan error, 1)
@@ -114,7 +115,7 @@ func TestHintergrundStartZweitstartUndStopp(t *testing.T) {
 		l.Close()
 	}
 
-	logInhalt, _ := os.ReadFile(filepath.Join(cache, "MeinWetter", "starter.log"))
+	logInhalt, _ := os.ReadFile(testLogPfad(cache))
 	if !bytes.Contains(logInhalt, []byte("Server im Hintergrund gestartet")) {
 		t.Errorf("Log unvollständig:\n%s", logInhalt)
 	}
@@ -138,4 +139,12 @@ func TestHintergrundPortBelegt(t *testing.T) {
 	if !bytes.Contains([]byte(fehlertext), []byte("Port "+port+" ist durch ein anderes Programm belegt")) {
 		t.Errorf("Meldung fehlt: %q", fehlertext)
 	}
+}
+
+// testLogPfad entspricht os.UserCacheDir() mit HOME bzw. XDG_CACHE_HOME = cache.
+func testLogPfad(cache string) string {
+	if runtime.GOOS == "darwin" {
+		return filepath.Join(cache, "Library", "Caches", "MeinWetter", "starter.log")
+	}
+	return filepath.Join(cache, "MeinWetter", "starter.log")
 }

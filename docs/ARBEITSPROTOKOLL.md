@@ -29,6 +29,7 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 **Probleme / Offene Punkte**
 - macOS-Werkzeuge (`lipo`, `codesign`, `hdiutil`) stehen in der Cloud-Umgebung nicht zur Verfügung; Build und Rauchtest laufen nur im Workflow.
+- Erster Lauf des Workflows `DMG` nach dem Merge rot (Lauf 49116690005): Die Go-Tests liefen unter macOS nicht. Ursachen: Dort liegt das Log unter `$HOME/Library/Caches` statt `$XDG_CACHE_HOME`, und bei belegtem Port blieb der Starter im Fehlerdialog hängen, weil niemand „OK“ klickt. Korrektur im Folge-PR: Testpfad je Betriebssystem, `MEINWETTER_OHNE_DIALOG=1` für Tests, Fehlermeldungen zusätzlich auf stderr.
 
 **Nächste Schritte**
 - Workflow `DMG` grün, danach manueller Test auf dem MacBook Pro (TC-17.8).
