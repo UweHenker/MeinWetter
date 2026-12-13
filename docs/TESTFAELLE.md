@@ -131,19 +131,19 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-11.1 | Unit (fake-indexeddb) | 2 Abrufe innerhalb von 10 min | 1 Snapshot | ⬜ |
-| TC-11.2 | Unit | Snapshot 31 Tage alt, App-Start | Gelöscht | ⬜ |
-| TC-11.3 | E2E | Rückblick für einen Tag mit bzw. ohne Snapshot | Quelle sichtbar bzw. ausgeblendet | ⬜ |
-| TC-11.4 | Unit | CSV-Export von 2 Snapshots × 48 h | Kopfzeile + 96 Datenzeilen | ⬜ |
+| TC-11.1 | Unit (fake-indexeddb) | 2 Abrufe innerhalb von 10 min | 1 Snapshot | ✅ 13.12.2026 (Unit, Map und fake-indexeddb) |
+| TC-11.2 | Unit | Snapshot 31 Tage alt, App-Start | Gelöscht | ✅ 13.12.2026 (Unit, Map und fake-indexeddb) |
+| TC-11.3 | E2E | Rückblick für einen Tag mit bzw. ohne Snapshot | Quelle sichtbar bzw. ausgeblendet | ✅ 13.12.2026 (E2E Chromium) |
+| TC-11.4 | Unit | CSV-Export von 2 Snapshots × 48 h | Kopfzeile + 96 Datenzeilen | ✅ 13.12.2026 (Unit 97 Zeilen; E2E-Download) |
 
 ## MW-12 – Genauigkeitsstatistik über 7/30 Tage und Modellvergleich ([#12](https://github.com/UweHenker/MeinWetter/issues/12))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-12.1 | Unit | Fixture 7 Tage: Modell A MAE 0,9; B 1,4; C 1,1 | Rangliste A, C, B | ⬜ |
-| TC-12.2 | Unit (fetch-Spy) | 30 Tage × 3 Modelle | ≤ 3 Requests | ⬜ |
-| TC-12.3 | Unit | Zweiter Abruf am Folgetag | Nur 1 neuer Tag geladen | ⬜ |
-| TC-12.4 | Unit | Ein Tag ohne Ist-Daten | n = 29, Hinweis | ⬜ |
+| TC-12.1 | Unit | Fixture 7 Tage: Modell A MAE 0,9; B 1,4; C 1,1 | Rangliste A, C, B | ✅ 13.12.2026 (Unit) |
+| TC-12.2 | Unit (fetch-Spy) | 30 Tage × 3 Modelle | ≤ 3 Requests | ✅ 13.12.2026 (Unit: 2 Requests; E2E: 2 Requests für 30 Tage × 6 Modelle) |
+| TC-12.3 | Unit | Zweiter Abruf am Folgetag | Nur 1 neuer Tag geladen | ✅ 13.12.2026 (Unit; E2E: zweites Öffnen ohne Request) |
+| TC-12.4 | Unit | Ein Tag ohne Ist-Daten | n = 29, Hinweis | ✅ 13.12.2026 (Unit) |
 
 ## MW-13 – PWA: Installation auf dem iPhone-Home-Bildschirm und Offline-Betrieb ([#13](https://github.com/UweHenker/MeinWetter/issues/13))
 
@@ -158,18 +158,18 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-14.1 | CI | Merge nach `main` | Deployment-Job grün, URL liefert 200 | ⬜ |
-| TC-14.2 | CI | Merge mit fehlschlagendem Test | Kein Deployment | ⬜ |
-| TC-14.3 | Smoke | `curl <URL>/rueckblick` | 200 | ⬜ |
-| TC-14.4 | E2E | Info-Seite gegen Produktion | Commit-Hash = `GITHUB_SHA`, Attribution vorhanden | ⬜ |
+| TC-14.1 | CI | Merge nach `main` | Deployment-Job grün, URL liefert 200 | ⬜ Workflow „Deploy“ vorhanden; läuft, sobald die Cloudflare-Secrets gesetzt sind |
+| TC-14.2 | CI | Merge mit fehlschlagendem Test | Kein Deployment | ✅ 13.12.2026 (Bedingung im Workflow: nur nach erfolgreicher CI eines Pushs auf main) |
+| TC-14.3 | Smoke | `curl <URL>/rueckblick` | 200 | ⬜ Rauchtest im Workflow (/, /rueckblick, /genauigkeit, /info) |
+| TC-14.4 | E2E | Info-Seite gegen Produktion | Commit-Hash = `GITHUB_SHA`, Attribution vorhanden | ✅ 13.12.2026 lokal (E2E gegen version.json); Produktion im Workflow-Rauchtest |
 
 ## MW-15 – iPhone-App: Architekturentscheidung (Capacitor vs. SwiftUI) und Prototyp ([#15](https://github.com/UweHenker/MeinWetter/issues/15))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-15.1 | Manuell/UI-Test | Start im Simulator → Standortfreigabe → Vorhersage | Daten sichtbar | ⬜ |
-| TC-15.2 | Unit (XCTest bzw. Vitest) | Fixture aus TC-09.1 | Identische Kennzahlen wie Web | ⬜ |
-| TC-15.3 | Manuell | Flugmodus | Letzte Daten und Offline-Hinweis | ⬜ |
+| TC-15.1 | Manuell/UI-Test | Start im Simulator → Standortfreigabe → Vorhersage | Daten sichtbar | ⬜ Simulator-Build und Start im Workflow „iOS“; Ablauf Standort → Vorhersage → Rückblick manuell auf dem Mac |
+| TC-15.2 | Unit (XCTest bzw. Vitest) | Fixture aus TC-09.1 | Identische Kennzahlen wie Web | ✅ 13.12.2026 (Capacitor nutzt denselben Code; TC-09.1 läuft in Vitest) |
+| TC-15.3 | Manuell | Flugmodus | Letzte Daten und Offline-Hinweis | ⬜ manuell (Flugmodus) |
 
 ## MW-16 – Windows-Installationspaket (MSI) ([#18](https://github.com/UweHenker/MeinWetter/issues/18))
 

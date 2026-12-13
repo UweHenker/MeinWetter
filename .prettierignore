@@ -9,3 +9,4 @@ installer/windows/out
 installer/macos/out
 installer/windows/launcher/web
 *.wxs
+ios

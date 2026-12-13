@@ -4,6 +4,111 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-15: iPhone-App mit Capacitor (ADR und Prototyp)
+
+**Bearbeitet:** MW-15 (#15), Branch `claude/project-thread-15d48h-mw-15`
+
+**Erledigt**
+- ADR 002: PWA, Capacitor und SwiftUI nach Aufwand, Wiederverwendung, Widgets, Hintergrund, Mitteilungen, Kosten und Wartung verglichen; entschieden für Capacitor.
+- Capacitor 9.2 eingerichtet (`capacitor.config.ts`, App-ID `de.henker.meinwetter`), Xcode-Projekt `ios/` mit Swift Package Manager erzeugt, Standort-Begründung in `Info.plist`, Region Deutsch, App-Symbol 1024 px aus dem MeinWetter-Symbol.
+- Skripte `npm run ios:sync` und `npm run ios:open`; Workflow `iOS` baut die App auf `macos-latest` für den Simulator, startet sie und lädt einen Screenshot hoch.
+
+**Entscheidungen**
+- Capacitor statt SwiftUI: eine Codebasis, identische Vergleichswerte per Konstruktion, native Erweiterungen (Widget, Mitteilungen) bleiben möglich.
+- Der Workflow `iOS` läuft nur bei Änderungen an `ios/` bzw. der Capacitor-Konfiguration und manuell (macOS-Minuten).
+
+**Testergebnisse**
+- TC-15.2 ✅ (derselbe Code; Vitest TC-09.1)
+- TC-15.1 ⬜ (Simulator-Build im Workflow, Ablauf manuell), TC-15.3 ⬜ (manuell)
+- Lint, Typecheck, Formatierung, Unit-Tests grün
+
+**Probleme / Offene Punkte**
+- Die Capacitor-CLI braucht Node.js ≥ 24; in der Cloud per `npx -p node@24` ausgeführt.
+- Auf dem eigenen iPhone ohne Developer Program nur 7 Tage gültige Signatur.
+
+**Nächste Schritte**
+- Auf dem MacBook: `npm run ios:sync`, `npm run ios:open`, im Simulator und auf dem iPhone testen.
+
+---
+
+## 13.12.2026 – MW-14: Info-Seite und Deployment (Cloudflare Pages)
+
+**Bearbeitet:** MW-14 (#14), Branch `claude/project-thread-15d48h-mw-14`
+
+**Erledigt**
+- Hosting entschieden: Cloudflare Pages (Entscheidung von Uwe am 13.12.2026).
+- Workflow `Deploy`: läuft nur nach erfolgreicher CI eines Pushs auf `main` (oder manuell), baut mit `VITE_COMMIT`, legt das Pages-Projekt bei Bedarf an, veröffentlicht mit `wrangler pages deploy` und prüft danach `version.json` (Commit = `GITHUB_SHA`) sowie `/`, `/rueckblick`, `/genauigkeit`, `/info` und das Manifest auf HTTP 200. Ohne Secrets wird mit Hinweis übersprungen.
+- `public/_headers` für Cloudflare: Service Worker und `index.html` ohne Cache, Assets unveränderlich, `nosniff`, `Permissions-Policy` (nur Standort).
+- Build schreibt `version.json` (Version aus `package.json`, Commit); die neue Seite „Info“ (`/info`) zeigt Version, Commit, Datenquellen mit Lizenzen (Open-Meteo CC BY 4.0, DWD über Bright Sky) und den Datenschutzhinweis.
+
+**Entscheidungen**
+- SPA-Fallback: Cloudflare Pages liefert ohne `404.html` automatisch `index.html` für Deep-Links; keine `_redirects` nötig.
+
+**Testergebnisse**
+- TC-14.2 ✅ (Workflow-Bedingung), TC-14.4 ✅ lokal (E2E); TC-14.1 und TC-14.3 ⬜ bis die Secrets gesetzt sind
+- Unit-Tests 229/229; E2E Chromium 33/33
+
+**Probleme / Offene Punkte**
+- Uwe muss bei Cloudflare ein Konto anlegen und die Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` im Repository hinterlegen; danach „Deploy“ einmal manuell starten.
+
+**Nächste Schritte**
+- MW-13 TC-13.4 auf dem iPhone über die neue HTTPS-Adresse; MW-15.
+
+---
+
+## 13.12.2026 – MW-12: Genauigkeitsstatistik und Modellvergleich
+
+**Bearbeitet:** MW-12 (#12), Branch `claude/project-thread-15d48h-mw-12`
+
+**Erledigt**
+- `src/core/genauigkeit`: `ladeGenauigkeit(http, ort, { zeitraum: 7 | 30, wahl, speicher })`. Ein Request an die Previous Runs API für alle Modelle im Gebiet und alle fehlenden Tage (`models=a,b,c`, Vorlauf 1, Temperatur und Niederschlag), ein Request an Bright Sky für den ganzen Zeitraum (`date` bis `last_date`), höchstens ein weiterer an die Historical Forecast API für Tage ohne brauchbare Messung.
+- Tagesstatistik je Modell (n, Summe, Betrags- und Quadratsumme, Regen richtig) wird in `localStorage` zwischengespeichert; beim nächsten Öffnen werden nur fehlende Tage geladen. Tage ohne Ist-Daten werden nicht gespeichert, ausgelassen und angezeigt.
+- Neue Seite „Genauigkeit“ (`/genauigkeit`): Zeitraum 7/30 Tage, Rangliste nach Temperatur-MAE mit Bias, „Regen richtig“ und n (Tage/Stunden), Hinweise zu ausgelassenen Tagen und Modellanalyse, Verlauf des Tages-MAE für ein wählbares Modell.
+- `parseBrightSky` kann alle Tage einer Bereichsabfrage übernehmen; Live-Tests für MW-08 und MW-12 ergänzt.
+
+**Entscheidungen**
+- Verglichen werden alle sechs Modelle der Einstellungen, soweit sie den Ort abdecken (Berlin: 6, weltweit mindestens 3).
+- Spaltennamen bei mehreren Modellen: `<variable>_<modell>` (Open-Meteo-Konvention). In der Cloud war die API am 13.12. wegen des Tageskontingents gesperrt (HTTP 429); der Live-Test `MW-12 ladeGenauigkeit` prüft das gegen die echte API.
+
+**Testergebnisse**
+- TC-12.1 bis TC-12.4 ✅ (Unit; E2E Chromium mit synthetischen Daten: 30 Tage × 6 Modelle mit 2 Requests, zweites Öffnen ohne Request)
+- Unit-Tests 228/228; Abdeckung `src/core` über den Schwellen; E2E Chromium 32/32 inklusive axe
+- Live-Test MW-12 ⬜ (Open-Meteo-Kontingent in der Cloud erschöpft)
+
+**Probleme / Offene Punkte**
+- Live-Bestätigung des Modell-Zusatzes in der Previous Runs API steht aus (`npm run test:live` vom eigenen Rechner).
+
+**Nächste Schritte**
+- MW-14 (Cloudflare Pages, Info-Seite), MW-15 (ADR iPhone-App).
+
+---
+
+## 13.12.2026 – MW-11: Eigene Vorhersage-Snapshots
+
+**Bearbeitet:** MW-11 (#11), Branch `claude/project-thread-15d48h-mw-11`
+
+**Erledigt**
+- `src/core/snapshots`: Snapshot = die nächsten 48 Stunden (Temperatur, Niederschlag, Wind, Böen) einer angezeigten Vorhersage mit Abrufzeitpunkt, Ort und Modell. Speichern höchstens einmal pro Stunde je Ort und Modell; Bereinigung nach 30 Tagen; Export als CSV (Kopfzeile, eine Zeile je Stunde, fehlende Werte leer) und JSON. Speicher-Schnittstelle `SnapshotSpeicher` (DOM-frei), Implementierung mit IndexedDB in `src/ui/snapshotDb.ts`.
+- Die Vorhersage-Ansicht speichert nach jedem erfolgreichen Abruf automatisch einen Snapshot; die App bereinigt beim Start.
+- Rückblick: Auswahl „Vorhersage“ mit „Modelllauf mit Vorlauf“ und „Meine gespeicherte Vorhersage vom TT.MM., HH:MM Uhr (Modell)“. Die Auswahl erscheint nur, wenn für den Tag ein Snapshot existiert, der vor Ende des Tages abgerufen wurde.
+- Neue Karte „Meine gespeicherten Vorhersagen“ mit Anzahl und Export-Knöpfen.
+
+**Entscheidungen**
+- Drosselung über den Abstand zum letzten Snapshot (60 min) statt über volle Stunden, damit zwei Abrufe um 14:59 und 15:01 nicht zwei Snapshots ergeben.
+- Ohne IndexedDB (z. B. gesperrt) nutzt die App einen flüchtigen Speicher; Fehler beim Speichern werden ignoriert.
+
+**Testergebnisse**
+- TC-11.1 bis TC-11.4 ✅ (Unit mit Map und fake-indexeddb, E2E Chromium)
+- Unit-Tests 218/218 grün; Lint, Typecheck, Formatierung grün; E2E Chromium 30/30
+
+**Probleme / Offene Punkte**
+- keine
+
+**Nächste Schritte**
+- MW-12: Genauigkeitsstatistik über 7/30 Tage.
+
+---
+
 ## 13.12.2026 – MW-13: PWA (Home-Bildschirm und Offline)
 
 **Bearbeitet:** MW-13 (#13), Branch `claude/project-thread-15d48h-mw-13`

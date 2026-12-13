@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createHttpClient } from '../../src/core/http/client';
 import { brightSkyAntwortSchema, openMeteoAntwortSchema } from '../../src/core/schemas';
+import { ladeGenauigkeit } from '../../src/core/genauigkeit';
+import { fetchObservations } from '../../src/core/istWetter';
 import { alsStunden, fetchPastForecast } from '../../src/core/vorhersageVonGestern';
 
 /**
@@ -58,5 +60,32 @@ describe('Live: Datenquellen', () => {
     const stunden = alsStunden(v.werte);
     expect(stunden).toHaveLength(24);
     expect(stunden.every((s) => s.temperatur !== null && s.boe !== null)).toBe(true);
+  });
+
+  it('MW-08 fetchObservations, Berlin, gestern: DWD-Station', async () => {
+    const i = await fetchObservations(
+      http,
+      { breite: 52.52, laenge: 13.405 },
+      gestern('Europe/Berlin'),
+      {
+        zeitzone: 'Europe/Berlin',
+      },
+    );
+    expect(i.quelle).toBe('dwd');
+    expect(i.station?.entfernungKm).toBeLessThan(25);
+  });
+
+  it('MW-12 ladeGenauigkeit, Berlin, 7 Tage, 3 Modelle: Modell-Zusatz an den Variablen', async () => {
+    const g = await ladeGenauigkeit(
+      http,
+      { breite: 52.52, laenge: 13.405 },
+      {
+        zeitraum: 7,
+        zeitzone: 'Europe/Berlin',
+        modelle: ['icon_d2', 'ecmwf_ifs025', 'gfs_seamless'],
+      },
+    );
+    expect(g.abrufe).toBeLessThanOrEqual(3);
+    for (const m of g.rangliste) expect(m.tage).toBeGreaterThanOrEqual(6);
   });
 });

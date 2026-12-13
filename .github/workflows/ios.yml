@@ -1,0 +1,49 @@
+name: iOS
+
+# MW-15: Baut den Capacitor-Prototyp für den iOS-Simulator (ohne Signatur) und prüft damit,
+# dass Xcode-Projekt und Web-Build zusammenpassen.
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'capacitor.config.ts', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', 'capacitor.config.ts', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: Simulator-Build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Web-App bauen und ins Xcode-Projekt kopieren
+        run: npm run ios:sync
+      - name: Für den Simulator bauen
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -d build/Build/Products/Debug-iphonesimulator/App.app
+      - name: App im Simulator starten
+        run: |
+          geraet=$(xcrun simctl list devices available -j | jq -r '[.devices[] | .[] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$geraet"
+          xcrun simctl install "$geraet" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$geraet" de.henker.meinwetter
+          sleep 15
+          xcrun simctl io "$geraet" screenshot simulator.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iOS-Simulator-Screenshot
+          path: simulator.png
+          retention-days: 14

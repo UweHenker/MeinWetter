@@ -41,7 +41,7 @@ docs/       Plan, Protokoll, Testfälle, ADRs
 ```
 
 Technik: Vite, React, TypeScript (strict), Zod, Vitest, Playwright, PWA (vite-plugin-pwa), GitHub Actions.
-iPhone: zuerst als **PWA** (M4, ohne App Store); danach Entscheidung zwischen Capacitor und SwiftUI (MW-15).
+iPhone: zuerst als **PWA** (M4, ohne App Store); als native App mit **Capacitor** (MW-15, [ADR 002](adr/002-iphone-app.md)): `ios/` enthält das Xcode-Projekt, `npm run ios:sync` und `npm run ios:open` bauen es auf dem Mac, der Workflow `iOS` baut es für den Simulator.
 Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 
 **PWA (MW-13):** `vite-plugin-pwa` erzeugt Manifest und Service Worker (App-Shell offline). Die letzte Vorhersage speichert die App selbst und zeigt sie offline mit „Stand“. Seiten: `/` (Vorhersage) und `/rueckblick` (MW-10), clientseitig geroutet; Hosting-Server und Starter liefern für unbekannte Pfade `index.html`.
@@ -107,7 +107,7 @@ MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
 | API-Limits und Änderungen bei Open-Meteo | Cache, gebündelte Abfragen, Schema-Validierung, Live-Tests |
 | Eigenheiten von iOS bei PWAs (Speicher, Hintergrund) | Früh auf echtem Gerät testen (MW-13); native Option in MW-15 |
 
+**Hosting (MW-14, am 13.12.2026 entschieden):** Cloudflare Pages (kostenlos, HTTPS, SPA-Fallback ohne Konfiguration). Der Workflow `Deploy` startet nach grüner CI auf `main`, baut mit dem Commit-Hash, veröffentlicht per `wrangler pages deploy` und prüft `https://meinwetter.pages.dev` (`version.json`, Deep-Links). Benötigt die Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID`.
+
 ## 9. Offene Entscheidungen
 
-- Hosting (GitHub Pages erfordert bei privatem Repo einen kostenpflichtigen Plan; Alternativen: Cloudflare Pages, Netlify) → MW-14
-- Native iPhone-App: Capacitor oder SwiftUI → MW-15
