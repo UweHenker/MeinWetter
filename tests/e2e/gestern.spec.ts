@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FIXTURE_JETZT, mockeVorhersage, mockeVorhersageVonGestern } from './hilfen';
+import {
+  FIXTURE_JETZT,
+  mockeIstWetter,
+  mockeVorhersage,
+  mockeVorhersageVonGestern,
+} from './hilfen';
 
 /** Berlin als letzter Standort; „gestern“ ist der 11.12.2026 (Fixture). */
 async function vorbereiten(page: Page, urls: string[]) {
@@ -48,4 +53,28 @@ test('Vorhersage von gestern: bei 360×740 kein horizontaler Überlauf', async (
   await expect(page.getByTestId('gestern-stunde')).toHaveCount(24);
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(360);
+});
+
+test('Ist-Wetter (MW-08): DWD-Station mit Entfernung und Quellenangabe', async ({ page }) => {
+  const ist: string[] = [];
+  await vorbereiten(page, []);
+  await mockeIstWetter(page, ist);
+  await page.goto('/');
+  const quelle = gestern(page).getByTestId('ist-quelle');
+  await expect(quelle).toContainText('DWD-Station Berlin-Friedrichshain/Spree');
+  await expect(quelle).toContainText('1,9 km entfernt');
+  await expect(quelle).toContainText('Deutscher Wetterdienst');
+  expect(ist[0]).toContain('api.brightsky.dev/weather');
+  expect(ist[0]).toContain('date=2026-12-11');
+});
+
+test('Ist-Wetter (MW-08): Bright Sky fällt aus → Modellanalyse mit Hinweis', async ({ page }) => {
+  await vorbereiten(page, []);
+  await page.route('https://api.brightsky.dev/**', (route) =>
+    route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }),
+  );
+  await page.goto('/');
+  const hinweise = gestern(page).getByTestId('ist-hinweise');
+  await expect(hinweise).toContainText('Messdaten nicht verfügbar', { timeout: 20_000 });
+  await expect(hinweise).toContainText('keine Messung');
 });

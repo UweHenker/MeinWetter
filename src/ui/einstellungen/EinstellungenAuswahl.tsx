@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { QUELLEN_TEXT, QUELLEN_WAHL, type QuellenWahl } from '../../core/istWetter';
 import {
   EINHEIT_TEXT,
   MODELLE,
@@ -61,12 +62,29 @@ export function EinstellungenAuswahl({ einstellungen: e, onAendern }: Props) {
             ))}
           </select>
         </label>
+        <label className="feld">
+          <span>Ist-Wetter</span>
+          <select
+            value={e.istQuelle}
+            onChange={(ev) => onAendern({ ...e, istQuelle: ev.target.value as QuellenWahl })}
+          >
+            {QUELLEN_WAHL.map((q) => (
+              <option key={q} value={q}>
+                {QUELLEN_TEXT[q]}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       {info && (
         <p className="hinweis" data-testid="modell-info">
           {modellBeschreibung(info)} · Niederschlag in mm
         </p>
       )}
+      <p className="hinweis" data-testid="ist-quelle-info">
+        Ist-Wetter „Automatisch“: Messwerte der nächsten DWD-Station (bis 25 km, mindestens 20 von
+        24 Stunden), sonst die Modellanalyse von Open-Meteo.
+      </p>
     </section>
   );
 }

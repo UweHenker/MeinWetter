@@ -1,3 +1,4 @@
+import { QUELLEN_WAHL, type QuellenWahl } from '../istWetter/client';
 import type { SchluesselWertSpeicher } from '../standort/speicher';
 import {
   TEMPERATUR_EINHEITEN,
@@ -12,6 +13,8 @@ export interface Einstellungen {
   modell: string;
   temperatur: TemperaturEinheit;
   wind: WindEinheit;
+  /** Quelle des Ist-Wetters im Rückblick (MW-08). */
+  istQuelle: QuellenWahl;
 }
 
 export const SCHLUESSEL_EINSTELLUNGEN = 'meinwetter.einstellungen';
@@ -20,6 +23,7 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   modell: STANDARD_MODELL,
   temperatur: 'C',
   wind: 'kmh',
+  istQuelle: 'automatisch',
 };
 
 /** Liest die Einstellungen; ungültige oder fehlende Felder fallen auf den Standard zurück. */
@@ -39,6 +43,9 @@ export function ladeEinstellungen(speicher: SchluesselWertSpeicher): Einstellung
       ? (o.temperatur as TemperaturEinheit)
       : s.temperatur,
     wind: WIND_EINHEITEN.includes(o.wind as WindEinheit) ? (o.wind as WindEinheit) : s.wind,
+    istQuelle: QUELLEN_WAHL.includes(o.istQuelle as QuellenWahl)
+      ? (o.istQuelle as QuellenWahl)
+      : s.istQuelle,
   };
 }
 

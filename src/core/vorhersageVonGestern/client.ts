@@ -203,38 +203,55 @@ export function parsePastForecast(antwort: unknown, o: ParseOptionen): Vergangen
 }
 
 function uebersetze(a: OpenMeteoAntwort, o: ParseOptionen): VergangeneVorhersage {
-  const tz = a.timezone;
-  const werte: ZeitreihenWert[] = [];
-  const h = a.hourly;
-  if (h && h.time.length > 0) {
-    // Lückenlose UTC-Stunden, in Ortszeit beschriftet (wie in MW-04).
-    const start = lokaleZeitZuUtc(h.time[0]!, tz);
-    const grenze = o.jetzt === undefined ? Infinity : Math.floor(o.jetzt / STUNDE_MS) * STUNDE_MS;
-    h.time.forEach((lokal, i) => {
-      const zeit = start + i * STUNDE_MS;
-      if (zeit > grenze || lokal.slice(0, 10) !== o.datum) return;
-      for (const g of GROESSEN) {
-        const name = `${OPEN_METEO_VARIABLE[g]}_previous_day${o.vorlaufTage}`;
-        werte.push({
-          zeit,
-          lokal,
-          variable: g,
-          wert: zahl(h[name]?.[i]),
-          einheit: a.hourly_units?.[name] ?? EINHEITEN[g],
-        });
-      }
-    });
-  }
+  const namen = Object.fromEntries(
+    GROESSEN.map((g) => [g, `${OPEN_METEO_VARIABLE[g]}_previous_day${o.vorlaufTage}`]),
+  ) as Record<Groesse, string>;
   return {
     breite: a.latitude,
     laenge: a.longitude,
     hoehe: a.elevation ?? null,
-    zeitzone: tz,
+    zeitzone: a.timezone,
     datum: o.datum,
     vorlaufTage: o.vorlaufTage,
     modell: o.modell ?? null,
-    werte,
+    werte: openMeteoZeitreihe(a, o.datum, namen, o.jetzt),
   };
+}
+
+/**
+ * Übersetzt die stündlichen Reihen einer geprüften Open-Meteo-Antwort in die normalisierte
+ * Zeitreihe eines Tages. `namen` ordnet jeder Größe die Open-Meteo-Variable zu. Stunden nach
+ * der letzten vollen Stunde vor `jetzt` und Stunden anderer Tage werden weggelassen.
+ * Gemeinsam genutzt von Previous Runs (MW-07) und Historical Forecast (MW-08).
+ */
+export function openMeteoZeitreihe(
+  a: OpenMeteoAntwort,
+  datum: string,
+  namen: Record<Groesse, string>,
+  jetzt?: number,
+): ZeitreihenWert[] {
+  const tz = a.timezone;
+  const werte: ZeitreihenWert[] = [];
+  const h = a.hourly;
+  if (!h || h.time.length === 0) return werte;
+  // Lückenlose UTC-Stunden, in Ortszeit beschriftet (wie in MW-04).
+  const start = lokaleZeitZuUtc(h.time[0]!, tz);
+  const grenze = jetzt === undefined ? Infinity : Math.floor(jetzt / STUNDE_MS) * STUNDE_MS;
+  h.time.forEach((lokal, i) => {
+    const zeit = start + i * STUNDE_MS;
+    if (zeit > grenze || lokal.slice(0, 10) !== datum) return;
+    for (const g of GROESSEN) {
+      const name = namen[g];
+      werte.push({
+        zeit,
+        lokal,
+        variable: g,
+        wert: zahl(h[name]?.[i]),
+        einheit: a.hourly_units?.[name] ?? EINHEITEN[g],
+      });
+    }
+  });
+  return werte;
 }
 
 /** Fasst die Zeitreihe je Stunde zusammen, z. B. für die Vergleichs-Engine (MW-09). */

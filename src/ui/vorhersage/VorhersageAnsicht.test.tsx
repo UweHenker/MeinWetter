@@ -177,7 +177,7 @@ describe('Modellwahl und Einheiten (MW-06)', () => {
       <VorhersageAnsicht
         dienste={d}
         standort={BERLIN}
-        einstellungen={{ modell: 'best_match', temperatur: 'F', wind: 'ms' }}
+        einstellungen={{ ...STANDARD_EINSTELLUNGEN, temperatur: 'F', wind: 'ms' }}
       />,
     );
     const jetzt = await screen.findByTestId('jetzt');
