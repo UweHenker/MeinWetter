@@ -40,7 +40,6 @@ test('TC-11.3: Rückblick bietet „Meine gespeicherte Vorhersage“ nur mit Sna
     /Meine gespeicherte Vorhersage vom 12\.12\., 15:30 Uhr/,
   );
   await quelle.selectOption({ index: 1 });
-  await expect(page.getByRole('combobox', { name: 'Vorlauf' })).toBeDisabled();
   await expect(page.getByRole('table')).toHaveAccessibleName(/meine gespeicherte Vorhersage/);
   // Der Snapshot beginnt um 15:00; diese Stunde hat einen Vorhersagewert (Ist kann fehlen).
   await expect(page.getByTestId('gestern-stunde').filter({ hasText: /^15:00\d/ })).toHaveCount(1);

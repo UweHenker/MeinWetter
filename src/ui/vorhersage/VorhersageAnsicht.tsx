@@ -301,9 +301,7 @@ function Jetzt({ s, e }: { s: VorhersageStunde; e: Einstellungen }) {
         <p className="jetzt-temp">
           {formatNumber(temperaturIn(s.temperatur, e.temperatur), 1)} {tText}
         </p>
-        <p className="jetzt-text">
-          {bild.text} · gefühlt {formatNumber(temperaturIn(s.gefuehlt, e.temperatur), 1)} {tText}
-        </p>
+        <p className="jetzt-text">{bild.text}</p>
       </div>
       <dl className="jetzt-werte">
         <div>

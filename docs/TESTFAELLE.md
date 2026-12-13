@@ -199,3 +199,12 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-17.7 | CI (macOS) | `MeinWetter --stop` | Port 47321 frei | ✅ 13.12.2026 (CI-Lauf 49118838404, macos-latest) |
 | TC-17.8 | Manuell | DMG auf dem MacBook Pro öffnen, App nach „Programme“ ziehen, Gatekeeper-Freigabe, starten | Browser öffnet `http://localhost:47321/`, GPS-Abfrage des Browsers erscheint | ⬜ |
 | TC-17.9 | Manuell | Neueres DMG installieren („Ersetzen“) bei laufendem Server, danach `--stop` und Neustart | Favoriten und Einstellungen bleiben erhalten | ⬜ (erst mit einer zweiten Version prüfbar) |
+
+## MW-18 – Vorhersage ohne gefühlte Temperatur, Rückblick auf 2 Tage mit 24-h-Vorhersage vs. Ist ([#40](https://github.com/UweHenker/MeinWetter/issues/40))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-18.1 | Unit/E2E | Vorhersage-Ansicht laden | Kein Text „gefühlt“ | ✅ 13.12.2026 (Unit) |
+| TC-18.2 | Unit/E2E | Rückblick öffnen | Tagesauswahl: Gestern, Vorgestern; keine Vorlauf-Auswahl | ✅ 13.12.2026 (Unit und E2E) |
+| TC-18.3 | E2E | Vorgestern wählen | Anfrage mit `start_date` = vorgestern und `temperature_2m_previous_day1` | ✅ 13.12.2026 (Unit und E2E) |
+| TC-18.4 | Unit | Stundentabelle | Spalten Zeit, Vorhersage (24 h vorher), Ist (gemessen), Abweichung | ✅ 13.12.2026 |

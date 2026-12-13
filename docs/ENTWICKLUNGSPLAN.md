@@ -25,7 +25,7 @@ Lizenzen: Open-Meteo frei für nicht-kommerzielle Nutzung (CC BY 4.0, Tageslimit
 ## 3. Fachliche Festlegungen
 
 - **Abweichung = Vorhersage − Ist.** Positiv heißt zu warm, zu nass oder zu windig vorhergesagt.
-- **Vorlauf N Tage** = Modelllauf etwa N × 24 h vor der Zielstunde. Standard ist N = 1 („Vorhersage von gestern“).
+- **Vorlauf N Tage** = Modelllauf etwa N × 24 h vor der Zielstunde. Standard ist N = 1 („Vorhersage von gestern“). Seit MW-18 zeigt der Rückblick nur gestern und vorgestern, immer mit N = 1 (24 Stunden vorher); der Core unterstützt weiterhin N = 1 bis 3.
 - Kennzahlen: **Bias**, **MAE**, **RMSE**, maximale Abweichung. Beim Niederschlag zusätzlich Treffer, Fehlalarm, verpasst und korrekt trocken (Schwelle 0,1 mm/h).
 - Tagesgrenzen nach der **Ortszeit des Standorts**; Tage der Zeitumstellung haben 23 bzw. 25 Stunden.
 - Fehlende Werte bleiben `null` und werden nie als 0 behandelt.
@@ -71,6 +71,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-15 (#15)](https://github.com/UweHenker/MeinWetter/issues/15) | iPhone-App: Architekturentscheidung (Capacitor vs. SwiftUI) und Prototyp | M5 – Native iPhone-App |
 | [MW-16 (#18)](https://github.com/UweHenker/MeinWetter/issues/18) | Windows-Installationspaket (MSI) | M4 – iPhone & Betrieb |
 | [MW-17 (#30)](https://github.com/UweHenker/MeinWetter/issues/30) | macOS-Installationspaket (DMG) | M4 – iPhone & Betrieb |
+| [MW-18 (#40)](https://github.com/UweHenker/MeinWetter/issues/40) | Vorhersage ohne gefühlte Temperatur, Rückblick auf 2 Tage mit 24-h-Vorhersage vs. Ist | M2 – Rückblick (Kernfunktion) |
 
 Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
 MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.

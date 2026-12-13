@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STANDARD_EINSTELLUNGEN } from '../../core/einstellungen';
 import { createHttpClient } from '../../core/http/client';
@@ -54,12 +54,13 @@ describe('Vorhersage von gestern', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('zeigt für gestern mit Vorlauf 1 alle 24 Stunden und eine Zusammenfassung', async () => {
+  it('zeigt für gestern mit 24 h Vorlauf alle 24 Stunden und eine Zusammenfassung', async () => {
     const { d, vorhersagen } = dienste();
     render(<Rueckblick dienste={d} standort={BERLIN} jetzt={JETZT} />);
     expect(screen.getByLabelText('Tag')).toHaveValue('2026-12-11');
     expect(screen.getByLabelText('Tag')).toHaveDisplayValue('Gestern');
-    expect(screen.getByLabelText('Vorlauf')).toHaveValue('1');
+    // TC-18.2: keine Vorlauf-Auswahl mehr
+    expect(screen.queryByLabelText('Vorlauf')).toBeNull();
     expect(screen.getByRole('status')).toHaveTextContent('wird geladen');
     const zeilen = await screen.findAllByTestId('gestern-stunde');
     expect(zeilen).toHaveLength(24);
@@ -86,28 +87,30 @@ describe('Vorhersage von gestern', () => {
     expect(fetch.mock.calls.some((c) => String(c[0]).includes('brightsky'))).toBe(false);
   });
 
-  it('Auswahl: 8 Tage (heute bis heute − 7); Vorlauf 2 fragt *_previous_day2 ab', async () => {
+  it('TC-18.2/TC-18.3: nur Gestern und Vorgestern, immer *_previous_day1', async () => {
     const { d, vorhersagen } = dienste();
     render(<Rueckblick dienste={d} standort={BERLIN} jetzt={JETZT} />);
     const tage = within(screen.getByLabelText('Tag')).getAllByRole('option');
-    expect(tage).toHaveLength(8);
-    expect(tage[0]).toHaveTextContent('Heute (bis jetzt)');
-    expect(tage[7]).toHaveValue('2026-12-05');
+    expect(tage.map((t) => t.textContent)).toEqual(['Gestern', 'Vorgestern']);
+    expect(tage[1]).toHaveValue('2026-12-10');
     await screen.findAllByTestId('gestern-stunde');
-    fireEvent.change(screen.getByLabelText('Vorlauf'), { target: { value: '2' } });
-    await screen.findByRole('status');
-    // Fehlende Variablen (Fixture hat bei Vorlauf 2 nur die Temperatur) bleiben „–“, nicht 0.
-    const zeilen = await screen.findAllByTestId('gestern-stunde');
-    expect(zeilen[0]).toHaveTextContent('00:001,63,8−2,2');
-    expect(vorhersagen()[1]).toContain('temperature_2m_previous_day2');
-    expect(screen.getByRole('table')).toHaveAccessibleName(/Vorlauf 2 Tage/);
+    fireEvent.change(screen.getByLabelText('Tag'), { target: { value: '2026-12-10' } });
+    await waitFor(() => expect(vorhersagen()).toHaveLength(2));
+    expect(vorhersagen()[1]).toContain('start_date=2026-12-10&end_date=2026-12-10');
+    expect(vorhersagen()[1]).toContain('temperature_2m_previous_day1');
   });
 
-  it('erklärt den Vorlauf', () => {
+  it('TC-18.4: Spalten Vorhersage (24 h vorher), Ist (gemessen), Abweichung; Erklärung', async () => {
     const { d } = dienste();
-    render(<Rueckblick dienste={d} standort={null} jetzt={JETZT} />);
-    expect(screen.getByText('Was bedeutet Vorlauf?')).toBeInTheDocument();
-    expect(screen.getByTestId('vorlauf-hilfe')).toHaveTextContent(/24 Stunden vorher/);
+    render(<Rueckblick dienste={d} standort={BERLIN} jetzt={JETZT} />);
+    await screen.findAllByTestId('gestern-stunde');
+    expect(
+      screen.getByRole('columnheader', { name: 'Vorhersage (24 h vorher)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Ist (gemessen)' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Abweichung' })).toBeInTheDocument();
+    expect(screen.getByRole('table')).toHaveAccessibleName(/Vorhersage 24 Stunden vorher/);
+    expect(screen.getByTestId('vorlauf-hilfe')).toHaveTextContent(/24 Stunden vor/);
   });
 
   it('Einheiten °F und m/s', async () => {

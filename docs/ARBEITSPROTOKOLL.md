@@ -4,6 +4,28 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-18: Ohne gefühlte Temperatur, Rückblick auf 2 Tage
+
+**Bearbeitet:** MW-18 (#40, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-15d48h-mw-18`
+
+**Erledigt**
+- Vorhersage: „gefühlt …“ in der Jetzt-Anzeige entfernt.
+- Rückblick: Tagesauswahl nur noch „Gestern“ und „Vorgestern“; Vorlauf fest 24 Stunden (Auswahl entfernt); Spalten „Vorhersage (24 h vorher)“, „Ist (gemessen)“, „Abweichung“; kurze Erklärung statt der Vorlauf-Hilfe.
+
+**Entscheidungen**
+- Der Core (`fetchPastForecast`) unterstützt weiter Vorlauf 1–3 und 7 Tage zurück; die Einschränkung liegt nur in der Oberfläche.
+
+**Testergebnisse**
+- TC-18.1 bis TC-18.4 ✅ (Unit, E2E Chromium 33/33)
+
+**Probleme / Offene Punkte**
+- keine
+
+**Nächste Schritte**
+- Version 0.2.0, DMG und MSI bauen.
+
+---
+
 ## 13.12.2026 – MW-15: iPhone-App mit Capacitor (ADR und Prototyp)
 
 **Bearbeitet:** MW-15 (#15), Branch `claude/project-thread-15d48h-mw-15`
