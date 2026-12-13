@@ -4,6 +4,33 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-10: Rückblick-Ansicht
+
+**Bearbeitet:** MW-10 (#10), Branch `claude/project-thread-15d48h-mw-10`
+
+**Erledigt**
+- Navigation „Vorhersage“ / „Rückblick“ mit eigenem Mini-Router (History-API, `src/ui/router.ts`); `/rueckblick` funktioniert auch als Direktaufruf.
+- `src/core/rueckblick`: `vergleichsStunden()` verbindet Vorhersage von gestern und Ist-Wetter je UTC-Stunde; Kennzahlen je Größe, Ampelschwellen je Größe, Bewertung („zu warm“, „zu kalt“, „ziemlich genau“) und Klartext; Umrechnung von Werten und Differenzen in °F bzw. m/s (Differenzen ohne 32-°F-Versatz); Abweichung immer mit Vorzeichen („+0,3“, „−1,2“, „±0,0“).
+- Ansicht „Rückblick“ (ersetzt die Karte „Vorhersage von gestern“): Tag, Vorlauf, Größe; Umschalter „Stündlich“ / „Tageszusammenfassung“ ohne neuen Abruf; Kennzahlenkarte mit Ampel, Klartext, MAE, Bias, größter Abweichung (mit Uhrzeit), Anzahl Stunden und bei Niederschlag „Regen richtig“; Diagramm mit Linien (Niederschlag: Balken) und Abweichungsbalken mit „+ zu hoch“ / „− zu niedrig“ an der Achse; Stundentabelle Zeit | Vorhersage | Ist | Abweichung; Tagestabelle mit Tmax, Tmin, Tmittel, Niederschlagssumme, Wind- und Böenmaximum; Ist-Quelle mit Hinweisen.
+- Das Ist-Wetter wird nach der Vorhersage geladen, damit Zeitzone und Höhe des Ortes aus der Modellantwort stammen.
+
+**Entscheidungen**
+- Ampel: Temperatur < 1 / ≤ 2,5 K (MW-09), Niederschlag 0,2 / 0,5 mm/h, Wind 5 / 10 km/h, Böen 8 / 15 km/h (MAE).
+- „Ziemlich genau“ bei |Bias| unter 0,3 K (Temperatur), 0,05 mm/h, 1 km/h (Wind) bzw. 2 km/h (Böen).
+
+**Testergebnisse**
+- TC-10.1 bis TC-10.7 ✅ (Unit und E2E Chromium); TC-10.8 ⬜ (manuell mit echtem Standort)
+- Unit-Tests grün; Lint, Typecheck, Formatierung grün; E2E Chromium 26/26 grün inklusive axe (hell/dunkel) für Rückblick stündlich und Tagesansicht
+- Screenshot im iPhone-15-Format geprüft
+
+**Probleme / Offene Punkte**
+- TC-10.8 (Plausibilität gegen echte Messwerte) nur manuell möglich.
+
+**Nächste Schritte**
+- MW-13 (PWA), danach MW-11 und MW-12.
+
+---
+
 ## 13.12.2026 – MW-08: Ist-Wetter (DWD-Messwerte mit Fallback)
 
 **Bearbeitet:** MW-08 (#8), Branch `claude/project-thread-15d48h-mw-08`

@@ -7,7 +7,8 @@ import {
 import { ladeLetztenStandort, speichereLetztenStandort, type Standort } from '../core/standort';
 import { browserDienste, type Dienste } from './dienste';
 import { EinstellungenAuswahl } from './einstellungen/EinstellungenAuswahl';
-import { VorhersageVonGestern } from './rueckblick/VorhersageVonGestern';
+import { Rueckblick } from './rueckblick/Rueckblick';
+import { SEITEN, usePfad, type Pfad } from './router';
 import { StandortAuswahl } from './standort/StandortAuswahl';
 import { VorhersageAnsicht } from './vorhersage/VorhersageAnsicht';
 
@@ -16,6 +17,7 @@ export function App({ dienste: vorgegeben }: { dienste?: Dienste } = {}) {
   const [standort, setStandort] = useState<Standort | null>(() =>
     ladeLetztenStandort(dienste.speicher),
   );
+  const [pfad, gehe] = usePfad();
   const [einstellungen, setEinstellungen] = useState<Einstellungen>(() =>
     ladeEinstellungen(dienste.speicher),
   );
@@ -36,10 +38,29 @@ export function App({ dienste: vorgegeben }: { dienste?: Dienste } = {}) {
         <h1>MeinWetter</h1>
         <p className="tagline">Vorhersage und Rückblick: Wie gut war die Vorhersage von gestern?</p>
       </header>
+      <nav className="navigation" aria-label="Bereiche">
+        {(Object.keys(SEITEN) as Pfad[]).map((p) => (
+          <a
+            key={p}
+            href={p}
+            aria-current={p === pfad ? 'page' : undefined}
+            onClick={(ev) => {
+              if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+              ev.preventDefault();
+              gehe(p);
+            }}
+          >
+            {SEITEN[p]}
+          </a>
+        ))}
+      </nav>
       <main>
         <StandortAuswahl dienste={dienste} aktiv={standort} onWaehle={waehle} />
-        <VorhersageAnsicht dienste={dienste} standort={standort} einstellungen={einstellungen} />
-        <VorhersageVonGestern dienste={dienste} standort={standort} einstellungen={einstellungen} />
+        {pfad === '/rueckblick' ? (
+          <Rueckblick dienste={dienste} standort={standort} einstellungen={einstellungen} />
+        ) : (
+          <VorhersageAnsicht dienste={dienste} standort={standort} einstellungen={einstellungen} />
+        )}
         <EinstellungenAuswahl einstellungen={einstellungen} onAendern={aendere} />
       </main>
     </div>

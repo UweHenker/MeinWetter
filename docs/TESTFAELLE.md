@@ -118,13 +118,13 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-10.1 | E2E (Mock) | Daten wie TC-09.1 | Karte: MAE „1,0 °C“, Bias „+0,3 °C“ | ⬜ |
-| TC-10.2 | E2E | Umschalter „Tageszusammenfassung“ | Tabelle mit Tmax, Tmin, Niederschlagssumme; kein neuer Request | ⬜ |
-| TC-10.3 | E2E | Datum auf vorgestern | Requests mit neuem Datum, Anzeige aktualisiert | ⬜ |
-| TC-10.4 | Unit | Bias +1,2 / -0,8 / +0,1 | „zu warm“ / „zu kalt“ / „ziemlich genau“ | ⬜ |
-| TC-10.5 | E2E (Mock) | Ist-Daten 20/24 | Hinweis „unvollständig“ | ⬜ |
-| TC-10.6 | E2E | Viewport 360 px | Seite ohne horizontales Scrollen | ⬜ |
-| TC-10.7 | E2E | Direktaufruf `/rueckblick` | Ansicht lädt | ⬜ |
+| TC-10.1 | E2E (Mock) | Daten wie TC-09.1 | Karte: MAE „1,0 °C“, Bias „+0,3 °C“ | ✅ 13.12.2026 (E2E Chromium) |
+| TC-10.2 | E2E | Umschalter „Tageszusammenfassung“ | Tabelle mit Tmax, Tmin, Niederschlagssumme; kein neuer Request | ✅ 13.12.2026 (E2E, kein neuer Request) |
+| TC-10.3 | E2E | Datum auf vorgestern | Requests mit neuem Datum, Anzeige aktualisiert | ✅ 13.12.2026 (E2E, auch Vorlauf 2) |
+| TC-10.4 | Unit | Bias +1,2 / -0,8 / +0,1 | „zu warm“ / „zu kalt“ / „ziemlich genau“ | ✅ 13.12.2026 (Unit) |
+| TC-10.5 | E2E (Mock) | Ist-Daten 20/24 | Hinweis „unvollständig“ | ✅ 13.12.2026 (E2E) |
+| TC-10.6 | E2E | Viewport 360 px | Seite ohne horizontales Scrollen | ✅ 13.12.2026 (E2E, stündlich und Tagesansicht) |
+| TC-10.7 | E2E | Direktaufruf `/rueckblick` | Ansicht lädt | ✅ 13.12.2026 (E2E) |
 | TC-10.8 | Manuell | Echter Standort, Werte stichprobenartig mit DWD-Daten bzw. Wetterstation vergleichen | Werte plausibel, im Protokoll dokumentiert | ⬜ |
 
 ## MW-11 – Eigene Vorhersage-Snapshots lokal speichern ([#11](https://github.com/UweHenker/MeinWetter/issues/11))
