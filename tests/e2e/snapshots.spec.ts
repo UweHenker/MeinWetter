@@ -42,7 +42,8 @@ test('TC-11.3: Rückblick bietet „Meine gespeicherte Vorhersage“ nur mit Sna
   await quelle.selectOption({ index: 1 });
   await expect(page.getByRole('combobox', { name: 'Vorlauf' })).toBeDisabled();
   await expect(page.getByRole('table')).toHaveAccessibleName(/meine gespeicherte Vorhersage/);
-  await expect(page.getByTestId('gestern-stunde').first()).toContainText('15:00');
+  // Der Snapshot beginnt um 15:00; diese Stunde hat einen Vorhersagewert (Ist kann fehlen).
+  await expect(page.getByTestId('gestern-stunde').filter({ hasText: /^15:00\d/ })).toHaveCount(1);
 });
 
 test('TC-11.4 (UI): Export als CSV mit Kopfzeile', async ({ page }) => {
