@@ -444,3 +444,48 @@ summary {
 .reichweite {
   margin: 0.5rem 0 0;
 }
+
+/* Vorhersage von gestern (MW-07) */
+.gestern .hilfe p {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+.gestern-summe {
+  margin: 1rem 0 0.5rem;
+}
+
+.tabelle-rahmen {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.gestern-tabelle {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+
+.gestern-tabelle caption {
+  text-align: left;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  padding-bottom: 0.3rem;
+}
+
+.gestern-tabelle th,
+.gestern-tabelle td {
+  padding: 0.25rem 0.35rem;
+  text-align: right;
+  border-bottom: 1px solid rgb(127 127 127 / 25%);
+}
+
+.gestern-tabelle thead th {
+  font-size: 0.8rem;
+  vertical-align: bottom;
+}
+
+.gestern-tabelle th:first-child {
+  text-align: left;
+}

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { FIXTURE_JETZT, VORHERSAGE_FIXTURE } from './hilfen';
+import { FIXTURE_JETZT, mockeVorhersageVonGestern, VORHERSAGE_FIXTURE } from './hilfen';
 
 const ICON_D2_FIXTURE = readFileSync(
   join(import.meta.dirname, '..', 'fixtures', 'open-meteo', 'forecast-berlin-icon-d2-7d.json'),
@@ -24,6 +24,7 @@ async function vorbereiten(page: Page, jetzt: Date, urls: string[] = []) {
       }),
     );
   });
+  await mockeVorhersageVonGestern(page);
   await page.route('https://api.open-meteo.com/**', (route) => {
     const url = route.request().url();
     urls.push(url);

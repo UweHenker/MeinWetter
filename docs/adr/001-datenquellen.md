@@ -84,4 +84,4 @@ Folgen:
 ## Offen
 
 - `forecast-berlin-7d.json` gegen eine Antwort von `api.open-meteo.com` tauschen, sobald das Kontingent es zulässt (Struktur identisch).
-- Welche Modelle die Previous Runs API je Variable abdeckt, prüft MW-07 (der Abruf mit `models=` scheiterte am 12.12. am Tageskontingent).
+- Previous Runs API mit `models=`: Am 13.12.2026 lieferte `models=icon_d2` für Berlin, 12.12., alle vier Vergleichsvariablen mit `_previous_day1` vollständig (MW-07). Die übrigen Modelle der Liste sind noch ungeprüft; weitere Abrufe scheiterten am geteilten Tageskontingent (HTTP 429).

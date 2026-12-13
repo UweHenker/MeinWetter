@@ -81,11 +81,13 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-07.1 | Unit | D = 2026-12-11, N = 1 | URL: `start_date=2026-12-11&end_date=2026-12-11`, `temperature_2m_previous_day1` | ⬜ |
-| TC-07.2 | Unit | N = 2 | Variable `…_previous_day2` | ⬜ |
-| TC-07.3 | Unit | Fixture | 24 Werte korrekt gemappt (Zeit, Wert, Einheit) | ⬜ |
-| TC-07.4 | Unit | Fixture mit `null` in Stunde 5 | Wert bleibt `null` | ⬜ |
-| TC-07.5 | Unit | Datum morgen; Datum heute − 8 Tage | Validierungsfehler, kein `fetch` | ⬜ |
+| TC-07.1 | Unit | D = 2026-12-11, N = 1 | URL: `start_date=2026-12-11&end_date=2026-12-11`, `temperature_2m_previous_day1` | ✅ 13.12.2026 |
+| TC-07.2 | Unit | N = 2 | Variable `…_previous_day2` | ✅ 13.12.2026 (Unit und E2E mit N = 3) |
+| TC-07.3 | Unit | Fixture | 24 Werte korrekt gemappt (Zeit, Wert, Einheit) | ✅ 13.12.2026 (Berlin 11.12. N = 1, Wien 12.12. N = 2) |
+| TC-07.4 | Unit | Fixture mit `null` in Stunde 5 | Wert bleibt `null` | ✅ 13.12.2026 (auch Anzeige „–“ und Tageszusammenfassung „fehlend“) |
+| TC-07.5 | Unit | Datum morgen; Datum heute − 8 Tage | Validierungsfehler, kein `fetch` | ✅ 13.12.2026 |
+| TC-07.6 | Unit | Datum heute, 10:14 Uhr Ortszeit | Nur Stunden 00:00 bis 10:00 | ✅ 13.12.2026 |
+| TC-07.7 | Unit/E2E | Ansicht „Vorhersage von gestern“: Berlin, gestern, Vorlauf 1; Hilfe „Was bedeutet Vorlauf?“; 360 px | 24 Zeilen, Erklärung sichtbar, kein horizontaler Überlauf | ✅ 13.12.2026 (Unit; E2E Chromium, iPhone/WebKit in CI) |
 
 ## MW-08 – Ist-Wetter: DWD-Messwerte (Bright Sky) mit Fallback auf Modellanalyse ([#8](https://github.com/UweHenker/MeinWetter/issues/8))
 
