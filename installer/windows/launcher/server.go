@@ -2,6 +2,7 @@ package main
 
 import (
 	"io/fs"
+	"mime"
 	"net"
 	"net/http"
 	"path"
@@ -21,6 +22,12 @@ const (
 	// einem CORS-Preflight senden, den der Server nicht beantwortet.
 	stopHeader = "X-MeinWetter"
 )
+
+func init() {
+	// MW-13: PWA-Dateien mit korrektem Typ ausliefern (nosniff ist gesetzt).
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
+	_ = mime.AddExtensionType(".js", "text/javascript; charset=utf-8")
+}
 
 // neuerHandler liefert die gebaute Web-App aus webFS aus.
 //   - Nur Anfragen mit Host localhost/127.0.0.1 auf dem eigenen Port werden

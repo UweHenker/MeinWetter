@@ -187,4 +187,30 @@ describe('Modellwahl und Einheiten (MW-06)', () => {
     expect(jetzt).not.toHaveTextContent('km/h');
     expect(screen.getByRole('img', { name: /Temperatur zwischen .* °F/ })).toBeInTheDocument();
   });
+
+  it('MW-13: ohne Netz → letzte gespeicherte Vorhersage mit „Stand“ und Offline-Hinweis', async () => {
+    const daten = new Map<string, string>();
+    let offline = false;
+    const fetch = vi.fn(async () => {
+      if (offline) throw new TypeError('Failed to fetch');
+      return new Response(fixture);
+    });
+    const d: Dienste = {
+      http: createHttpClient({ fetch, maxRetries: 0 }),
+      speicher: { getItem: (k) => daten.get(k) ?? null, setItem: (k, v) => void daten.set(k, v) },
+      geolocation: null,
+    };
+    render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+    expect(await screen.findByTestId('jetzt')).toBeInTheDocument();
+    expect(screen.queryByTestId('offline-hinweis')).toBeNull();
+    cleanup();
+
+    offline = true;
+    d.http.clearCache();
+    render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+    expect(await screen.findByTestId('offline-hinweis')).toHaveTextContent(
+      'Stand: 12.12., 15:30 Uhr',
+    );
+    expect(screen.getByTestId('jetzt')).toBeInTheDocument();
+  });
 });

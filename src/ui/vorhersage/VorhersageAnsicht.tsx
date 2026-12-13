@@ -13,7 +13,7 @@ import {
   type ModellInfo,
 } from '../../core/einstellungen';
 import { formatNumber } from '../../core/format';
-import { ApiError } from '../../core/http/fehler';
+import { ApiError, NetworkError } from '../../core/http/fehler';
 import type { Standort } from '../../core/standort';
 import { lokalesDatum } from '../../core/vergleich';
 import {
@@ -21,6 +21,9 @@ import {
   fetchForecast,
   hatDaten,
   himmelsrichtung,
+  ladeLetzteVorhersage,
+  speichereLetzteVorhersage,
+  standText,
   stundenAbJetzt,
   tagHatDaten,
   tagesname,
@@ -40,7 +43,14 @@ interface Props {
 }
 
 type Ergebnis =
-  | { schluessel: string; art: 'daten'; vorhersage: Vorhersage; jetzt: number }
+  | {
+      schluessel: string;
+      art: 'daten';
+      vorhersage: Vorhersage;
+      jetzt: number;
+      /** Nur offline: Zeitpunkt der gespeicherten Vorhersage (MW-13). */
+      offlineStand?: number;
+    }
   | { schluessel: string; art: 'fehler'; meldung: string }
   | { schluessel: string; art: 'ausserhalb' };
 
@@ -64,10 +74,27 @@ export function VorhersageAnsicht({ dienste, standort, einstellungen }: Props) {
     let aktuell = true;
     fetchForecast(dienste.http, standort, { modell, tage: abfrageTage(modell) }).then(
       (vorhersage) => {
-        if (aktuell) setErgebnis({ schluessel, art: 'daten', vorhersage, jetzt: Date.now() });
+        const jetzt = Date.now();
+        speichereLetzteVorhersage(dienste.speicher, standort, modell, vorhersage, jetzt);
+        if (aktuell) setErgebnis({ schluessel, art: 'daten', vorhersage, jetzt });
       },
       (fehler: unknown) => {
         if (!aktuell) return;
+        // Offline (MW-13): die zuletzt gespeicherte Vorhersage mit „Stand“ zeigen.
+        const letzte =
+          fehler instanceof NetworkError
+            ? ladeLetzteVorhersage(dienste.speicher, standort, modell)
+            : null;
+        if (letzte) {
+          setErgebnis({
+            schluessel,
+            art: 'daten',
+            vorhersage: letzte.vorhersage,
+            jetzt: Date.now(),
+            offlineStand: letzte.stand,
+          });
+          return;
+        }
         if (fehler instanceof ApiError && fehler.reason === KEINE_DATEN_AM_ORT) {
           setErgebnis({ schluessel, art: 'ausserhalb' });
           return;
@@ -110,13 +137,29 @@ export function VorhersageAnsicht({ dienste, standort, einstellungen }: Props) {
     );
   } else if (ergebnis.art === 'daten') {
     inhalt = (
-      <Daten
-        v={ergebnis.vorhersage}
-        jetzt={ergebnis.jetzt}
-        id={id}
-        e={e}
-        info={modellInfo(modell)}
-      />
+      <>
+        {ergebnis.offlineStand !== undefined && (
+          <div className="offline-hinweis" role="status" data-testid="offline-hinweis">
+            <p>
+              <strong>Offline:</strong> Keine Verbindung zum Wetterdienst. Angezeigt wird die letzte
+              gespeicherte Vorhersage.{' '}
+              <span data-testid="stand">
+                {standText(ergebnis.offlineStand, ergebnis.vorhersage.zeitzone)}
+              </span>
+            </p>
+            <button type="button" className="knopf" onClick={() => setVersuch((n) => n + 1)}>
+              Erneut versuchen
+            </button>
+          </div>
+        )}
+        <Daten
+          v={ergebnis.vorhersage}
+          jetzt={ergebnis.jetzt}
+          id={id}
+          e={e}
+          info={modellInfo(modell)}
+        />
+      </>
     );
   }
 

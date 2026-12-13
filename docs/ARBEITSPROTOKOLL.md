@@ -4,6 +4,32 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-13: PWA (Home-Bildschirm und Offline)
+
+**Bearbeitet:** MW-13 (#13), Branch `claude/project-thread-15d48h-mw-13`
+
+**Erledigt**
+- `vite-plugin-pwa` 2.0 (generateSW): Web-App-Manifest (Name, `display: standalone`, Themenfarbe, Icons 192/512 und maskierbar 512), Service Worker mit App-Shell im Precache und `navigateFallback` für `/rueckblick`.
+- Icons als SVG nachgebaut (Sonne und Wolke wie beim MSI/DMG) und als PNG gerendert, `apple-touch-icon` 180 px; `index.html` mit `theme-color`, `apple-mobile-web-app-*` und `viewport-fit=cover` (Safe Areas waren bereits per `env(safe-area-inset-*)` berücksichtigt).
+- Offline: Nach jedem erfolgreichen Abruf wird die Vorhersage samt Zeitpunkt lokal gespeichert (`src/core/vorhersage/offline.ts`). Ohne Netz zeigt die Vorhersage-Ansicht diese mit „Offline“-Hinweis und „Stand: TT.MM., HH:MM Uhr“.
+- Windows/macOS-Starter: `.webmanifest` wird als `application/manifest+json` ausgeliefert (wegen `nosniff`), Go-Test ergänzt.
+
+**Entscheidungen**
+- Die Vorhersage cacht die App selbst (localStorage) statt der Service Worker: So weiß die Oberfläche, dass die Daten alt sind, und kann „Stand“ anzeigen.
+- Statusleiste `default`: Inhalte liegen nie unter Statusleiste oder Dynamic Island.
+
+**Testergebnisse**
+- TC-13.1 ✅, TC-13.2 ✅ (E2E Chromium), TC-13.3 läuft in der CI (WebKit), TC-13.4 ⬜ (manuell auf dem iPhone, braucht die HTTPS-Adresse aus MW-14)
+- Unit-Tests grün; Lint, Typecheck, Formatierung grün; E2E Chromium 28/28; `go test` grün
+
+**Probleme / Offene Punkte**
+- Lighthouse-Prüfung erst gegen die gehostete Version (MW-14).
+
+**Nächste Schritte**
+- MW-11 (Snapshots), MW-12 (Genauigkeit), MW-14 (Cloudflare Pages).
+
+---
+
 ## 13.12.2026 – MW-10: Rückblick-Ansicht
 
 **Bearbeitet:** MW-10 (#10), Branch `claude/project-thread-15d48h-mw-10`
