@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ladeEinstellungen,
   speichereEinstellungen,
   type Einstellungen,
 } from '../core/einstellungen';
 import { ladeLetztenStandort, speichereLetztenStandort, type Standort } from '../core/standort';
+import { bereinigeSnapshots } from '../core/snapshots';
 import { browserDienste, type Dienste } from './dienste';
+import { SnapshotExport } from './einstellungen/SnapshotExport';
 import { EinstellungenAuswahl } from './einstellungen/EinstellungenAuswahl';
 import { Rueckblick } from './rueckblick/Rueckblick';
 import { SEITEN, usePfad, type Pfad } from './router';
@@ -21,6 +23,11 @@ export function App({ dienste: vorgegeben }: { dienste?: Dienste } = {}) {
   const [einstellungen, setEinstellungen] = useState<Einstellungen>(() =>
     ladeEinstellungen(dienste.speicher),
   );
+
+  // MW-11: Snapshots älter als 30 Tage beim Start löschen.
+  useEffect(() => {
+    if (dienste.snapshots) void bereinigeSnapshots(dienste.snapshots, Date.now());
+  }, [dienste.snapshots]);
 
   function waehle(s: Standort) {
     setStandort(s);
@@ -62,6 +69,7 @@ export function App({ dienste: vorgegeben }: { dienste?: Dienste } = {}) {
           <VorhersageAnsicht dienste={dienste} standort={standort} einstellungen={einstellungen} />
         )}
         <EinstellungenAuswahl einstellungen={einstellungen} onAendern={aendere} />
+        {dienste.snapshots && <SnapshotExport speicher={dienste.snapshots} />}
       </main>
     </div>
   );

@@ -707,3 +707,19 @@ summary {
 .offline-hinweis p {
   margin: 0 0 0.4rem;
 }
+
+/* Snapshots (MW-11) */
+.knopfreihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.feld-quelle {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.feld-quelle select {
+  max-width: 100%;
+}

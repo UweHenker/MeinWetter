@@ -1,5 +1,7 @@
 import { createHttpClient, type HttpClient } from '../core/http/client';
 import type { SchluesselWertSpeicher } from '../core/standort';
+import { snapshotSpeicherImArbeitsspeicher, type SnapshotSpeicher } from '../core/snapshots';
+import { indexedDbSnapshotSpeicher } from './snapshotDb';
 import type { GeolocationLike } from '../core/standort';
 
 /** Browser-Anbindungen der Kernlogik. Eine Instanz pro App, damit Cache und Drosselung greifen. */
@@ -7,6 +9,8 @@ export interface Dienste {
   http: HttpClient;
   speicher: SchluesselWertSpeicher;
   geolocation: GeolocationLike | null;
+  /** Eigene Vorhersage-Snapshots (MW-11); ohne Angabe werden keine gespeichert. */
+  snapshots?: SnapshotSpeicher;
 }
 
 /** Fällt auf einen flüchtigen Speicher zurück, wenn `localStorage` gesperrt ist (z. B. privater Modus). */
@@ -27,5 +31,7 @@ export function browserDienste(): Dienste {
     http: createHttpClient({ fetch: (url, init) => window.fetch(url, init) }),
     speicher: browserSpeicher(),
     geolocation: 'geolocation' in navigator ? navigator.geolocation : null,
+    snapshots:
+      'indexedDB' in window ? indexedDbSnapshotSpeicher() : snapshotSpeicherImArbeitsspeicher(),
   };
 }

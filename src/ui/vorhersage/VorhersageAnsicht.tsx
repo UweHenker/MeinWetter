@@ -14,6 +14,7 @@ import {
 } from '../../core/einstellungen';
 import { formatNumber } from '../../core/format';
 import { ApiError, NetworkError } from '../../core/http/fehler';
+import { speichereSnapshot } from '../../core/snapshots';
 import type { Standort } from '../../core/standort';
 import { lokalesDatum } from '../../core/vergleich';
 import {
@@ -76,6 +77,10 @@ export function VorhersageAnsicht({ dienste, standort, einstellungen }: Props) {
       (vorhersage) => {
         const jetzt = Date.now();
         speichereLetzteVorhersage(dienste.speicher, standort, modell, vorhersage, jetzt);
+        // MW-11: eigener Snapshot, höchstens einmal pro Stunde je Ort und Modell.
+        if (dienste.snapshots) {
+          void speichereSnapshot(dienste.snapshots, standort, modell, vorhersage, jetzt);
+        }
         if (aktuell) setErgebnis({ schluessel, art: 'daten', vorhersage, jetzt });
       },
       (fehler: unknown) => {

@@ -22,6 +22,7 @@ import {
   wertIn,
   type RueckblickStunde,
 } from '../../core/rueckblick';
+import { snapshotsFuerTag, snapshotZeitreihe, type Snapshot } from '../../core/snapshots';
 import type { Standort } from '../../core/standort';
 import {
   dailySummary,
@@ -29,7 +30,7 @@ import {
   niederschlagKategorien,
   type Gegenueberstellung,
 } from '../../core/vergleich';
-import { tagesname, uhrzeit } from '../../core/vorhersage';
+import { standText, tagesname, uhrzeit } from '../../core/vorhersage';
 import {
   erlaubteTage,
   fetchPastForecast,
@@ -92,6 +93,12 @@ export function Rueckblick({ dienste, standort, einstellungen, jetzt: vorgabe }:
   const tage = erlaubteTage(heute);
   const [datum, setDatum] = useState(tage[1]!);
   const [vorlauf, setVorlauf] = useState(STANDARD_VORLAUF);
+  /** `lauf` = Previous Runs API, sonst die ID eines eigenen Snapshots (MW-11). */
+  const [quelleWahl, setQuelleWahl] = useState('lauf');
+  const [snapshots, setSnapshots] = useState<{ datum: string; liste: Snapshot[] }>({
+    datum: '',
+    liste: [],
+  });
   const [groesse, setGroesse] = useState<Groesse>('temperatur');
   const [ansicht, setAnsicht] = useState<Ansicht>('stunden');
   const [versuch, setVersuch] = useState(0);
@@ -101,8 +108,27 @@ export function Rueckblick({ dienste, standort, einstellungen, jetzt: vorgabe }:
   const istQuelle = e.istQuelle;
   const imGebiet = standort ? imModellgebiet(modell, standort) : true;
 
+  const tagesSnapshots = snapshots.datum === datum ? snapshots.liste : [];
+  const snapshot = tagesSnapshots.find((x) => x.id === quelleWahl) ?? null;
+
+  // Eigene Snapshots für den Tag laden (MW-11); die Quelle wird nur angeboten, wenn es welche gibt.
+  useEffect(() => {
+    if (!standort || !dienste.snapshots) return;
+    let aktuell = true;
+    dienste.snapshots.alle().then(
+      (alle) => {
+        if (aktuell) setSnapshots({ datum, liste: snapshotsFuerTag(alle, standort, datum) });
+      },
+      () => {},
+    );
+    return () => {
+      aktuell = false;
+    };
+  }, [standort, datum, dienste.snapshots]);
+
+  const quelleSchluessel = snapshot ? `snapshot:${snapshot.id}` : `${modell},${vorlauf}`;
   const schluessel = standort
-    ? `${standort.breite},${standort.laenge},${modell},${datum},${vorlauf},${istQuelle}#${versuch}`
+    ? `${standort.breite},${standort.laenge},${datum},${quelleSchluessel},${istQuelle}#${versuch}`
     : null;
 
   useEffect(() => {
@@ -110,11 +136,22 @@ export function Rueckblick({ dienste, standort, einstellungen, jetzt: vorgabe }:
     let aktuell = true;
     // Erst die Vorhersage: Sie liefert Zeitzone und Höhe des Ortes für das Ist-Wetter.
     const laden = async () => {
-      const v = await fetchPastForecast(dienste.http, standort, datum, vorlauf, {
-        modell,
-        zeitzone,
-        jetzt,
-      });
+      const v: VergangeneVorhersage = snapshot
+        ? {
+            breite: snapshot.breite,
+            laenge: snapshot.laenge,
+            hoehe: null,
+            zeitzone: snapshot.zeitzone,
+            datum,
+            vorlaufTage: 0,
+            modell: snapshot.modell,
+            werte: snapshotZeitreihe(snapshot, datum),
+          }
+        : await fetchPastForecast(dienste.http, standort, datum, vorlauf, {
+            modell,
+            zeitzone,
+            jetzt,
+          });
       const ist = await fetchObservations(dienste.http, standort, datum, {
         wahl: istQuelle,
         zeitzone: v.zeitzone,
@@ -208,7 +245,11 @@ export function Rueckblick({ dienste, standort, einstellungen, jetzt: vorgabe }:
         </label>
         <label className="feld">
           <span>Vorlauf</span>
-          <select value={vorlauf} onChange={(ev) => setVorlauf(Number(ev.target.value))}>
+          <select
+            value={vorlauf}
+            disabled={snapshot !== null}
+            onChange={(ev) => setVorlauf(Number(ev.target.value))}
+          >
             {VORLAEUFE.map((n) => (
               <option key={n} value={n}>
                 {n === 1 ? '1 Tag (gestern)' : `${n} Tage`}
@@ -227,6 +268,24 @@ export function Rueckblick({ dienste, standort, einstellungen, jetzt: vorgabe }:
           </select>
         </label>
       </div>
+      {tagesSnapshots.length > 0 && (
+        <label className="feld feld-quelle">
+          <span>Vorhersage</span>
+          <select
+            value={snapshot ? snapshot.id : 'lauf'}
+            onChange={(ev) => setQuelleWahl(ev.target.value)}
+            data-testid="vorhersage-quelle"
+          >
+            <option value="lauf">Modelllauf mit Vorlauf (Open-Meteo)</option>
+            {tagesSnapshots.map((x) => (
+              <option key={x.id} value={x.id}>
+                Meine gespeicherte Vorhersage vom {standText(x.abgerufen, x.zeitzone).slice(7)} (
+                {modellName(x.modell)})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="umschalter" role="group" aria-label="Ansicht">
         <button
           type="button"
@@ -384,8 +443,11 @@ function StundenTabelle({
     <div className="tabelle-rahmen" tabIndex={0} aria-labelledby={`${id}-tabelle`}>
       <table className="gestern-tabelle">
         <caption id={`${id}-tabelle`}>
-          {GROESSEN_NAME[g]} stündlich ({einheit}), Vorlauf {vorlauf}{' '}
-          {vorlauf === 1 ? 'Tag' : 'Tage'}, Ortszeit
+          {GROESSEN_NAME[g]} stündlich ({einheit}),{' '}
+          {vorlauf === 0
+            ? 'meine gespeicherte Vorhersage'
+            : `Vorlauf ${vorlauf} ${vorlauf === 1 ? 'Tag' : 'Tage'}`}
+          , Ortszeit
         </caption>
         <thead>
           <tr>

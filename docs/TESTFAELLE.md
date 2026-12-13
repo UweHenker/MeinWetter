@@ -131,10 +131,10 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-11.1 | Unit (fake-indexeddb) | 2 Abrufe innerhalb von 10 min | 1 Snapshot | ⬜ |
-| TC-11.2 | Unit | Snapshot 31 Tage alt, App-Start | Gelöscht | ⬜ |
-| TC-11.3 | E2E | Rückblick für einen Tag mit bzw. ohne Snapshot | Quelle sichtbar bzw. ausgeblendet | ⬜ |
-| TC-11.4 | Unit | CSV-Export von 2 Snapshots × 48 h | Kopfzeile + 96 Datenzeilen | ⬜ |
+| TC-11.1 | Unit (fake-indexeddb) | 2 Abrufe innerhalb von 10 min | 1 Snapshot | ✅ 13.12.2026 (Unit, Map und fake-indexeddb) |
+| TC-11.2 | Unit | Snapshot 31 Tage alt, App-Start | Gelöscht | ✅ 13.12.2026 (Unit, Map und fake-indexeddb) |
+| TC-11.3 | E2E | Rückblick für einen Tag mit bzw. ohne Snapshot | Quelle sichtbar bzw. ausgeblendet | ✅ 13.12.2026 (E2E Chromium) |
+| TC-11.4 | Unit | CSV-Export von 2 Snapshots × 48 h | Kopfzeile + 96 Datenzeilen | ✅ 13.12.2026 (Unit 97 Zeilen; E2E-Download) |
 
 ## MW-12 – Genauigkeitsstatistik über 7/30 Tage und Modellvergleich ([#12](https://github.com/UweHenker/MeinWetter/issues/12))
 

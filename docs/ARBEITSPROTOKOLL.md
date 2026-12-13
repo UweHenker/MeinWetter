@@ -4,6 +4,32 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-11: Eigene Vorhersage-Snapshots
+
+**Bearbeitet:** MW-11 (#11), Branch `claude/project-thread-15d48h-mw-11`
+
+**Erledigt**
+- `src/core/snapshots`: Snapshot = die nächsten 48 Stunden (Temperatur, Niederschlag, Wind, Böen) einer angezeigten Vorhersage mit Abrufzeitpunkt, Ort und Modell. Speichern höchstens einmal pro Stunde je Ort und Modell; Bereinigung nach 30 Tagen; Export als CSV (Kopfzeile, eine Zeile je Stunde, fehlende Werte leer) und JSON. Speicher-Schnittstelle `SnapshotSpeicher` (DOM-frei), Implementierung mit IndexedDB in `src/ui/snapshotDb.ts`.
+- Die Vorhersage-Ansicht speichert nach jedem erfolgreichen Abruf automatisch einen Snapshot; die App bereinigt beim Start.
+- Rückblick: Auswahl „Vorhersage“ mit „Modelllauf mit Vorlauf“ und „Meine gespeicherte Vorhersage vom TT.MM., HH:MM Uhr (Modell)“. Die Auswahl erscheint nur, wenn für den Tag ein Snapshot existiert, der vor Ende des Tages abgerufen wurde.
+- Neue Karte „Meine gespeicherten Vorhersagen“ mit Anzahl und Export-Knöpfen.
+
+**Entscheidungen**
+- Drosselung über den Abstand zum letzten Snapshot (60 min) statt über volle Stunden, damit zwei Abrufe um 14:59 und 15:01 nicht zwei Snapshots ergeben.
+- Ohne IndexedDB (z. B. gesperrt) nutzt die App einen flüchtigen Speicher; Fehler beim Speichern werden ignoriert.
+
+**Testergebnisse**
+- TC-11.1 bis TC-11.4 ✅ (Unit mit Map und fake-indexeddb, E2E Chromium)
+- Unit-Tests 218/218 grün; Lint, Typecheck, Formatierung grün; E2E Chromium 30/30
+
+**Probleme / Offene Punkte**
+- keine
+
+**Nächste Schritte**
+- MW-12: Genauigkeitsstatistik über 7/30 Tage.
+
+---
+
 ## 13.12.2026 – MW-13: PWA (Home-Bildschirm und Offline)
 
 **Bearbeitet:** MW-13 (#13), Branch `claude/project-thread-15d48h-mw-13`
