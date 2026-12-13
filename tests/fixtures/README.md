@@ -9,6 +9,8 @@ Abgerufen am 12.12.2026 aus der Cloud-Entwicklungsumgebung (MW-02). Die Dateien 
 | `open-meteo/previous-runs-wien-2026-12-11.json` | Previous Runs API | Wien 48,2082/16,3738, wie Berlin |
 | `open-meteo/historical-forecast-berlin-2026-12-11.json` | Historical Forecast API | Berlin, 11.12.2026, Temperatur, Niederschlag, Wind, Böen |
 | `open-meteo/historical-forecast-wien-2026-12-11.json` | Historical Forecast API | Wien, wie Berlin |
+| `open-meteo/forecast-berlin-icon-d2-7d.json` | `api.open-meteo.com/v1/forecast` (13.12.2026) | Berlin, Variablen wie oben, `models=icon_d2`, `forecast_days=7`; Werte nur bis 14.12. 22:00, danach `null` (MW-06) |
+| `open-meteo/fehler-icon-d2-ausserhalb-tokio.json` | `api.open-meteo.com` (13.12.2026) | Tokio mit `models=icon_d2`: HTTP 400 „No data is available for this location“ (MW-06) |
 | `open-meteo/fehler-429-tageslimit.json` | `api.open-meteo.com` | Echte Antwort bei erschöpftem Tageskontingent (HTTP 429) |
 | `brightsky/weather-berlin-2026-12-11.json` | Bright Sky `/weather` | Berlin, 11.12.2026, `tz=Europe/Berlin` (25 Werte inkl. 00:00 des Folgetags) |
 | `brightsky/weather-wien-2026-12-11.json` | Bright Sky `/weather` | Wien, 11.12.2026, `tz=Europe/Vienna` |

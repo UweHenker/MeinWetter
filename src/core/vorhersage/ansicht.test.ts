@@ -3,14 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { formatNumber } from '../format';
 import { wetterbild } from '../wettercode';
-import {
-  aktuellerIndex,
-  himmelsrichtung,
-  modellName,
-  stundenAbJetzt,
-  tagesname,
-  uhrzeit,
-} from './ansicht';
+import { aktuellerIndex, himmelsrichtung, stundenAbJetzt, tagesname, uhrzeit } from './ansicht';
 import { parseForecast } from './client';
 
 const berlin = parseForecast(
@@ -76,11 +69,5 @@ describe('Beschriftungen', () => {
     expect(himmelsrichtung(359)).toBe('N');
     expect(himmelsrichtung(-90)).toBe('W');
     expect(himmelsrichtung(null)).toBeNull();
-  });
-
-  it('Modellname', () => {
-    expect(modellName()).toContain('Best Match');
-    expect(modellName('best_match')).toContain('Best Match');
-    expect(modellName('icon_d2')).toBe('icon_d2');
   });
 });

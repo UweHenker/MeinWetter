@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
+import {
+  ladeEinstellungen,
+  speichereEinstellungen,
+  type Einstellungen,
+} from '../core/einstellungen';
 import { ladeLetztenStandort, speichereLetztenStandort, type Standort } from '../core/standort';
 import { browserDienste, type Dienste } from './dienste';
+import { EinstellungenAuswahl } from './einstellungen/EinstellungenAuswahl';
 import { StandortAuswahl } from './standort/StandortAuswahl';
 import { VorhersageAnsicht } from './vorhersage/VorhersageAnsicht';
 
@@ -9,10 +15,18 @@ export function App({ dienste: vorgegeben }: { dienste?: Dienste } = {}) {
   const [standort, setStandort] = useState<Standort | null>(() =>
     ladeLetztenStandort(dienste.speicher),
   );
+  const [einstellungen, setEinstellungen] = useState<Einstellungen>(() =>
+    ladeEinstellungen(dienste.speicher),
+  );
 
   function waehle(s: Standort) {
     setStandort(s);
     speichereLetztenStandort(dienste.speicher, s);
+  }
+
+  function aendere(e: Einstellungen) {
+    setEinstellungen(e);
+    speichereEinstellungen(dienste.speicher, e);
   }
 
   return (
@@ -23,7 +37,8 @@ export function App({ dienste: vorgegeben }: { dienste?: Dienste } = {}) {
       </header>
       <main>
         <StandortAuswahl dienste={dienste} aktiv={standort} onWaehle={waehle} />
-        <VorhersageAnsicht dienste={dienste} standort={standort} />
+        <VorhersageAnsicht dienste={dienste} standort={standort} einstellungen={einstellungen} />
+        <EinstellungenAuswahl einstellungen={einstellungen} onAendern={aendere} />
       </main>
     </div>
   );

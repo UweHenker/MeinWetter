@@ -4,6 +4,37 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – MW-06: Wettermodell-Auswahl und Einheiten
+
+**Bearbeitet:** MW-06 (#6), Branch `claude/project-thread-0teh9i`
+
+**Erledigt**
+- `src/core/einstellungen`: Modellkonfiguration (Bezeichner, Name, Auflösung, Region, Gebiet, Reichweite) mit der Startliste Automatisch (`best_match`), DWD ICON-D2 (`icon_d2`), DWD ICON-EU (`icon_eu`), ECMWF IFS (`ecmwf_ifs025`), NOAA GFS (`gfs_seamless`), Météo-France AROME (`meteofrance_arome_france`); Umrechnung °C/°F und km/h / m/s; Einstellungen in `localStorage` (`meinwetter.einstellungen`), ungültige Felder fallen auf den Standard zurück.
+- Neue Karte „Einstellungen“ (Wettermodell, Temperatur, Wind; Kurzinfo zum Modell). Die Vorhersage nutzt Modell und Einheiten; das Modell steht in der Quellenangabe.
+- Modellreichweite: Stunden und Tage ohne Daten am Ende werden weggelassen, stattdessen erscheint „Keine Daten für dieses Modell ab …“. Bei kurzer Reichweite werden weniger Tage abgefragt (ICON-D2 und AROME 3, ICON-EU 6).
+- Modellgebiet: Liegt der Ort außerhalb (z. B. ICON-D2 in Tokio), erscheint ein Hinweis ohne Anfrage. Meldet Open-Meteo trotzdem „No data is available for this location“ (HTTP 400), erscheint derselbe Hinweis statt einer Fehlermeldung.
+- Neue echte Fixtures: `forecast-berlin-icon-d2-7d.json` und `fehler-icon-d2-ausserhalb-tokio.json` (auch in `npm run fixtures:abrufen`).
+
+**Entscheidungen**
+- Bezeichner am 13.12.2026 direkt gegen `api.open-meteo.com` geprüft (die Doku-Seite ist aus der Cloud nicht erreichbar); alle sechs liefern für Berlin HTTP 200. Gemessene Reichweite: ICON-D2 und AROME etwa 46 h ab Mitternacht, ICON-EU 115 h, ECMWF IFS und GFS 15–16 Tage.
+- ECMWF als `ecmwf_ifs025` (0,25°), GFS als `gfs_seamless` und AROME als `meteofrance_arome_france` (2,5 km, mehr Variablen als die HD-Variante). Für die spätere Vorhersage von gestern (MW-07) ist zu prüfen, welche davon die Previous Runs API liefert.
+- Umrechnung nur in der Anzeige; Abruf, Cache und spätere Vergleiche bleiben in °C, km/h und mm. Niederschlag wird immer in mm angezeigt.
+- Die Modellgebiete sind Rechtecke als Näherung. Wo sie zu großzügig sind, greift der API-Hinweis.
+
+**Testergebnisse**
+- TC-06.1 bis TC-06.5 ✅; neu TC-06.6 (außerhalb des Gebiets) ✅
+- 141 Unit-Tests grün; Abdeckung `src/core` 99,8 % Zeilen; Lint, Typecheck, Formatierung und Build grün
+- E2E lokal in Chromium 18/18 grün (inklusive axe hell und dunkel); iPhone/WebKit läuft in der CI, lokal ist WebKit nicht installiert
+- Screenshot im iPhone-15-Format geprüft: kein horizontaler Überlauf
+
+**Probleme / Offene Punkte**
+- `api.open-meteo.com` war heute aus der Cloud erreichbar; die bestehende Fixture `forecast-berlin-7d.json` (aus der Previous Runs API) wurde trotzdem nicht ersetzt, damit MW-05-Tests unverändert bleiben.
+
+**Nächste Schritte**
+- MW-07 Vorhersage von gestern (Previous Runs API).
+
+---
+
 ## 12.12.2026 – MW-05: Vorhersage-Ansicht
 
 **Bearbeitet:** MW-05 (#5), Branch `claude/project-thread-0kkmx8-mw-05`

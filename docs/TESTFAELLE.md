@@ -70,11 +70,12 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-06.1 | Unit | Modell ICON-D2 | URL enthält `models=icon_d2` | ⬜ |
-| TC-06.2 | Unit/E2E | ICON-D2-Fixture mit `null` ab Stunde 49 | Hinweis „keine Daten für dieses Modell“, keine 0-Werte | ⬜ |
-| TC-06.3 | Unit | °C→°F: 0, 20, -40 | 32, 68, -40 | ⬜ |
-| TC-06.4 | Unit | km/h→m/s: 36 | 10 | ⬜ |
-| TC-06.5 | E2E | Einstellungen ändern, neu laden | Einstellungen erhalten | ⬜ |
+| TC-06.1 | Unit | Modell ICON-D2 | URL enthält `models=icon_d2` | ✅ 13.12.2026 (Unit und E2E) |
+| TC-06.2 | Unit/E2E | ICON-D2-Fixture (echt, Berlin 13.12.2026) mit `null` ab Stunde 48 | Hinweis „Keine Daten für dieses Modell“, keine 0-Werte | ✅ 13.12.2026 (Unit; E2E Chromium, iPhone/WebKit in CI) |
+| TC-06.3 | Unit | °C→°F: 0, 20, -40 | 32, 68, -40 | ✅ 13.12.2026 |
+| TC-06.4 | Unit | km/h→m/s: 36 | 10 | ✅ 13.12.2026 |
+| TC-06.5 | E2E | Einstellungen ändern, neu laden | Einstellungen erhalten | ✅ 13.12.2026 (E2E Chromium, iPhone/WebKit in CI; Unit) |
+| TC-06.6 | Unit | ICON-D2 für Tokio (außerhalb des Gebiets) | Hinweis statt Werten, keine Anfrage; meldet die API „No data is available for this location“, derselbe Hinweis | ✅ 13.12.2026 |
 
 ## MW-07 – Vorhersage von gestern abrufen (Previous Runs API) ([#7](https://github.com/UweHenker/MeinWetter/issues/7))
 

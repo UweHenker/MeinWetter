@@ -1,3 +1,4 @@
+import { EINHEIT_TEXT, temperaturIn, type TemperaturEinheit } from '../../core/einstellungen';
 import { formatNumber } from '../../core/format';
 import { uhrzeit, type VorhersageStunde } from '../../core/vorhersage';
 
@@ -7,8 +8,19 @@ const OBEN = 14;
 const UNTEN = 18;
 
 /** Temperatur (Linie) und Niederschlag (Balken) der nächsten Stunden als SVG. */
-export function Diagramm({ stunden }: { stunden: readonly VorhersageStunde[] }) {
-  const temps = stunden.flatMap((s) => (s.temperatur === null ? [] : [s.temperatur]));
+export function Diagramm({
+  stunden,
+  einheit = 'C',
+}: {
+  stunden: readonly VorhersageStunde[];
+  einheit?: TemperaturEinheit;
+}) {
+  const tEinheit = EINHEIT_TEXT[einheit];
+  const temp = (s: VorhersageStunde) => temperaturIn(s.temperatur, einheit);
+  const temps = stunden.flatMap((s) => {
+    const t = temp(s);
+    return t === null ? [] : [t];
+  });
   if (stunden.length < 2 || temps.length === 0) return null;
   const tMin = Math.min(...temps);
   const tMax = Math.max(...temps);
@@ -25,17 +37,18 @@ export function Diagramm({ stunden }: { stunden: readonly VorhersageStunde[] }) 
   const segmente: string[] = [];
   let aktuell = '';
   stunden.forEach((s, i) => {
-    if (s.temperatur === null) {
+    const t = temp(s);
+    if (t === null) {
       if (aktuell) segmente.push(aktuell);
       aktuell = '';
     } else {
-      aktuell += `${aktuell ? ' L' : 'M'}${x(i).toFixed(1)},${y(s.temperatur).toFixed(1)}`;
+      aktuell += `${aktuell ? ' L' : 'M'}${x(i).toFixed(1)},${y(t).toFixed(1)}`;
     }
   });
   if (aktuell) segmente.push(aktuell);
 
   const beschreibung =
-    `Temperatur zwischen ${formatNumber(tMin, 1)} und ${formatNumber(tMax, 1)} °C, ` +
+    `Temperatur zwischen ${formatNumber(tMin, 1)} und ${formatNumber(tMax, 1)} ${tEinheit}, ` +
     `Niederschlag insgesamt ${formatNumber(summe, 1)} mm in ${stunden.length} Stunden.`;
 
   return (
@@ -57,10 +70,10 @@ export function Diagramm({ stunden }: { stunden: readonly VorhersageStunde[] }) 
           <path key={d} d={d} className="linie" />
         ))}
         <text x={2} y={OBEN - 3} className="achse">
-          {formatNumber(tMax, 0)} °C
+          {formatNumber(tMax, 0)} {tEinheit}
         </text>
         <text x={2} y={HOEHE - UNTEN - 3} className="achse">
-          {formatNumber(tMin, 0)} °C
+          {formatNumber(tMin, 0)} {tEinheit}
         </text>
         {stunden.map((s, i) =>
           i % 6 === 0 && i > 0 ? (
