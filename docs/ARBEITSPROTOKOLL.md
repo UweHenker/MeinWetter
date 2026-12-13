@@ -4,6 +4,36 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 12.12.2026 – MW-05: Vorhersage-Ansicht
+
+**Bearbeitet:** MW-05 (#5), Branch `claude/project-thread-0kkmx8-mw-05`
+
+**Erledigt**
+- Vorhersage-Ansicht unter dem Standort: Kopfbereich „Jetzt“ (Temperatur, gefühlt, Symbol und Text, Wind mit Richtung und Böen, Niederschlag), Diagramm für Temperatur und Niederschlag über 48 Stunden, Stundenleiste mit 48 Kacheln, 7-Tage-Liste (Tmax, Tmin, Summe, Wahrscheinlichkeit, Symbol).
+- `src/core/wettercode.ts`: WMO-Code → deutscher Text und Symbol; `src/core/vorhersage/ansicht.ts`: aktuelle Stunde, Tagesnamen und Uhrzeiten in Ortszeit, Himmelsrichtung, Modellname.
+- Zustände Laden, Fehler mit „Erneut versuchen“ und leere Daten; Quellenangabe „Wetterdaten: Open-Meteo.com (CC BY 4.0)“ mit Modell.
+- Fehler im Layout behoben: Breite Inhalte im Grid haben die Seite verbreitert (`minmax(0, 1fr)`); das dunkle Farbschema wurde von der hellen Kartenfarbe überschrieben (betraf auch den Standortbereich).
+
+**Entscheidungen**
+- Die aktuelle Stunde ist die letzte Stunde, die nicht nach „jetzt“ beginnt; „jetzt“ wird beim Eintreffen der Daten festgehalten.
+- Symbole als Emoji, damit keine Grafiken nötig sind; für Screenreader tragen sie den Text als `aria-label`.
+- Ohne Modellwahl steht „Open-Meteo Best Match (automatische Modellwahl)“; die Auswahl folgt in MW-06.
+- E2E-Tests mocken die Vorhersage immer, auch in den Standort-Tests, und fixieren die Uhr auf den Fixture-Tag.
+
+**Testergebnisse**
+- TC-05.1 bis TC-05.7 ✅; neu TC-05.8 (axe, hell und dunkel) ✅
+- E2E lokal in Chromium 16/16 grün; iPhone/WebKit läuft in der CI
+- Lighthouse Accessibility 100 (lokal, Startzustand ohne Standort; der Zustand mit Daten ist über axe abgedeckt, das dieselben Regeln nutzt)
+- 118 Unit-Tests grün; Lint, Typecheck, Formatierung und Build grün
+
+**Probleme / Offene Punkte**
+- Lighthouse mit geladenen Daten braucht gemockte APIs; bei Bedarf in MW-14 im Deployment messen.
+
+**Nächste Schritte**
+- MW-06 Modellwahl und Einheiten.
+
+---
+
 ## 12.12.2026 – MW-04: Open-Meteo-Client für die Vorhersage
 
 **Bearbeitet:** MW-04 (#4), Branch `claude/project-thread-0kkmx8-mw-04` (baut auf MW-02 Teil 2 auf)

@@ -57,13 +57,14 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-05.1 | E2E (Mock) | Fixture laden | 48 Stundenkacheln, 7 Tageszeilen | ⬜ |
-| TC-05.2 | Unit | WMO-Code 61; Code 999 | „Leichter Regen“; „Unbekannt“ | ⬜ |
-| TC-05.3 | E2E | Viewport 360×740 | `scrollWidth` ≤ 360 | ⬜ |
-| TC-05.4 | E2E (Mock) | API antwortet nach 3 s | Ladeindikator sichtbar | ⬜ |
-| TC-05.5 | E2E (Mock) | API-Fehler, dann Klick auf „Erneut versuchen“ | Meldung, danach Daten sichtbar | ⬜ |
-| TC-05.6 | E2E | DOM prüfen | Attribution und Modellname vorhanden | ⬜ |
-| TC-05.7 | Unit | 12.5 formatieren | „12,5“ | ⬜ |
+| TC-05.1 | E2E (Mock) | Fixture laden | 48 Stundenkacheln, 7 Tageszeilen | ✅ 12.12.2026 (E2E Chromium; iPhone/WebKit in CI) |
+| TC-05.2 | Unit | WMO-Code 61; Code 999 | „Leichter Regen“; „Unbekannt“ | ✅ 12.12.2026 |
+| TC-05.3 | E2E | Viewport 360×740 | `scrollWidth` ≤ 360 | ✅ 12.12.2026 (E2E Chromium; iPhone/WebKit in CI) |
+| TC-05.4 | E2E (Mock) | API antwortet nach 3 s | Ladeindikator sichtbar | ✅ 12.12.2026 (E2E Chromium; iPhone/WebKit in CI) |
+| TC-05.5 | E2E (Mock) | API-Fehler, dann Klick auf „Erneut versuchen“ | Meldung, danach Daten sichtbar | ✅ 12.12.2026 (E2E und Unit) |
+| TC-05.6 | E2E | DOM prüfen | Attribution und Modellname vorhanden | ✅ 12.12.2026 (E2E und Unit) |
+| TC-05.7 | Unit | 12.5 formatieren | „12,5“ | ✅ 12.12.2026 |
+| TC-05.8 | E2E (Mock) | axe-Prüfung (WCAG 2 A/AA) der Vorhersage-Ansicht, helles und dunkles Farbschema | Keine Verstöße | ✅ 12.12.2026 |
 
 ## MW-06 – Wettermodell-Auswahl und Einheiten ([#6](https://github.com/UweHenker/MeinWetter/issues/6))
 
