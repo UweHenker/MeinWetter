@@ -45,7 +45,9 @@ func main() {
 	// Der abgelöste Server zeigt keine Dialoge; Fehler meldet der Starter,
 	// der auf ihn wartet.
 	richteLogEin()
-	ohneDialog = *dienst
+	// MEINWETTER_OHNE_DIALOG=1 unterdrückt Dialoge in automatisierten Tests,
+	// in denen niemand „OK“ klicken kann.
+	ohneDialog = *dienst || os.Getenv("MEINWETTER_OHNE_DIALOG") == "1"
 	basisURL := "http://localhost:" + *port
 	client := &http.Client{Timeout: 2 * time.Second}
 
@@ -158,6 +160,7 @@ var ohneDialog bool
 func fehler(format string, args ...any) {
 	text := fmt.Sprintf(format, args...)
 	log.Println(text)
+	fmt.Fprintln(os.Stderr, text)
 	if !ohneDialog {
 		zeigeFehler(text)
 	}

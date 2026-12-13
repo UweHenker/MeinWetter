@@ -193,9 +193,9 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-17.1 | Unit (Go) | Starter mit `--hintergrund --no-browser` auf freiem Port starten | Programm endet mit Exit-Code 0, Server antwortet danach weiter | ✅ 13.12.2026 (lokal, Linux) |
 | TC-17.2 | Unit (Go) | Zweiter Start mit `--hintergrund`, danach `--stop` | Exit-Code 0, derselbe Server antwortet; nach `--stop` ist der Port frei | ✅ 13.12.2026 (lokal, Linux) |
 | TC-17.3 | Unit (Go) | `--hintergrund` auf einem Port, den ein fremdes Programm belegt | Exit-Code 1, Meldung „Port … ist durch ein anderes Programm belegt“ | ✅ 13.12.2026 (lokal, Linux) |
-| TC-17.4 | CI (macOS) | DMG einhängen, Inhalt prüfen, `lipo -archs`, `codesign --verify --deep --strict`, `plutil -lint` | App, Verknüpfung „Programme“, „Bitte lesen.txt“; `x86_64 arm64`; Signatur gültig; Mindestversion 11.0 | ⬜ |
-| TC-17.5 | CI (macOS) | App per `open` starten, `/` und `/rueckblick` abrufen, `lsof` | HTTP 200, Titel „MeinWetter“, nur 127.0.0.1; Starter beendet, Server läuft | ⬜ |
-| TC-17.6 | CI (macOS) | App ein zweites Mal starten (direkt und per `open`) | Derselbe Server-Prozess, kein zweiter | ⬜ |
-| TC-17.7 | CI (macOS) | `MeinWetter --stop` | Port 47321 frei | ⬜ |
+| TC-17.4 | CI (macOS) | DMG einhängen, Inhalt prüfen, `lipo -archs`, `codesign --verify --deep --strict`, `plutil -lint` | App, Verknüpfung „Programme“, „Bitte lesen.txt“; `x86_64 arm64`; Signatur gültig; Mindestversion 11.0 | ✅ 13.12.2026 (CI-Lauf 49118838404, macos-latest) |
+| TC-17.5 | CI (macOS) | App per `open` starten, `/` und `/rueckblick` abrufen, `lsof` | HTTP 200, Titel „MeinWetter“, nur 127.0.0.1; Starter beendet, Server läuft | ✅ 13.12.2026 (CI-Lauf 49118838404, macos-latest) |
+| TC-17.6 | CI (macOS) | App ein zweites Mal starten (direkt und per `open`) | Derselbe Server-Prozess, kein zweiter | ✅ 13.12.2026 (CI-Lauf 49118838404, macos-latest) |
+| TC-17.7 | CI (macOS) | `MeinWetter --stop` | Port 47321 frei | ✅ 13.12.2026 (CI-Lauf 49118838404, macos-latest) |
 | TC-17.8 | Manuell | DMG auf dem MacBook Pro öffnen, App nach „Programme“ ziehen, Gatekeeper-Freigabe, starten | Browser öffnet `http://localhost:47321/`, GPS-Abfrage des Browsers erscheint | ⬜ |
 | TC-17.9 | Manuell | Neueres DMG installieren („Ersetzen“) bei laufendem Server, danach `--stop` und Neustart | Favoriten und Einstellungen bleiben erhalten | ⬜ (erst mit einer zweiten Version prüfbar) |

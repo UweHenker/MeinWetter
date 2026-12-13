@@ -3,8 +3,6 @@
 package main
 
 import (
-	"fmt"
-	"os"
 	"os/exec"
 )
 
@@ -15,6 +13,5 @@ func oeffneBrowser(url string) {
 	_ = exec.Command("xdg-open", url).Start()
 }
 
-func zeigeFehler(text string) {
-	fmt.Fprintln(os.Stderr, text)
-}
+// zeigeFehler: Die Meldung steht bereits auf stderr (siehe fehler).
+func zeigeFehler(string) {}

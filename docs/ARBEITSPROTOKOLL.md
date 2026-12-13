@@ -24,11 +24,12 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 **Testergebnisse**
 - TC-17.1 bis TC-17.3 ✅ (lokal, Linux; `go test` inklusive TC-16.1 bis TC-16.4)
 - Cross-Build darwin/arm64 und darwin/amd64 sowie windows/amd64 lokal erfolgreich; `shellcheck` ohne Befund; Formatierung grün
-- TC-17.4 bis TC-17.7 ⬜ (laufen im Workflow `DMG` nach dem Push)
+- TC-17.1 bis TC-17.3 auch unter macOS ✅ und TC-17.4 bis TC-17.7 ✅ (Workflow `DMG`, Lauf 49118838404 auf macos-latest; DMG 6 MB, x86_64 zusätzlich unter Rosetta gestartet)
 - TC-17.8, TC-17.9 ⬜ (manuell auf dem MacBook Pro)
 
 **Probleme / Offene Punkte**
 - macOS-Werkzeuge (`lipo`, `codesign`, `hdiutil`) stehen in der Cloud-Umgebung nicht zur Verfügung; Build und Rauchtest laufen nur im Workflow.
+- Erster Lauf des Workflows `DMG` nach dem Merge rot (Lauf 49116690005): Die Go-Tests liefen unter macOS nicht. Ursachen: Dort liegt das Log unter `$HOME/Library/Caches` statt `$XDG_CACHE_HOME`, und bei belegtem Port blieb der Starter im Fehlerdialog hängen, weil niemand „OK“ klickt. Korrektur im Folge-PR: Testpfad je Betriebssystem, `MEINWETTER_OHNE_DIALOG=1` für Tests, Fehlermeldungen zusätzlich auf stderr.
 
 **Nächste Schritte**
 - Workflow `DMG` grün, danach manueller Test auf dem MacBook Pro (TC-17.8).
