@@ -4,6 +4,24 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 13.12.2026 – Version 0.2.0 und Installationspakete
+
+**Bearbeitet:** Release 0.2.0 nach MW-08, MW-10 bis MW-15 und MW-18, Branch `claude/project-thread-15d48h-release-0.2.0`
+
+**Erledigt**
+- Version in `package.json` auf 0.2.0 angehoben (MSI-Produktversion, DMG-Bundle-Version, Info-Seite). Das höhere MSI ersetzt eine installierte 0.1.0 automatisch.
+- README um Funktionsübersicht, DMG und iPhone-App ergänzt.
+- DMG (Universal) und MSI aus `main` über die Workflows „DMG“ und „MSI“ gebaut.
+
+**Testergebnisse**
+- Siehe Workflows „CI“, „MSI“ und „DMG“ auf `main`.
+
+**Probleme / Offene Punkte**
+- Manuelle Tests: TC-10.8, TC-13.4, TC-15.1, TC-15.3, TC-16.x/TC-17.8 auf echten Geräten.
+- Cloudflare-Secrets für das Deployment (MW-14).
+
+**Nächste Schritte**
+- Installation auf Windows und MacBook prüfen.
 ## 13.12.2026 – MW-18: Ohne gefühlte Temperatur, Rückblick auf 2 Tage
 
 **Bearbeitet:** MW-18 (#40, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-15d48h-mw-18`
