@@ -16,9 +16,11 @@ const testPort = "47321"
 
 func testFS() fstest.MapFS {
 	return fstest.MapFS{
-		"index.html":        {Data: []byte("<title>MeinWetter</title>")},
-		"assets/app-abc.js": {Data: []byte("console.log(1)")},
-		"favicon.svg":       {Data: []byte("<svg/>")},
+		"index.html":           {Data: []byte("<title>MeinWetter</title>")},
+		"assets/app-abc.js":    {Data: []byte("console.log(1)")},
+		"favicon.svg":          {Data: []byte("<svg/>")},
+		"manifest.webmanifest": {Data: []byte(`{"name":"MeinWetter"}`)},
+		"sw.js":                {Data: []byte("self.addEventListener")},
 	}
 }
 
@@ -61,6 +63,21 @@ func TestLiefertWebApp(t *testing.T) {
 		}
 		if f.cache != "" && !strings.Contains(rec.Header().Get("Cache-Control"), f.cache) {
 			t.Errorf("%s: Cache-Control %q, erwartet %q", f.pfad, rec.Header().Get("Cache-Control"), f.cache)
+		}
+	}
+}
+
+// MW-13: Manifest und Service Worker mit passendem Content-Type.
+func TestPwaDateien(t *testing.T) {
+	h := neuerHandler(testFS(), testPort, nil)
+	host := "localhost:" + testPort
+	for pfad, typ := range map[string]string{
+		"/manifest.webmanifest": "application/manifest+json",
+		"/sw.js":                "text/javascript",
+	} {
+		rec := anfrage(t, h, http.MethodGet, pfad, host, nil)
+		if rec.Code != 200 || !strings.HasPrefix(rec.Header().Get("Content-Type"), typ) {
+			t.Errorf("%s: Status %d, Content-Type %q, erwartet %q", pfad, rec.Code, rec.Header().Get("Content-Type"), typ)
 		}
 	}
 }

@@ -694,3 +694,16 @@ summary {
     background: #8fb4ff;
   }
 }
+
+/* Offline (MW-13) */
+.offline-hinweis {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border-left: 5px solid #c77700;
+  background: rgb(199 119 0 / 10%);
+}
+
+.offline-hinweis p {
+  margin: 0 0 0.4rem;
+}
