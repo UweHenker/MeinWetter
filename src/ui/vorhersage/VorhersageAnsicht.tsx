@@ -1,12 +1,28 @@
 import { useEffect, useId, useState } from 'react';
+import {
+  abfrageTage,
+  EINHEIT_TEXT,
+  imModellgebiet,
+  modellInfo,
+  modellName,
+  STANDARD_EINSTELLUNGEN,
+  temperaturIn,
+  WIND_STELLEN,
+  windIn,
+  type Einstellungen,
+  type ModellInfo,
+} from '../../core/einstellungen';
 import { formatNumber } from '../../core/format';
+import { ApiError } from '../../core/http/fehler';
 import type { Standort } from '../../core/standort';
 import { lokalesDatum } from '../../core/vergleich';
 import {
+  bisDatenende,
   fetchForecast,
+  hatDaten,
   himmelsrichtung,
-  modellName,
   stundenAbJetzt,
+  tagHatDaten,
   tagesname,
   uhrzeit,
   type Vorhersage,
@@ -19,34 +35,45 @@ import { Diagramm } from './Diagramm';
 interface Props {
   dienste: Dienste;
   standort: Standort | null;
-  /** Open-Meteo-Modell; ohne Angabe automatische Wahl (MW-06 macht es wählbar). */
-  modell?: string;
+  /** Modell und Einheiten (MW-06); ohne Angabe automatische Modellwahl, °C und km/h. */
+  einstellungen?: Einstellungen;
 }
 
 type Ergebnis =
   | { schluessel: string; art: 'daten'; vorhersage: Vorhersage; jetzt: number }
-  | { schluessel: string; art: 'fehler'; meldung: string };
+  | { schluessel: string; art: 'fehler'; meldung: string }
+  | { schluessel: string; art: 'ausserhalb' };
+
+/** So meldet Open-Meteo einen Ort außerhalb eines regionalen Modells (HTTP 400). */
+const KEINE_DATEN_AM_ORT = 'No data is available for this location';
 
 /** Vorhersage-Ansicht (MW-05): Jetzt, 48 Stunden mit Diagramm, 7 Tage, Quellenangabe. */
-export function VorhersageAnsicht({ dienste, standort, modell }: Props) {
+export function VorhersageAnsicht({ dienste, standort, einstellungen }: Props) {
   const id = useId();
   const [versuch, setVersuch] = useState(0);
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
+  const e = einstellungen ?? STANDARD_EINSTELLUNGEN;
+  const modell = e.modell;
+  const imGebiet = standort ? imModellgebiet(modell, standort) : true;
 
-  const schluessel = standort
-    ? `${standort.breite},${standort.laenge},${modell ?? ''}#${versuch}`
-    : null;
+  const schluessel = standort ? `${standort.breite},${standort.laenge},${modell}#${versuch}` : null;
 
   useEffect(() => {
-    if (!standort || !schluessel) return;
+    // Außerhalb des Modellgebiets gibt es keine Daten; das spart auch eine Anfrage.
+    if (!standort || !schluessel || !imGebiet) return;
     let aktuell = true;
-    fetchForecast(dienste.http, standort, { modell }).then(
+    fetchForecast(dienste.http, standort, { modell, tage: abfrageTage(modell) }).then(
       (vorhersage) => {
         if (aktuell) setErgebnis({ schluessel, art: 'daten', vorhersage, jetzt: Date.now() });
       },
-      (e: unknown) => {
+      (fehler: unknown) => {
         if (!aktuell) return;
-        const meldung = e instanceof Error ? e.message : 'Die Vorhersage ist nicht verfügbar.';
+        if (fehler instanceof ApiError && fehler.reason === KEINE_DATEN_AM_ORT) {
+          setErgebnis({ schluessel, art: 'ausserhalb' });
+          return;
+        }
+        const meldung =
+          fehler instanceof Error ? fehler.message : 'Die Vorhersage ist nicht verfügbar.';
         setErgebnis({ schluessel, art: 'fehler', meldung });
       },
     );
@@ -55,13 +82,15 @@ export function VorhersageAnsicht({ dienste, standort, modell }: Props) {
     };
     // `standort` steckt vollständig im Schlüssel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [schluessel, dienste.http]);
+  }, [schluessel, imGebiet, dienste.http]);
 
   const titel = <h2 id={`${id}-titel`}>Vorhersage</h2>;
 
   let inhalt;
   if (!standort) {
     inhalt = <p className="hinweis">Bitte zuerst einen Standort wählen.</p>;
+  } else if (!imGebiet || (ergebnis?.schluessel === schluessel && ergebnis.art === 'ausserhalb')) {
+    inhalt = <Ausserhalb info={modellInfo(modell)} />;
   } else if (!ergebnis || ergebnis.schluessel !== schluessel) {
     inhalt = (
       <p role="status" className="laden" data-testid="laden">
@@ -79,8 +108,16 @@ export function VorhersageAnsicht({ dienste, standort, modell }: Props) {
         </button>
       </div>
     );
-  } else {
-    inhalt = <Daten v={ergebnis.vorhersage} jetzt={ergebnis.jetzt} id={id} />;
+  } else if (ergebnis.art === 'daten') {
+    inhalt = (
+      <Daten
+        v={ergebnis.vorhersage}
+        jetzt={ergebnis.jetzt}
+        id={id}
+        e={e}
+        info={modellInfo(modell)}
+      />
+    );
   }
 
   return (
@@ -96,19 +133,57 @@ export function VorhersageAnsicht({ dienste, standort, modell }: Props) {
   );
 }
 
-function Daten({ v, jetzt, id }: { v: Vorhersage; jetzt: number; id: string }) {
-  const stunden = stundenAbJetzt(v, jetzt, 48);
+function Ausserhalb({ info }: { info: ModellInfo | undefined }) {
+  return (
+    <p className="hinweis" role="note" data-testid="keine-daten">
+      Keine Daten für dieses Modell: Der Ort liegt außerhalb des Gebiets von{' '}
+      {info?.name ?? 'diesem Modell'}
+      {info ? ` (${info.region})` : ''}. Bitte in den Einstellungen ein anderes Modell wählen, zum
+      Beispiel „Automatisch“.
+    </p>
+  );
+}
+
+/** Hinweis, wenn die Reihe vor dem Ende der Ansicht abbricht (Modellreichweite). */
+function Reichweite({ ab, info }: { ab: string; info: ModellInfo | undefined }) {
+  const reichweite = info
+    ? ` (Reichweite von ${info.name}: etwa ${info.reichweiteStunden} Stunden)`
+    : '';
+  return (
+    <p className="hinweis reichweite" role="note" data-testid="keine-daten">
+      Keine Daten für dieses Modell ab {ab}
+      {reichweite}.
+    </p>
+  );
+}
+
+interface DatenProps {
+  v: Vorhersage;
+  jetzt: number;
+  id: string;
+  e: Einstellungen;
+  info: ModellInfo | undefined;
+}
+
+function Daten({ v, jetzt, id, e, info }: DatenProps) {
+  // Stunden und Tage ohne Modelldaten am Ende werden weggelassen, nicht als leer oder 0 gezeigt.
+  const { eintraege: stunden, luecke } = bisDatenende(stundenAbJetzt(v, jetzt, 48), hatDaten);
+  const { eintraege: tage, luecke: tagLuecke } = bisDatenende(v.tage, tagHatDaten);
   const jetztStunde = stunden[0];
   if (!jetztStunde)
     return <p className="hinweis">Für diesen Ort liegen keine Vorhersagedaten vor.</p>;
   const heute = lokalesDatum(jetzt, v.zeitzone);
+  const t = (c: number | null) => temperaturIn(c, e.temperatur);
+  const tText = EINHEIT_TEXT[e.temperatur];
 
   return (
     <>
-      <Jetzt s={jetztStunde} />
+      <Jetzt s={jetztStunde} e={e} />
 
-      <h3 id={`${id}-stunden`}>Nächste 48 Stunden</h3>
-      <Diagramm stunden={stunden} />
+      <h3 id={`${id}-stunden`}>
+        {stunden.length < 48 ? `Nächste ${stunden.length} Stunden` : 'Nächste 48 Stunden'}
+      </h3>
+      <Diagramm stunden={stunden} einheit={e.temperatur} />
       <ol className="stundenleiste" aria-labelledby={`${id}-stunden`} tabIndex={0}>
         {stunden.map((s) => {
           const bild = wetterbild(s.wettercode);
@@ -118,64 +193,77 @@ function Daten({ v, jetzt, id }: { v: Vorhersage; jetzt: number; id: string }) {
               <span className="symbol" role="img" aria-label={bild.text}>
                 {bild.symbol}
               </span>
-              <span className="temp">{grad(s.temperatur)}°</span>
+              <span className="temp">{grad(t(s.temperatur))}°</span>
               <span className="nass">{formatNumber(s.niederschlag, 1)} mm</span>
               <span className="wkt">{formatNumber(s.niederschlagWahrscheinlichkeit, 0)} %</span>
             </li>
           );
         })}
       </ol>
+      {luecke && (
+        <Reichweite
+          ab={`${tagesname(luecke.lokal.slice(0, 10), heute)}, ${uhrzeit(luecke.lokal)} Uhr`}
+          info={info}
+        />
+      )}
 
-      <h3 id={`${id}-tage`}>{v.tage.length} Tage</h3>
+      <h3 id={`${id}-tage`}>{tage.length === 1 ? '1 Tag' : `${tage.length} Tage`}</h3>
       <ul className="tagesliste" aria-labelledby={`${id}-tage`}>
-        {v.tage.map((t) => {
-          const bild = wetterbild(t.wettercode);
+        {tage.map((tag) => {
+          const bild = wetterbild(tag.wettercode);
           return (
-            <li key={t.datum} className="tag" data-testid="tag">
-              <span className="tagname">{tagesname(t.datum, heute)}</span>
+            <li key={tag.datum} className="tag" data-testid="tag">
+              <span className="tagname">{tagesname(tag.datum, heute)}</span>
               <span className="symbol" role="img" aria-label={bild.text}>
                 {bild.symbol}
               </span>
               <span className="temps">
-                <span className="tmax" aria-label="Höchsttemperatur">
-                  {grad(t.tmax)}°
+                <span className="tmax" aria-label={`Höchsttemperatur in ${tText}`}>
+                  {grad(t(tag.tmax))}°
                 </span>{' '}
-                <span className="tmin" aria-label="Tiefsttemperatur">
-                  {grad(t.tmin)}°
+                <span className="tmin" aria-label={`Tiefsttemperatur in ${tText}`}>
+                  {grad(t(tag.tmin))}°
                 </span>
               </span>
               <span className="nass">
-                {formatNumber(t.niederschlagSumme, 1)} mm ·{' '}
-                {formatNumber(t.niederschlagWahrscheinlichkeit, 0)} %
+                {formatNumber(tag.niederschlagSumme, 1)} mm ·{' '}
+                {formatNumber(tag.niederschlagWahrscheinlichkeit, 0)} %
               </span>
             </li>
           );
         })}
       </ul>
+      {tagLuecke && <Reichweite ab={tagesname(tagLuecke.datum, heute)} info={info} />}
     </>
   );
 }
 
-function Jetzt({ s }: { s: VorhersageStunde }) {
+function Jetzt({ s, e }: { s: VorhersageStunde; e: Einstellungen }) {
   const bild = wetterbild(s.wettercode);
   const richtung = himmelsrichtung(s.windrichtung);
+  const tText = EINHEIT_TEXT[e.temperatur];
+  const wText = EINHEIT_TEXT[e.wind];
+  const stellen = WIND_STELLEN[e.wind];
   return (
     <div className="jetzt" data-testid="jetzt">
       <span className="jetzt-symbol" role="img" aria-label={bild.text}>
         {bild.symbol}
       </span>
       <div>
-        <p className="jetzt-temp">{formatNumber(s.temperatur, 1)} °C</p>
+        <p className="jetzt-temp">
+          {formatNumber(temperaturIn(s.temperatur, e.temperatur), 1)} {tText}
+        </p>
         <p className="jetzt-text">
-          {bild.text} · gefühlt {formatNumber(s.gefuehlt, 1)} °C
+          {bild.text} · gefühlt {formatNumber(temperaturIn(s.gefuehlt, e.temperatur), 1)} {tText}
         </p>
       </div>
       <dl className="jetzt-werte">
         <div>
           <dt>Wind</dt>
           <dd>
-            {formatNumber(s.wind, 0)} km/h{richtung ? ` aus ${richtung}` : ''}, Böen{' '}
-            {formatNumber(s.boeen, 0)} km/h
+            {formatNumber(windIn(s.wind, e.wind), stellen)} {wText}
+            {richtung ? ` aus ${richtung}` : ''}, Böen{' '}
+            {formatNumber(windIn(s.boeen, e.wind), stellen)} {wText}
           </dd>
         </div>
         <div>

@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHttpClient } from '../../core/http/client';
 import type { Standort } from '../../core/standort';
+import { STANDARD_EINSTELLUNGEN } from '../../core/einstellungen';
 import type { Dienste } from '../dienste';
 import { VorhersageAnsicht } from './VorhersageAnsicht';
 
@@ -87,10 +88,103 @@ describe('Vorhersage-Ansicht', () => {
       hourly: { time: [] },
     });
     const { d } = dienste(new Response(leer));
-    render(<VorhersageAnsicht dienste={d} standort={BERLIN} modell="icon_d2" />);
+    render(
+      <VorhersageAnsicht
+        dienste={d}
+        standort={BERLIN}
+        einstellungen={{ ...STANDARD_EINSTELLUNGEN, modell: 'icon_d2' }}
+      />,
+    );
     expect(
       await screen.findByText('Für diesen Ort liegen keine Vorhersagedaten vor.'),
     ).toBeInTheDocument();
-    expect(screen.getByTestId('modell')).toHaveTextContent('icon_d2');
+    expect(screen.getByTestId('modell')).toHaveTextContent('DWD ICON-D2');
+  });
+});
+
+describe('Modellwahl und Einheiten (MW-06)', () => {
+  const iconD2 = readFileSync(
+    join(import.meta.dirname, '../../../tests/fixtures/open-meteo/forecast-berlin-icon-d2-7d.json'),
+    'utf8',
+  );
+
+  it('TC-06.1/TC-06.2: ICON-D2 → models=icon_d2, Hinweis statt Werten nach der Reichweite', async () => {
+    // Fixture beginnt am 13.12.2026; 01:30 Uhr Ortszeit
+    vi.setSystemTime(Date.UTC(2026, 11, 13, 0, 30));
+    const { d, fetch } = dienste(new Response(iconD2));
+    render(
+      <VorhersageAnsicht
+        dienste={d}
+        standort={BERLIN}
+        einstellungen={{ ...STANDARD_EINSTELLUNGEN, modell: 'icon_d2' }}
+      />,
+    );
+    // Daten bis 22:00 am 14.12.: 01:00 bis 22:00 des Folgetags = 46 Stunden
+    expect(await screen.findAllByTestId('stunde')).toHaveLength(46);
+    const url = new URL(String((fetch.mock.calls[0] as unknown[])[0]));
+    expect(url.searchParams.get('models')).toBe('icon_d2');
+    expect(url.searchParams.get('forecast_days')).toBe('3');
+    expect(screen.getByText('Nächste 46 Stunden')).toBeInTheDocument();
+    expect(screen.getAllByTestId('tag')).toHaveLength(1);
+    const hinweise = screen.getAllByTestId('keine-daten');
+    expect(hinweise[0]).toHaveTextContent('Keine Daten für dieses Modell ab Morgen, 23:00 Uhr');
+    expect(hinweise[0]).toHaveTextContent('etwa 48 Stunden');
+    expect(hinweise[1]).toHaveTextContent('Keine Daten für dieses Modell ab Morgen');
+    // Keine Kachel zeigt erfundene Nullwerte oder Striche.
+    for (const k of screen.getAllByTestId('stunde')) expect(k).not.toHaveTextContent('–');
+    expect(screen.getByTestId('modell')).toHaveTextContent('DWD ICON-D2');
+  });
+
+  it('Ort außerhalb des Modellgebiets: Hinweis und keine Anfrage', () => {
+    const { d, fetch } = dienste();
+    const tokio: Standort = { ...BERLIN, breite: 35.69, laenge: 139.69, name: 'Tokio' };
+    render(
+      <VorhersageAnsicht
+        dienste={d}
+        standort={tokio}
+        einstellungen={{ ...STANDARD_EINSTELLUNGEN, modell: 'icon_d2' }}
+      />,
+    );
+    expect(screen.getByTestId('keine-daten')).toHaveTextContent(
+      'Keine Daten für dieses Modell: Der Ort liegt außerhalb des Gebiets von DWD ICON-D2',
+    );
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('API meldet „No data is available for this location“ → derselbe Hinweis', async () => {
+    const tokioFehler = readFileSync(
+      join(
+        import.meta.dirname,
+        '../../../tests/fixtures/open-meteo/fehler-icon-d2-ausserhalb-tokio.json',
+      ),
+      'utf8',
+    );
+    const { d } = dienste(new Response(tokioFehler, { status: 400 }));
+    render(
+      <VorhersageAnsicht
+        dienste={d}
+        standort={BERLIN}
+        einstellungen={{ ...STANDARD_EINSTELLUNGEN, modell: 'icon_eu' }}
+      />,
+    );
+    expect(await screen.findByTestId('keine-daten')).toHaveTextContent('DWD ICON-EU (Europa)');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('°F und m/s werden umgerechnet angezeigt', async () => {
+    const { d } = dienste(new Response(fixture));
+    render(
+      <VorhersageAnsicht
+        dienste={d}
+        standort={BERLIN}
+        einstellungen={{ modell: 'best_match', temperatur: 'F', wind: 'ms' }}
+      />,
+    );
+    const jetzt = await screen.findByTestId('jetzt');
+    expect(jetzt).toHaveTextContent(/\d+,\d °F/);
+    expect(jetzt).not.toHaveTextContent('°C');
+    expect(jetzt).toHaveTextContent(/\d+,\d m\/s/);
+    expect(jetzt).not.toHaveTextContent('km/h');
+    expect(screen.getByRole('img', { name: /Temperatur zwischen .* °F/ })).toBeInTheDocument();
   });
 });

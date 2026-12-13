@@ -1,4 +1,4 @@
-import type { Vorhersage, VorhersageStunde } from './client';
+import type { Vorhersage, VorhersageStunde, VorhersageTag } from './client';
 
 /**
  * Hilfen für die Vorhersage-Ansicht (MW-05). Framework-frei; alle Zeiten kommen
@@ -57,8 +57,32 @@ export function himmelsrichtung(grad: number | null): string | null {
   return RICHTUNGEN[i]!;
 }
 
-/** Anzeigename des Modells. Ohne Angabe wählt Open-Meteo automatisch („Best Match“). */
-export function modellName(modell?: string | null): string {
-  if (!modell || modell === 'best_match') return 'Open-Meteo Best Match (automatische Modellwahl)';
-  return modell;
+/** Hat die Stunde Modelldaten? Nach dem Ende der Modellreichweite liefert Open-Meteo nur `null`. */
+export function hatDaten(s: VorhersageStunde): boolean {
+  return s.temperatur !== null || s.wettercode !== null;
+}
+
+export interface Abgeschnitten<T> {
+  /** Einträge bis zum letzten mit Daten. */
+  eintraege: T[];
+  /** Erster weggelassener Eintrag (Beginn der Lücke), sonst `null`. */
+  luecke: T | null;
+}
+
+/**
+ * Schneidet Einträge ohne Daten am Ende ab, statt sie leer oder als 0 zu zeigen
+ * (z. B. ICON-D2 nach etwa 48 Stunden).
+ */
+export function bisDatenende<T>(
+  eintraege: readonly T[],
+  mitDaten: (e: T) => boolean,
+): Abgeschnitten<T> {
+  let ende = eintraege.length;
+  while (ende > 0 && !mitDaten(eintraege[ende - 1]!)) ende--;
+  return { eintraege: eintraege.slice(0, ende), luecke: eintraege[ende] ?? null };
+}
+
+/** Hat der Tag Modelldaten? */
+export function tagHatDaten(t: VorhersageTag): boolean {
+  return t.tmax !== null || t.tmin !== null || t.wettercode !== null;
 }

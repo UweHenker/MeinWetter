@@ -57,6 +57,20 @@ const abrufe = [
     `open-meteo/forecast-${o}-7d.json`,
     om('api.open-meteo.com', orte[o], `hourly=${STUNDE}&daily=${TAG}&forecast_days=7`),
   ]),
+  // MW-06: ICON-D2 reicht nur etwa 48 h; danach liefert Open-Meteo `null`.
+  [
+    'open-meteo/forecast-berlin-icon-d2-7d.json',
+    om(
+      'api.open-meteo.com',
+      orte.berlin,
+      `hourly=${STUNDE}&daily=${TAG}&forecast_days=7&models=icon_d2`,
+    ),
+  ],
+  // MW-06: Tokio liegt außerhalb des ICON-D2-Gebiets; Open-Meteo antwortet mit HTTP 400.
+  [
+    'open-meteo/fehler-icon-d2-ausserhalb-tokio.json',
+    om('api.open-meteo.com', orte.tokio, `hourly=${STUNDE}&forecast_days=1&models=icon_d2`),
+  ],
   ...['berlin', 'wien'].flatMap((o) => [
     [
       `open-meteo/previous-runs-${o}-${tag}.json`,
