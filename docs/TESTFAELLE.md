@@ -142,7 +142,7 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 |---|---|---|---|---|
 | TC-13.1 | E2E | Manifest und Icons abrufen | HTTP 200, Pflichtfelder vorhanden | ✅ 14.12.2026 |
 | TC-13.2 | E2E | Einmal laden, dann `setOffline(true)` und neu laden | App lädt, letzte Vorhersage und „Stand“ sichtbar | ✅ 14.12.2026 (Chromium) |
-| TC-13.3 | E2E (WebKit, iPhone-Profil) | Startseite und Rückblick | Kein Layout-Überlauf | ⬜ |
+| TC-13.3 | E2E (WebKit, iPhone-Profil) | Startseite und Rückblick | Kein Layout-Überlauf | ✅ 14.12.2026 (CI, WebKit/iPhone 15: 24 Tests grün) |
 | TC-13.4 | Manuell | iPhone: installieren, starten, GPS erlauben, Vorhersage und Rückblick | Alles funktioniert; Ergebnis im Arbeitsprotokoll | ⬜ |
 
 ## MW-14 – Deployment, Info-Seite und Datenschutzhinweis ([#14](https://github.com/UweHenker/MeinWetter/issues/14))

@@ -32,6 +32,10 @@ Auf Wunsch („Web-App fürs iPhone“) wurden die Issues nicht einzeln, sondern
 **Testergebnisse**
 - Unit: 63/63 grün, Zeilenabdeckung `src/core` 99,6 %.
 - E2E (Chromium, lokal): 25/25 grün.
+- E2E in der CI (Chromium + iPhone 15/WebKit): 49 grün, 1 übersprungen (Service-Worker-Offlinetest nur in Chromium).
+- Der erste CI-Lauf fand zwei Probleme, die nur in WebKit auftreten:
+  1. Auf der Ortsseite war die Seite 549 px statt 360 px breit, weil WebKit Auswahlfelder auf die Länge des längsten Optionstexts verbreitert. Behoben mit `grid-template-columns: minmax(0, 1fr)` und kürzeren Optionstexten.
+  2. In WebKit kann Playwright Anfragen über den Service Worker nicht abfangen; die Tests liefen dadurch gegen die echten APIs. Behoben: Service Worker in den Tests blockiert, nur der Offline-Test erlaubt ihn.
 - Abgedeckt: TC-02.1–02.4, TC-03.1–03.6, TC-04.1–04.6, TC-05.1–05.7, TC-06.1/06.2/06.5, TC-07.1–07.5, TC-08.1–08.5, TC-09.1–09.9, TC-10.1–10.7, TC-13.1/13.2. Details in `docs/TESTFAELLE.md`.
 - Echte Daten Berlin, 13.12.2026, Vorhersage vom Vortag gegen Station Friedrichshain: mittlere Abweichung 0,6 °C, Tendenz +0,4 °C (zu warm), größte Abweichung +1,9 °C um 00:00.
 - Alle 6 Modelle liefern Previous-Runs-Daten; ICON-D2 nur bis 2 Tage Vorlauf.
@@ -40,7 +44,7 @@ Auf Wunsch („Web-App fürs iPhone“) wurden die Issues nicht einzeln, sondern
 - Hosting: GitHub Pages ist bei privaten Repos kostenpflichtig. Ob dein Konto das erlaubt, ließ sich aus der Cloud-Umgebung nicht abfragen. Alternativen: Repo öffentlich machen, oder Cloudflare Pages bzw. Netlify (kostenlos).
 - Manuelle Tests auf dem iPhone stehen aus (TC-03.7, TC-10.8, TC-13.4).
 - Nicht umgesetzt aus MW-06: Einheiten °F und m/s (TC-06.3, TC-06.4).
-- WebKit/iPhone-E2E läuft nur in der CI (TC-13.3).
+- WebKit/iPhone-E2E läuft nur in der CI (TC-13.3). Lokal ist der Download von WebKit in der Cloud-Umgebung gesperrt.
 
 **Nächste Schritte**
 - Hosting festlegen und aktivieren, dann auf dem iPhone installieren und die manuellen Tests durchführen.
