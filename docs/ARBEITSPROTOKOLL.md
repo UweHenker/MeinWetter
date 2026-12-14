@@ -41,7 +41,7 @@ Auf Wunsch („Web-App fürs iPhone“) wurden die Issues nicht einzeln, sondern
 - Alle 6 Modelle liefern Previous-Runs-Daten; ICON-D2 nur bis 2 Tage Vorlauf.
 
 **Probleme / Offene Punkte**
-- Hosting: GitHub Pages ist bei privaten Repos kostenpflichtig. Ob dein Konto das erlaubt, ließ sich aus der Cloud-Umgebung nicht abfragen. Alternativen: Repo öffentlich machen, oder Cloudflare Pages bzw. Netlify (kostenlos).
+- Hosting entschieden: Das Repo ist öffentlich, daher GitHub Pages (kostenlos) unter https://uwehenker.github.io/MeinWetter/. Die Variable `PAGES_ENABLED` entfällt. Einmalig muss in den Repo-Einstellungen die Pages-Quelle „GitHub Actions“ gewählt werden; das ist aus der Cloud-Umgebung nicht möglich.
 - Manuelle Tests auf dem iPhone stehen aus (TC-03.7, TC-10.8, TC-13.4).
 - Nicht umgesetzt aus MW-06: Einheiten °F und m/s (TC-06.3, TC-06.4).
 - WebKit/iPhone-E2E läuft nur in der CI (TC-13.3). Lokal ist der Download von WebKit in der Cloud-Umgebung gesperrt.

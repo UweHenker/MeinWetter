@@ -14,7 +14,7 @@ Web-App (PWA) fürs iPhone und den Browser:
 </p>
 
 ### Auf dem iPhone installieren
-1. Die veröffentlichte Adresse in **Safari** öffnen.
+1. **https://uwehenker.github.io/MeinWetter/** in **Safari** öffnen.
 2. Teilen-Symbol → **Zum Home-Bildschirm**.
 3. App starten und „Meinen Standort verwenden“ antippen, dann die Standortfreigabe erlauben.
 
@@ -45,9 +45,10 @@ npm run e2e                              # E2E-Tests (Playwright)
 
 ## Veröffentlichen
 
-`.github/workflows/deploy.yml` veröffentlicht nach jedem grünen CI-Lauf auf `main` nach GitHub Pages, sobald
-(1) unter *Settings → Pages* die Quelle „GitHub Actions“ gewählt und (2) unter *Settings → Secrets and variables → Actions → Variables* `PAGES_ENABLED` = `true` gesetzt ist.
-Bei privaten Repos setzt GitHub Pages einen kostenpflichtigen Plan voraus. Der Build (`dist/`) ist statisch und läuft auch auf Cloudflare Pages oder Netlify.
+Die App wird nach jedem grünen CI-Lauf auf `main` automatisch nach GitHub Pages veröffentlicht (`.github/workflows/deploy.yml`):
+**https://uwehenker.github.io/MeinWetter/**
+
+Einmalig nötig: *Settings → Pages → Build and deployment → Source* auf „GitHub Actions“ stellen. Manuell auslösen: *Actions → Deploy (GitHub Pages) → Run workflow*.
 
 ## Aufbau
 

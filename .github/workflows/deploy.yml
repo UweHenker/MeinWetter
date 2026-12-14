@@ -1,9 +1,8 @@
 name: Deploy (GitHub Pages)
 
-# Veröffentlicht die App nach jedem erfolgreichen CI-Lauf auf main.
-# Aktivierung (einmalig): Settings → Pages → Source „GitHub Actions“ und
-# Settings → Secrets and variables → Actions → Variables: PAGES_ENABLED = true.
-# Hinweis: Bei privaten Repos ist GitHub Pages nur mit kostenpflichtigem Plan verfügbar.
+# Veröffentlicht die App nach jedem erfolgreichen CI-Lauf auf main unter
+# https://uwehenker.github.io/MeinWetter/
+# Voraussetzung (einmalig): Settings → Pages → Build and deployment → Source „GitHub Actions“.
 on:
   workflow_run:
     workflows: [CI]
@@ -22,7 +21,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: vars.PAGES_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
