@@ -13,6 +13,9 @@ export default defineConfig({
     trace: 'off',
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
+    // In WebKit kann Playwright Anfragen, die über einen Service Worker laufen, nicht abfangen.
+    // Deshalb ist der Service Worker in den Tests blockiert – außer im eigenen Offline-Test.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

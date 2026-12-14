@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ObservationMode } from '../../core/beobachtung';
 import { formatCoordinates, parseCoordinate, validateCoordinates } from '../../core/coords';
-import { MODELS } from '../../core/models';
+import { modelById, MODELS } from '../../core/models';
 import type { GeoLocation } from '../../core/types';
 import { services } from '../services';
 import { locKey } from './common';
@@ -262,11 +262,12 @@ export function PlaceView({
           >
             {MODELS.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name} – {m.info}
+                {m.name}
               </option>
             ))}
           </select>
         </label>
+        <p className="hint">{modelById(settings.model).info}</p>
         <label className="field">
           <span>Ist-Wetter im Rückblick</span>
           <select
@@ -275,11 +276,18 @@ export function PlaceView({
               setSettings({ ...settings, obsMode: e.target.value as ObservationMode })
             }
           >
-            <option value="auto">Automatisch (Messstation, sonst Modellanalyse)</option>
+            <option value="auto">Automatisch</option>
             <option value="station">Immer Messstation</option>
             <option value="analyse">Immer Modellanalyse</option>
           </select>
         </label>
+        <p className="hint">
+          {settings.obsMode === 'auto'
+            ? 'Messstation, wenn eine bis 25 km entfernt ist – sonst die Modellanalyse von Open-Meteo.'
+            : settings.obsMode === 'station'
+              ? 'Immer die nächste Messstation, auch wenn sie weit entfernt ist.'
+              : 'Immer die Modellanalyse von Open-Meteo (Berechnung, keine Messung).'}
+        </p>
       </section>
 
       <section className="card about">

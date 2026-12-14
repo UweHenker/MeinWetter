@@ -279,6 +279,7 @@ test.describe('Darstellung auf dem Handy (360 px)', () => {
 });
 
 test.describe('PWA (MW-13)', () => {
+  test.use({ serviceWorkers: 'allow' });
   test('TC-13.1 Manifest und Symbole erreichbar', async ({ request }) => {
     const res = await request.get('./manifest.webmanifest');
     expect(res.ok()).toBe(true);

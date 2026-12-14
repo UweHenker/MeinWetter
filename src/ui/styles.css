@@ -108,6 +108,7 @@ input {
   margin: 0 auto;
   padding: 16px max(16px, env(safe-area-inset-right)) 96px max(16px, env(safe-area-inset-left));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-content: start;
 }
@@ -430,10 +431,12 @@ input {
 /* Rückblick */
 .controls {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   margin-top: 12px;
 }
@@ -447,6 +450,7 @@ input {
 select,
 input {
   width: 100%;
+  max-width: 100%;
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--line);
