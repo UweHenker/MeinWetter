@@ -20,102 +20,102 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-02.1 | Integration | Previous Runs, Berlin, gestern, `temperature_2m_previous_day1` | 24 nicht-leere Stundenwerte | ⬜ |
-| TC-02.2 | Integration | Bright Sky, Berlin, gestern | ≥ 24 Stundenwerte mit Quelle/Station | ⬜ |
-| TC-02.3 | Integration | Bright Sky, Wien | Dokumentiertes Verhalten (keine oder weit entfernte Station) | ⬜ |
-| TC-02.4 | Unit | Alle Fixtures gegen die Schemas parsen | Keine Validierungsfehler | ⬜ |
+| TC-02.1 | Integration | Previous Runs, Berlin, gestern, `temperature_2m_previous_day1` | 24 nicht-leere Stundenwerte | ✅ 14.12.2026 (24/24, auch Vorlauf 2 und 3) |
+| TC-02.2 | Integration | Bright Sky, Berlin, gestern | ≥ 24 Stundenwerte mit Quelle/Station | ✅ 14.12.2026 (Station Friedrichshain, 24/24) |
+| TC-02.3 | Integration | Bright Sky, Wien | Dokumentiertes Verhalten (keine oder weit entfernte Station) | ✅ 14.12.2026 (Wien: SYNOP-Station Hohe Warte, 4,5 km) |
+| TC-02.4 | Unit | Alle Fixtures gegen die Schemas parsen | Keine Validierungsfehler | ✅ 14.12.2026 (Parser-Tests gegen alle Fixtures statt Zod) |
 
 ## MW-03 – Standort: GPS, Ortssuche, manuelle Koordinaten und Favoriten ([#3](https://github.com/UweHenker/MeinWetter/issues/3))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-03.1 | E2E | Playwright-Geolocation 52.52/13.405, „Mein Standort“ | Anzeige „52,5200, 13,4050“, Standort aktiv | ⬜ |
-| TC-03.2 | E2E | Berechtigung verweigert | Meldung sichtbar, Suchfeld fokussiert | ⬜ |
-| TC-03.3 | E2E (Mock) | Suche „Münch“ | Treffer „München, Bayern, Deutschland“ | ⬜ |
-| TC-03.4 | Unit | Breite 90, -90, 90.0001; Länge 180, -180.0001; „abc“ | gültig, gültig, ungültig; gültig, ungültig; ungültig | ⬜ |
-| TC-03.5 | E2E | Standort wählen, Seite neu laden | Gleicher Standort aktiv | ⬜ |
-| TC-03.6 | E2E | 11. Favorit hinzufügen | Hinweis auf Limit, Liste bleibt bei 10 | ⬜ |
+| TC-03.1 | E2E | Playwright-Geolocation 52.52/13.405, „Mein Standort“ | Anzeige „52,5200, 13,4050“, Standort aktiv | ✅ 14.12.2026 |
+| TC-03.2 | E2E | Berechtigung verweigert | Meldung sichtbar, Suchfeld fokussiert | ✅ 14.12.2026 |
+| TC-03.3 | E2E (Mock) | Suche „Münch“ | Treffer „München, Bayern, Deutschland“ | ✅ 14.12.2026 |
+| TC-03.4 | Unit | Breite 90, -90, 90.0001; Länge 180, -180.0001; „abc“ | gültig, gültig, ungültig; gültig, ungültig; ungültig | ✅ 14.12.2026 (Unit + E2E) |
+| TC-03.5 | E2E | Standort wählen, Seite neu laden | Gleicher Standort aktiv | ✅ 14.12.2026 |
+| TC-03.6 | E2E | 11. Favorit hinzufügen | Hinweis auf Limit, Liste bleibt bei 10 | ✅ 14.12.2026 |
 | TC-03.7 | Manuell | iPhone Safari, „Mein Standort“ | iOS-Berechtigungsdialog, Standort korrekt | ⬜ |
 
 ## MW-04 – Open-Meteo-Client für die Vorhersage ([#4](https://github.com/UweHenker/MeinWetter/issues/4))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-04.1 | Unit | Fixture Berlin, 7 Tage | 168 Stundenwerte, 7 Tageswerte, Typen korrekt | ⬜ |
-| TC-04.2 | Unit | URL-Aufbau prüfen | Query enthält alle Variablen, `timezone=auto` | ⬜ |
-| TC-04.3 | Unit | HTTP 400 mit `{"error":true,"reason":"Latitude must be in range"}` | `ApiError` mit diesem Grund | ⬜ |
-| TC-04.4 | Unit | `fetch` wirft TypeError | `NetworkError` | ⬜ |
-| TC-04.5 | Unit (Fake-Timer) | 2 Aufrufe in 15 min, dritter nach 16 min | 2 `fetch`-Aufrufe insgesamt | ⬜ |
-| TC-04.6 | Unit | Standort Tokio, Gerät in `Europe/Berlin` | Erste Stunde = 00:00 Ortszeit Tokio | ⬜ |
+| TC-04.1 | Unit | Fixture Berlin, 7 Tage | 168 Stundenwerte, 7 Tageswerte, Typen korrekt | ✅ 14.12.2026 |
+| TC-04.2 | Unit | URL-Aufbau prüfen | Query enthält alle Variablen, `timezone=auto` | ✅ 14.12.2026 |
+| TC-04.3 | Unit | HTTP 400 mit `{"error":true,"reason":"Latitude must be in range"}` | `ApiError` mit diesem Grund | ✅ 14.12.2026 |
+| TC-04.4 | Unit | `fetch` wirft TypeError | `NetworkError` | ✅ 14.12.2026 |
+| TC-04.5 | Unit (Fake-Timer) | 2 Aufrufe in 15 min, dritter nach 16 min | 2 `fetch`-Aufrufe insgesamt | ✅ 14.12.2026 |
+| TC-04.6 | Unit | Standort Tokio, Gerät in `Europe/Berlin` | Erste Stunde = 00:00 Ortszeit Tokio | ✅ 14.12.2026 |
 
 ## MW-05 – Vorhersage-Ansicht (aktuell, stündlich, 7 Tage) ([#5](https://github.com/UweHenker/MeinWetter/issues/5))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-05.1 | E2E (Mock) | Fixture laden | 48 Stundenkacheln, 7 Tageszeilen | ⬜ |
-| TC-05.2 | Unit | WMO-Code 61; Code 999 | „Leichter Regen“; „Unbekannt“ | ⬜ |
-| TC-05.3 | E2E | Viewport 360×740 | `scrollWidth` ≤ 360 | ⬜ |
-| TC-05.4 | E2E (Mock) | API antwortet nach 3 s | Ladeindikator sichtbar | ⬜ |
-| TC-05.5 | E2E (Mock) | API-Fehler, dann Klick auf „Erneut versuchen“ | Meldung, danach Daten sichtbar | ⬜ |
-| TC-05.6 | E2E | DOM prüfen | Attribution und Modellname vorhanden | ⬜ |
-| TC-05.7 | Unit | 12.5 formatieren | „12,5“ | ⬜ |
+| TC-05.1 | E2E (Mock) | Fixture laden | 48 Stundenkacheln, 7 Tageszeilen | ✅ 14.12.2026 |
+| TC-05.2 | Unit | WMO-Code 61; Code 999 | „Leichter Regen“; „Unbekannt“ | ✅ 14.12.2026 |
+| TC-05.3 | E2E | Viewport 360×740 | `scrollWidth` ≤ 360 | ✅ 14.12.2026 |
+| TC-05.4 | E2E (Mock) | API antwortet nach 3 s | Ladeindikator sichtbar | ✅ 14.12.2026 |
+| TC-05.5 | E2E (Mock) | API-Fehler, dann Klick auf „Erneut versuchen“ | Meldung, danach Daten sichtbar | ✅ 14.12.2026 |
+| TC-05.6 | E2E | DOM prüfen | Attribution und Modellname vorhanden | ✅ 14.12.2026 |
+| TC-05.7 | Unit | 12.5 formatieren | „12,5“ | ✅ 14.12.2026 |
 
 ## MW-06 – Wettermodell-Auswahl und Einheiten ([#6](https://github.com/UweHenker/MeinWetter/issues/6))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-06.1 | Unit | Modell ICON-D2 | URL enthält `models=icon_d2` | ⬜ |
-| TC-06.2 | Unit/E2E | ICON-D2-Fixture mit `null` ab Stunde 49 | Hinweis „keine Daten für dieses Modell“, keine 0-Werte | ⬜ |
+| TC-06.1 | Unit | Modell ICON-D2 | URL enthält `models=icon_d2` | ✅ 14.12.2026 |
+| TC-06.2 | Unit/E2E | ICON-D2-Fixture mit `null` ab Stunde 49 | Hinweis „keine Daten für dieses Modell“, keine 0-Werte | ✅ 14.12.2026 (Hinweis im Rückblick und in der Vorhersage) |
 | TC-06.3 | Unit | °C→°F: 0, 20, -40 | 32, 68, -40 | ⬜ |
 | TC-06.4 | Unit | km/h→m/s: 36 | 10 | ⬜ |
-| TC-06.5 | E2E | Einstellungen ändern, neu laden | Einstellungen erhalten | ⬜ |
+| TC-06.5 | E2E | Einstellungen ändern, neu laden | Einstellungen erhalten | ✅ 14.12.2026 |
 
 ## MW-07 – Vorhersage von gestern abrufen (Previous Runs API) ([#7](https://github.com/UweHenker/MeinWetter/issues/7))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-07.1 | Unit | D = 2026-12-11, N = 1 | URL: `start_date=2026-12-11&end_date=2026-12-11`, `temperature_2m_previous_day1` | ⬜ |
-| TC-07.2 | Unit | N = 2 | Variable `…_previous_day2` | ⬜ |
-| TC-07.3 | Unit | Fixture | 24 Werte korrekt gemappt (Zeit, Wert, Einheit) | ⬜ |
-| TC-07.4 | Unit | Fixture mit `null` in Stunde 5 | Wert bleibt `null` | ⬜ |
-| TC-07.5 | Unit | Datum morgen; Datum heute − 8 Tage | Validierungsfehler, kein `fetch` | ⬜ |
+| TC-07.1 | Unit | D = 2026-12-11, N = 1 | URL: `start_date=2026-12-11&end_date=2026-12-11`, `temperature_2m_previous_day1` | ✅ 14.12.2026 |
+| TC-07.2 | Unit | N = 2 | Variable `…_previous_day2` | ✅ 14.12.2026 |
+| TC-07.3 | Unit | Fixture | 24 Werte korrekt gemappt (Zeit, Wert, Einheit) | ✅ 14.12.2026 |
+| TC-07.4 | Unit | Fixture mit `null` in Stunde 5 | Wert bleibt `null` | ✅ 14.12.2026 |
+| TC-07.5 | Unit | Datum morgen; Datum heute − 8 Tage | Validierungsfehler, kein `fetch` | ✅ 14.12.2026 |
 
 ## MW-08 – Ist-Wetter: DWD-Messwerte (Bright Sky) mit Fallback auf Modellanalyse ([#8](https://github.com/UweHenker/MeinWetter/issues/8))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-08.1 | Unit (Fixture) | Berlin | DWD-Station gewählt, Name und Entfernung gesetzt | ⬜ |
-| TC-08.2 | Unit | Station 40 km entfernt | Fallback Modellanalyse und Hinweis | ⬜ |
-| TC-08.3 | Unit | Bright Sky nicht erreichbar (HTTP 503) | Fallback und Hinweis „Messdaten nicht verfügbar“ | ⬜ |
-| TC-08.4 | Unit | Nur 20 von 24 Stunden | Kennzeichnung „unvollständig (20/24)“ | ⬜ |
-| TC-08.5 | Unit | Manuelle Quelle „Modellanalyse“ in Berlin | Modellanalyse verwendet | ⬜ |
-| TC-08.6 | Unit | Wind-Umrechnung m/s → km/h: 10 | 36 | ⬜ |
+| TC-08.1 | Unit (Fixture) | Berlin | DWD-Station gewählt, Name und Entfernung gesetzt | ✅ 14.12.2026 |
+| TC-08.2 | Unit | Station 40 km entfernt | Fallback Modellanalyse und Hinweis | ✅ 14.12.2026 |
+| TC-08.3 | Unit | Bright Sky nicht erreichbar (HTTP 503) | Fallback und Hinweis „Messdaten nicht verfügbar“ | ✅ 14.12.2026 |
+| TC-08.4 | Unit | Nur 20 von 24 Stunden | Kennzeichnung „unvollständig (20/24)“ | ✅ 14.12.2026 |
+| TC-08.5 | Unit | Manuelle Quelle „Modellanalyse“ in Berlin | Modellanalyse verwendet | ✅ 14.12.2026 |
+| TC-08.6 | Unit | Wind-Umrechnung m/s → km/h: 10 | 36 | entfällt – Bright Sky liefert bereits km/h (siehe ADR 001) |
 
 ## MW-09 – Vergleichs-Engine: stündliche Abweichung, Kennzahlen, Tageszusammenfassung ([#9](https://github.com/UweHenker/MeinWetter/issues/9))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-09.1 | Unit | V = [10, 12, 14], I = [11, 12, 12] | Abw. [-1, 0, 2]; Bias 0,333; MAE 1,000; RMSE 1,291; Max 2 in Stunde 3 | ⬜ |
-| TC-09.2 | Unit | Identische Reihen | Alle Kennzahlen 0, Ampel grün | ⬜ |
-| TC-09.3 | Unit | I[1] = null | n = 2, fehlend = 1, keine NaN | ⬜ |
-| TC-09.4 | Unit | Niederschlag V = [0, 0.5, 2, 0], I = [0, 0, 1.5, 0.3] | Treffer 1, Fehlalarm 1, verpasst 1, korrekt trocken 1, Anteil richtig 50 % | ⬜ |
-| TC-09.5 | Unit | Tagessumme Niederschlag V = 2,5 mm, I = 1,8 mm | Differenz +0,7 mm | ⬜ |
-| TC-09.6 | Unit | 29.03.2026 und 25.10.2026, Europe/Berlin | 23 bzw. 25 Stunden im Tag | ⬜ |
-| TC-09.7 | Unit | Leere Reihen | Ergebnis „keine Daten“, keine Exception | ⬜ |
-| TC-09.8 | Property | Zufällige Reihen (fast-check) | \|Bias\| ≤ MAE ≤ RMSE immer | ⬜ |
-| TC-09.9 | Unit | Temperatur-MAE 0,9 / 1,8 / 3,0 | grün / gelb / rot | ⬜ |
+| TC-09.1 | Unit | V = [10, 12, 14], I = [11, 12, 12] | Abw. [-1, 0, 2]; Bias 0,333; MAE 1,000; RMSE 1,291; Max 2 in Stunde 3 | ✅ 14.12.2026 |
+| TC-09.2 | Unit | Identische Reihen | Alle Kennzahlen 0, Ampel grün | ✅ 14.12.2026 |
+| TC-09.3 | Unit | I[1] = null | n = 2, fehlend = 1, keine NaN | ✅ 14.12.2026 |
+| TC-09.4 | Unit | Niederschlag V = [0, 0.5, 2, 0], I = [0, 0, 1.5, 0.3] | Treffer 1, Fehlalarm 1, verpasst 1, korrekt trocken 1, Anteil richtig 50 % | ✅ 14.12.2026 |
+| TC-09.5 | Unit | Tagessumme Niederschlag V = 2,5 mm, I = 1,8 mm | Differenz +0,7 mm | ✅ 14.12.2026 |
+| TC-09.6 | Unit | 29.03.2026 und 25.10.2026, Europe/Berlin | 23 bzw. 25 Stunden im Tag | ✅ 14.12.2026 |
+| TC-09.7 | Unit | Leere Reihen | Ergebnis „keine Daten“, keine Exception | ✅ 14.12.2026 |
+| TC-09.8 | Property | Zufällige Reihen (fast-check) | \|Bias\| ≤ MAE ≤ RMSE immer | ✅ 14.12.2026 (1000 Zufallsreihen, ohne fast-check) |
+| TC-09.9 | Unit | Temperatur-MAE 0,9 / 1,8 / 3,0 | grün / gelb / rot | ✅ 14.12.2026 |
 
 ## MW-10 – Rückblick-Ansicht: Vorhersage von gestern vs. Realität ([#10](https://github.com/UweHenker/MeinWetter/issues/10))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-10.1 | E2E (Mock) | Daten wie TC-09.1 | Karte: MAE „1,0 °C“, Bias „+0,3 °C“ | ⬜ |
-| TC-10.2 | E2E | Umschalter „Tageszusammenfassung“ | Tabelle mit Tmax, Tmin, Niederschlagssumme; kein neuer Request | ⬜ |
-| TC-10.3 | E2E | Datum auf vorgestern | Requests mit neuem Datum, Anzeige aktualisiert | ⬜ |
-| TC-10.4 | Unit | Bias +1,2 / -0,8 / +0,1 | „zu warm“ / „zu kalt“ / „ziemlich genau“ | ⬜ |
-| TC-10.5 | E2E (Mock) | Ist-Daten 20/24 | Hinweis „unvollständig“ | ⬜ |
-| TC-10.6 | E2E | Viewport 360 px | Seite ohne horizontales Scrollen | ⬜ |
-| TC-10.7 | E2E | Direktaufruf `/rueckblick` | Ansicht lädt | ⬜ |
+| TC-10.1 | E2E (Mock) | Daten wie TC-09.1 | Karte: MAE „1,0 °C“, Bias „+0,3 °C“ | ✅ 14.12.2026 |
+| TC-10.2 | E2E | Umschalter „Tageszusammenfassung“ | Tabelle mit Tmax, Tmin, Niederschlagssumme; kein neuer Request | ✅ 14.12.2026 |
+| TC-10.3 | E2E | Datum auf vorgestern | Requests mit neuem Datum, Anzeige aktualisiert | ✅ 14.12.2026 |
+| TC-10.4 | Unit | Bias +1,2 / -0,8 / +0,1 | „zu warm“ / „zu kalt“ / „ziemlich genau“ | ✅ 14.12.2026 |
+| TC-10.5 | E2E (Mock) | Ist-Daten 20/24 | Hinweis „unvollständig“ | ✅ 14.12.2026 |
+| TC-10.6 | E2E | Viewport 360 px | Seite ohne horizontales Scrollen | ✅ 14.12.2026 |
+| TC-10.7 | E2E | Direktaufruf `/rueckblick` | Ansicht lädt | ✅ 14.12.2026 (Route #rueckblick) |
 | TC-10.8 | Manuell | Echter Standort, Werte stichprobenartig mit DWD-Daten bzw. Wetterstation vergleichen | Werte plausibel, im Protokoll dokumentiert | ⬜ |
 
 ## MW-11 – Eigene Vorhersage-Snapshots lokal speichern ([#11](https://github.com/UweHenker/MeinWetter/issues/11))
@@ -140,8 +140,8 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
-| TC-13.1 | E2E | Manifest und Icons abrufen | HTTP 200, Pflichtfelder vorhanden | ⬜ |
-| TC-13.2 | E2E | Einmal laden, dann `setOffline(true)` und neu laden | App lädt, letzte Vorhersage und „Stand“ sichtbar | ⬜ |
+| TC-13.1 | E2E | Manifest und Icons abrufen | HTTP 200, Pflichtfelder vorhanden | ✅ 14.12.2026 |
+| TC-13.2 | E2E | Einmal laden, dann `setOffline(true)` und neu laden | App lädt, letzte Vorhersage und „Stand“ sichtbar | ✅ 14.12.2026 (Chromium) |
 | TC-13.3 | E2E (WebKit, iPhone-Profil) | Startseite und Rückblick | Kein Layout-Überlauf | ⬜ |
 | TC-13.4 | Manuell | iPhone: installieren, starten, GPS erlauben, Vorhersage und Rückblick | Alles funktioniert; Ergebnis im Arbeitsprotokoll | ⬜ |
 

@@ -1,6 +1,6 @@
 # Entwicklungsplan – MeinWetter
 
-Stand: 12.12.2026 · Lebendiges Dokument; Änderungen werden im [Arbeitsprotokoll](ARBEITSPROTOKOLL.md) vermerkt.
+Stand: 14.12.2026 · Lebendiges Dokument; Änderungen werden im [Arbeitsprotokoll](ARBEITSPROTOKOLL.md) vermerkt.
 
 ## 1. Ziel
 
@@ -8,7 +8,7 @@ MeinWetter ist eine WebApp (später eine iPhone-App), die
 1. eine **Wettervorhersage** für den aktuellen GPS-Standort oder einen gesuchten Ort aus frei zugänglichen Wettermodellen zeigt und
 2. als **Kernfunktion** das Wetter von gestern mit der **Vorhersage von gestern** vergleicht: stündliche Abweichung oder Tageszusammenfassung, damit sichtbar wird, wie stark die Vorhersage von der Realität abwich.
 
-## 2. Datenquellen (vorläufig, wird in MW-02 bestätigt)
+## 2. Datenquellen (entschieden, siehe [ADR 001](adr/001-datenquellen.md))
 
 | Zweck | Quelle | Warum |
 |---|---|---|
@@ -99,8 +99,12 @@ MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
 | API-Limits und Änderungen bei Open-Meteo | Cache, gebündelte Abfragen, Schema-Validierung, Live-Tests |
 | Eigenheiten von iOS bei PWAs (Speicher, Hintergrund) | Früh auf echtem Gerät testen (MW-13); native Option in MW-15 |
 
-## 9. Offene Entscheidungen
+## 9. Stand der Umsetzung (14.12.2026)
+
+Die erste iPhone-taugliche Version (PWA) ist gebaut: MW-02 bis MW-05, MW-07 bis MW-10 und MW-13 sind umgesetzt, MW-06 teilweise (ohne °F/m/s), MW-14 vorbereitet (Deploy-Workflow). Offen sind die manuellen Tests auf dem Gerät, das Hosting sowie M3 (MW-11, MW-12) und M5 (MW-15).
+
+## 10. Offene Entscheidungen
 
 - Hosting (GitHub Pages erfordert bei privatem Repo einen kostenpflichtigen Plan; Alternativen: Cloudflare Pages, Netlify) → MW-14
 - Native iPhone-App: Capacitor oder SwiftUI → MW-15
-- Netzwerkfreigabe der Wetter-Hosts für die Cloud-Entwicklungsumgebung (siehe Arbeitsprotokoll)
+- ~~Netzwerkfreigabe der Wetter-Hosts~~ erledigt: Cloud-Umgebung „meinwetter“

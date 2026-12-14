@@ -4,6 +4,50 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 14.12.2026 – Erste vollständige iPhone-Web-App (PWA)
+
+**Bearbeitet:** MW-02 (#2), MW-03 (#3), MW-04 (#4), MW-05 (#5), MW-06 (#6, teilweise), MW-07 (#7), MW-08 (#8), MW-09 (#9), MW-10 (#10), MW-13 (#13, ohne Gerätetest), MW-14 (#14, vorbereitet). Branch `mw-02-datenquellen`.
+
+Auf Wunsch („Web-App fürs iPhone“) wurden die Issues nicht einzeln, sondern in einem Zug umgesetzt.
+
+**Erledigt**
+- Cloud-Umgebung „meinwetter“ angelegt, in der die Hosts von Open-Meteo und Bright Sky freigegeben sind.
+- Datenquellen geprüft und entschieden: `docs/adr/001-datenquellen.md`. Echte API-Antworten liegen als Fixtures in `tests/fixtures/`.
+- `src/core`: Open-Meteo-Client (Vorhersage, Previous Runs, Historical Forecast, Geocoding), Bright-Sky-Client, Auswahl des Ist-Wetters (Station oder Modellanalyse), Vergleichs-Engine (Abweichung, Bias, MAE, RMSE, Maximum, Tageswerte, Niederschlag nass/trocken, Ampel, Klartext), Zeitzonen- und Sommerzeitlogik, HTTP-Client mit 15-Minuten-Cache.
+- Oberfläche mit drei Tabs:
+  - **Vorhersage**: aktuelles Wetter, 48 Stunden, Diagramm, 7 Tage.
+  - **Rückblick**: Tag (gestern bis vor 7 Tagen), Vorlauf 1–3 Tage, Größe (Temperatur, Niederschlag, Wind), Bewertung mit Klartext, Diagramm (Vorhersage vs. Ist und Abweichungsbalken), Stundentabelle und Tageswerte, Datenquellen.
+  - **Ort**: GPS, Ortssuche, Koordinaten, Favoriten (bis 10), Modellwahl, Wahl der Ist-Quelle.
+- PWA: Manifest, App-Symbole (aus `public/icons/icon.svg`, `npm run icons`), Service Worker für den Offline-Start, letzte Vorhersage offline mit „Stand“. Safe Areas fürs iPhone.
+- Hell- und Dunkelmodus, Darstellung ab 360 px geprüft (Screenshots).
+- Deploy-Workflow für GitHub Pages (`.github/workflows/deploy.yml`). Er läuft erst, wenn Pages aktiviert und die Variable `PAGES_ENABLED=true` gesetzt ist.
+
+**Entscheidungen**
+- Ist-Wetter: Messstation über Bright Sky, wenn ≤ 25 km entfernt und ≥ 20 Stunden Daten vorliegen; sonst Modellanalyse mit Hinweis (ADR 001).
+- Rückblick: gestern bis vor 7 Tagen. „Heute“ ist nicht wählbar, abweichend vom Issue-Text von MW-07, weil der Tag noch unvollständig ist.
+- Routing über den URL-Hash (`#vorhersage`, `#rueckblick`, `#ort`), damit die App ohne Server-Konfiguration in jedem Unterordner läuft.
+- Eigene SVG-Wettersymbole statt Icon-Bibliothek; keine externen Schriften (offline-fähig).
+- Tests laufen nur gegen Fixtures, weil Open-Meteo die Anfragen pro IP begrenzt und die Cloud-IP geteilt ist.
+
+**Testergebnisse**
+- Unit: 63/63 grün, Zeilenabdeckung `src/core` 99,6 %.
+- E2E (Chromium, lokal): 25/25 grün.
+- Abgedeckt: TC-02.1–02.4, TC-03.1–03.6, TC-04.1–04.6, TC-05.1–05.7, TC-06.1/06.2/06.5, TC-07.1–07.5, TC-08.1–08.5, TC-09.1–09.9, TC-10.1–10.7, TC-13.1/13.2. Details in `docs/TESTFAELLE.md`.
+- Echte Daten Berlin, 13.12.2026, Vorhersage vom Vortag gegen Station Friedrichshain: mittlere Abweichung 0,6 °C, Tendenz +0,4 °C (zu warm), größte Abweichung +1,9 °C um 00:00.
+- Alle 6 Modelle liefern Previous-Runs-Daten; ICON-D2 nur bis 2 Tage Vorlauf.
+
+**Probleme / Offene Punkte**
+- Hosting: GitHub Pages ist bei privaten Repos kostenpflichtig. Ob dein Konto das erlaubt, ließ sich aus der Cloud-Umgebung nicht abfragen. Alternativen: Repo öffentlich machen, oder Cloudflare Pages bzw. Netlify (kostenlos).
+- Manuelle Tests auf dem iPhone stehen aus (TC-03.7, TC-10.8, TC-13.4).
+- Nicht umgesetzt aus MW-06: Einheiten °F und m/s (TC-06.3, TC-06.4).
+- WebKit/iPhone-E2E läuft nur in der CI (TC-13.3).
+
+**Nächste Schritte**
+- Hosting festlegen und aktivieren, dann auf dem iPhone installieren und die manuellen Tests durchführen.
+- Danach MW-11 (eigene Snapshots) und MW-12 (Statistik über 30 Tage, Modellvergleich).
+
+---
+
 ## 12.12.2026 – MW-01: Projekt-Setup und CI
 
 **Bearbeitet:** MW-01 (#1), Branch `mw-01-setup`
