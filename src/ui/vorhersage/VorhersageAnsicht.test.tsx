@@ -7,6 +7,7 @@ import { createHttpClient } from '../../core/http/client';
 import type { Standort } from '../../core/standort';
 import { STANDARD_EINSTELLUNGEN } from '../../core/einstellungen';
 import type { Dienste } from '../dienste';
+import { SPALTE, spaltenMitte } from './Diagramm';
 import { VorhersageAnsicht } from './VorhersageAnsicht';
 
 const fixture = readFileSync(
@@ -65,6 +66,31 @@ describe('Vorhersage-Ansicht', () => {
     );
     expect(screen.getByTestId('modell')).toHaveTextContent('Best Match');
     expect(screen.getByRole('img', { name: /Temperatur zwischen/ })).toBeInTheDocument();
+  });
+
+  it('TC-20.1: Diagramm und Stundenkacheln zeigen dieselben Stunden in denselben Spalten', async () => {
+    const { d } = dienste(new Response(fixture));
+    render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+    const kacheln = await screen.findAllByTestId('stunde');
+    const svg = screen.getByRole('img', { name: /Temperatur zwischen/ });
+    // Eine Spalte je Kachel.
+    expect(svg.getAttribute('width')).toBe(String(kacheln.length * SPALTE));
+    const balken = screen.getAllByTestId('balken');
+    expect(balken.length).toBeGreaterThan(0);
+    const mitRegen = kacheln.flatMap((k, i) =>
+      /^0,0 mm$/.test(k.querySelector('.nass')!.textContent!) ? [] : [i],
+    );
+    // Jeder Balken steht über der Kachel derselben Stunde, und jede Kachel mit Regen hat einen Balken.
+    expect(balken.map((b) => Number(b.dataset.stunde))).toEqual(mitRegen);
+    for (const b of balken) {
+      const i = Number(b.dataset.stunde);
+      const mitte = Number(b.getAttribute('x')) + Number(b.getAttribute('width')) / 2;
+      expect(mitte).toBeCloseTo(spaltenMitte(i), 5);
+    }
+    // Fixture: Regen 15:00–17:00 Ortszeit, die erste Kachel ist 15:00.
+    expect(kacheln[0]).toHaveTextContent('15:00');
+    expect(mitRegen.slice(0, 3)).toEqual([0, 1, 2]);
+    expect(kacheln[1]).toHaveTextContent('0,4 mm');
   });
 
   it('Fehler: Meldung und „Erneut versuchen“ lädt neu', async () => {

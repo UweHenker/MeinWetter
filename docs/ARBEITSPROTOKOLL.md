@@ -4,6 +4,26 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 14.12.2026 – MW-20: Stundenkacheln synchron zur Grafik
+
+**Bearbeitet:** MW-20 (#45, neu angelegt nach Uwes Meldung mit Screenshot), Branch `claude/project-thread-7s78eq`
+
+**Erledigt**
+- Ursache gefunden: kein Zeitzonenfehler. Grafik und Kacheln zeigen dieselben 48 Stunden (Ortszeit), aber die Grafik war auf die Kartenbreite gestaucht (ca. 22 px je Stunde), die Kacheln ca. 62 px breit und separat scrollbar. Stunde 06:00 der Grafik stand deshalb über der Kachel 00:00.
+- Grafik und Kacheln liegen jetzt in einem gemeinsamen Scrollbereich mit gleicher Spaltenbreite (`SPALTE` = 62 px, CSS-Variable `--spalte`).
+- Grafik: Tageswechsel als gestrichelte Linie, Höchst- und Tiefstwert an der Linie beschriftet (statt fester Achse links), Uhrzeiten kommen aus den Kacheln. Legende unter dem Scrollbereich.
+
+**Testergebnisse**
+- TC-20.1 ✅ (Unit), TC-20.2 ✅ (E2E Chromium), alle Unit-Tests 231/231, E2E Chromium 34/34, Lint und Prettier ✅. WebKit/iPhone läuft in der CI.
+
+**Probleme / Offene Punkte**
+- TC-20.3 manuell auf dem iPhone.
+
+**Nächste Schritte**
+- Review und Merge durch Uwe.
+
+---
+
 ## 13.12.2026 – Version 0.2.0 und Installationspakete
 
 **Bearbeitet:** Release 0.2.0 nach MW-08, MW-10 bis MW-15 und MW-18, Branch `claude/project-thread-15d48h-release-0.2.0`

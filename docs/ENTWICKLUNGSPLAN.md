@@ -72,6 +72,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-16 (#18)](https://github.com/UweHenker/MeinWetter/issues/18) | Windows-Installationspaket (MSI) | M4 – iPhone & Betrieb |
 | [MW-17 (#30)](https://github.com/UweHenker/MeinWetter/issues/30) | macOS-Installationspaket (DMG) | M4 – iPhone & Betrieb |
 | [MW-18 (#40)](https://github.com/UweHenker/MeinWetter/issues/40) | Vorhersage ohne gefühlte Temperatur, Rückblick auf 2 Tage mit 24-h-Vorhersage vs. Ist | M2 – Rückblick (Kernfunktion) |
+| [MW-20 (#45)](https://github.com/UweHenker/MeinWetter/issues/45) | Stundenkacheln synchron zur 48-Stunden-Grafik | M1 – Vorhersage (MVP) |
 
 Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
 MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
