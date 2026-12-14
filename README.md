@@ -8,6 +8,11 @@ Web-App (PWA) fürs iPhone und den Browser:
 - Ist-Wetter aus Messungen von DWD- bzw. SYNOP-Stationen (Bright Sky), sonst Modellanalyse
 - Installierbar auf dem Home-Bildschirm, startet auch offline
 
+<p>
+  <img src="docs/screenshots/iphone-vorhersage.png" width="260" alt="Vorhersage-Ansicht auf dem iPhone">
+  <img src="docs/screenshots/iphone-rueckblick.png" width="260" alt="Rückblick: Vorhersage von gestern gegen Messwerte">
+</p>
+
 ### Auf dem iPhone installieren
 1. Die veröffentlichte Adresse in **Safari** öffnen.
 2. Teilen-Symbol → **Zum Home-Bildschirm**.
