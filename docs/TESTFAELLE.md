@@ -208,3 +208,11 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-18.2 | Unit/E2E | Rückblick öffnen | Tagesauswahl: Gestern, Vorgestern; keine Vorlauf-Auswahl | ✅ 13.12.2026 (Unit und E2E) |
 | TC-18.3 | E2E | Vorgestern wählen | Anfrage mit `start_date` = vorgestern und `temperature_2m_previous_day1` | ✅ 13.12.2026 (Unit und E2E) |
 | TC-18.4 | Unit | Stundentabelle | Spalten Zeit, Vorhersage (24 h vorher), Ist (gemessen), Abweichung | ✅ 13.12.2026 |
+
+## MW-20 – Stundenkacheln synchron zur 48-Stunden-Grafik ([#45](https://github.com/UweHenker/MeinWetter/issues/45))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-20.1 | Unit | Fixture Berlin, Vorhersage-Ansicht rendern | SVG-Breite = Kachelanzahl × 62; Balken genau bei den Kacheln mit Regen, Balkenmitte = Spaltenmitte | ✅ 14.12.2026 |
+| TC-20.2 | E2E | Balken- und Kachelpositionen messen, Scrollbereich um 900 px scrollen, erneut messen | Abstand der Mitten < 1 px; Kachel unter jedem Balken zeigt Niederschlag > 0,0 mm | ✅ 14.12.2026 (E2E Chromium; iPhone/WebKit in CI) |
+| TC-20.3 | Manuell | iPhone, Stundenleiste wischen | Grafik und Kacheln scrollen gemeinsam, Regenbalken über den Regenkacheln | ⬜ |

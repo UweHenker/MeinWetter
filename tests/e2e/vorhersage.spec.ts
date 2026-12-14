@@ -87,3 +87,38 @@ test('TC-05.6: Attribution und Modellname im DOM', async ({ page }) => {
     'https://open-meteo.com/',
   );
 });
+
+test('TC-20.2: Balken im Diagramm stehen genau über der Kachel derselben Stunde, auch nach Scrollen', async ({
+  page,
+}) => {
+  await vorbereiten(page);
+  await mockeVorhersage(page);
+  await page.goto('/');
+  await expect(page.getByTestId('stunde')).toHaveCount(48);
+  const bereich = page.getByTestId('stundenbereich');
+
+  async function pruefe() {
+    const paare = await page.evaluate(() => {
+      const kacheln = [...document.querySelectorAll('[data-testid="stunde"]')];
+      return [...document.querySelectorAll('[data-testid="balken"]')].map((b) => {
+        const i = Number((b as SVGElement).dataset.stunde);
+        const rb = b.getBoundingClientRect();
+        const rk = kacheln[i]!.getBoundingClientRect();
+        return {
+          balken: rb.left + rb.width / 2,
+          kachel: rk.left + rk.width / 2,
+          mm: kacheln[i]!.querySelector('.nass')!.textContent,
+        };
+      });
+    });
+    expect(paare.length).toBeGreaterThan(0);
+    for (const p of paare) {
+      expect(Math.abs(p.balken - p.kachel)).toBeLessThan(1);
+      expect(p.mm).not.toBe('0,0 mm');
+    }
+  }
+
+  await pruefe();
+  await bereich.evaluate((el) => (el.scrollLeft = 900));
+  await pruefe();
+});

@@ -262,6 +262,27 @@ summary {
   height: auto;
 }
 
+/* MW-20: Diagramm und Stundenkacheln scrollen gemeinsam, eine Spalte (--spalte) je Stunde. */
+.stundenbereich {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding-bottom: 0.5rem;
+}
+
+svg.diagramm {
+  display: block;
+  max-width: none;
+  margin: 0;
+}
+
+.diagramm .tageswechsel {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.35;
+}
+
 .diagramm .linie {
   fill: none;
   stroke: #d9480f;
@@ -281,6 +302,7 @@ summary {
 
 .legende {
   font-size: 0.85rem;
+  margin: 0.25rem 0 0.5rem;
 }
 
 .legende-linie,
@@ -305,16 +327,16 @@ summary {
 .stundenleiste {
   list-style: none;
   margin: 0;
-  padding: 0 0 0.5rem;
+  padding: 0;
   display: flex;
-  gap: 0.25rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
+  width: max-content;
 }
 
+/* Kachelbreite = Spaltenbreite minus Rand; die Kachelmitte liegt auf der Spaltenmitte. */
 .stunde {
-  flex: 0 0 3.6rem;
+  box-sizing: border-box;
+  flex: 0 0 calc(var(--spalte, 62px) - 4px);
+  margin: 0 2px;
   display: grid;
   justify-items: center;
   gap: 0.1rem;
