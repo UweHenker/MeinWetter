@@ -216,3 +216,14 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-20.1 | Unit | Fixture Berlin, Vorhersage-Ansicht rendern | SVG-Breite = Kachelanzahl × 62; Balken genau bei den Kacheln mit Regen, Balkenmitte = Spaltenmitte | ✅ 14.12.2026 |
 | TC-20.2 | E2E | Balken- und Kachelpositionen messen, Scrollbereich um 900 px scrollen, erneut messen | Abstand der Mitten < 1 px; Kachel unter jedem Balken zeigt Niederschlag > 0,0 mm | ✅ 14.12.2026 (E2E Chromium; iPhone/WebKit in CI) |
 | TC-20.3 | Manuell | iPhone, Stundenleiste wischen | Grafik und Kacheln scrollen gemeinsam, Regenbalken über den Regenkacheln | ⬜ |
+
+## MW-21 – Versionsanzeige mit automatischer Zählung, Querformat und Version 0.3 ([#47](https://github.com/UweHenker/MeinWetter/issues/47))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-21.1 | Unit | `versionAus('0.3.0', 71)`, `versionAus('0.3.0', null)`, `versionAus('0.3', 5)` | „0.3.71“, „0.3.0“, Fehler | ✅ 15.12.2026 |
+| TC-21.2 | Unit | `appVersion()` im vollständigen Clone | dritte Stelle = `git rev-list --count HEAD` | ✅ 15.12.2026 |
+| TC-21.3 | E2E | Startseite laden | „Version …“ unter der Überschrift, gleich wie `version.json` | ✅ 15.12.2026 (E2E Chromium; iPhone/WebKit in CI) |
+| TC-21.4 | E2E | Viewport 1600 × 900 | Standort links neben der Vorhersage, oben bündig, Vorhersage > 1000 px breit, kein Überlauf | ✅ 15.12.2026 (E2E Chromium) |
+| TC-21.5 | E2E | Viewport 1600 × 900, Kachel- und Spaltenmitten messen | Abweichung < 1 px | ✅ 15.12.2026 (E2E Chromium) |
+| TC-21.6 | Manuell | Altes MSI installiert, neues MSI installieren, MeinWetter öffnen | Neue Versionsnummer unter „MeinWetter“, neues Layout | ⬜ |

@@ -4,6 +4,30 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 15.12.2026 – MW-21: Versionsanzeige, Querformat, Version 0.3
+
+**Bearbeitet:** MW-21 (#47, neu angelegt nach Uwes Wunsch mit Screenshots der Windows-App), Branch `claude/project-thread-7s78eq`
+
+**Erledigt**
+- Uwes Screenshots zeigen noch das Layout vor MW-20. Wahrscheinliche Ursache: Der Service Worker lieferte die alte, zwischengespeicherte App aus, oder es lief noch das alte MSI. Jetzt lädt die Seite nach einem Service-Worker-Update einmal selbst neu, und die Version steht sichtbar unter der Überschrift.
+- `scripts/version.mjs`: Major.Minor aus `package.json` (jetzt 0.3.0), dritte Stelle = Anzahl der Commits. Genutzt von Vite (App, `version.json`), `installer/windows/build.ps1` und `installer/macos/build.sh`. Alle Workflows checken mit `fetch-depth: 0` aus.
+- Querformat ab 64rem Breite: App bis 112rem breit, Standort und Einstellungen links (22rem), Ansicht rechts. Schmale Ansicht unverändert. Manifest `orientation: any`.
+- Grafik und Kacheln im Querformat zusätzlich per E2E auf gleiche x-Achse geprüft.
+
+**Entscheidungen**
+- Commit-Anzahl statt Build-Nummer der CI: gleich für alle Workflows und lokal reproduzierbar, steigt monoton (MSI-Upgrade funktioniert).
+
+**Testergebnisse**
+- TC-21.1 bis TC-21.5 ✅, Unit 233/233, E2E Chromium 37/37, Lint, Prettier und Typecheck ✅. WebKit/iPhone läuft in der CI.
+
+**Probleme / Offene Punkte**
+- TC-21.6 manuell unter Windows.
+
+**Nächste Schritte**
+- Review und Merge durch Uwe, danach MSI aus `main`.
+
+---
+
 ## 14.12.2026 – MW-20: Stundenkacheln synchron zur Grafik
 
 **Bearbeitet:** MW-20 (#45, neu angelegt nach Uwes Meldung mit Screenshot), Branch `claude/project-thread-7s78eq`

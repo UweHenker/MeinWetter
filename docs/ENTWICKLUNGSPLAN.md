@@ -73,6 +73,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-17 (#30)](https://github.com/UweHenker/MeinWetter/issues/30) | macOS-Installationspaket (DMG) | M4 – iPhone & Betrieb |
 | [MW-18 (#40)](https://github.com/UweHenker/MeinWetter/issues/40) | Vorhersage ohne gefühlte Temperatur, Rückblick auf 2 Tage mit 24-h-Vorhersage vs. Ist | M2 – Rückblick (Kernfunktion) |
 | [MW-20 (#45)](https://github.com/UweHenker/MeinWetter/issues/45) | Stundenkacheln synchron zur 48-Stunden-Grafik | M1 – Vorhersage (MVP) |
+| [MW-21 (#47)](https://github.com/UweHenker/MeinWetter/issues/47) | Versionsanzeige mit automatischer Zählung, Querformat und Version 0.3 | M4 – iPhone & Betrieb |
 
 Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
 MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
@@ -83,6 +84,7 @@ MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.
 - Testfälle werden zusätzlich in [TESTFAELLE.md](TESTFAELLE.md) geführt, inklusive Status.
 - Ein Branch pro Issue (`mw-XX-kurzname`), ein PR mit „Closes #N“, und Merge nur bei grüner CI.
 - Jede Arbeitssitzung bekommt einen Eintrag im [Arbeitsprotokoll](ARBEITSPROTOKOLL.md).
+- **Versionsnummer** (seit MW-21): Major.Minor stehen in `package.json` und werden von Hand erhöht; die dritte Stelle ist die Anzahl der Commits und zählt automatisch hoch (`scripts/version.mjs`). Dieselbe Nummer steht unter „MeinWetter“, auf der Info-Seite, in `version.json` und im MSI/DMG.
 
 ### Definition of Done
 1. Alle Abnahmekriterien des Issues sind abgehakt.

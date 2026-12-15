@@ -2,13 +2,15 @@
 
 Wettervorhersage und Rückblick: Wie gut war die Vorhersage von gestern?
 
-## Funktionen (Version 0.2.0)
+## Funktionen (Version 0.3)
 
 - **Vorhersage** für GPS-Standort, Ortssuche oder Koordinaten: jetzt, 48 Stunden, 7 Tage; Modell und Einheiten wählbar.
 - **Rückblick** (`/rueckblick`): für gestern und vorgestern die Vorhersage von 24 Stunden vorher gegen Messungen der nächsten DWD-Station (Bright Sky) bzw. die Modellanalyse; stündliche Abweichung, Kennzahlen mit Ampel und Klartext, Tageszusammenfassung.
 - **Genauigkeit** (`/genauigkeit`): MAE, Bias und Regen-Trefferquote über 7 oder 30 Tage, Rangliste der Modelle.
 - **Eigene Snapshots**: Die App merkt sich, was sie angezeigt hat (48 h, 30 Tage), Export als CSV/JSON.
 - **PWA**: auf dem iPhone über „Zum Home-Bildschirm“ installierbar, offline mit der letzten Vorhersage.
+- **Querformat**: In breiten Fenstern (z. B. Windows-App) stehen Standort und Einstellungen links, die Ansicht rechts.
+- **Versionsnummer** unter der Überschrift; die dritte Stelle zählt mit jedem Commit automatisch hoch (`node scripts/version.mjs`).
 - **Installationspakete** für Windows (MSI) und macOS (DMG), **iPhone-App** als Capacitor-Prototyp (`ios/`).
 
 ## Schnellstart
