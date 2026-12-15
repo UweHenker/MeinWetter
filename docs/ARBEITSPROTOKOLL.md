@@ -4,6 +4,26 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 15.12.2026 – MW-23: Y-Achsen für Temperatur und Niederschlag
+
+**Bearbeitet:** MW-23 (#51, neu angelegt nach Uwes Test von 0.3.67), Branch `claude/project-thread-7s78eq`
+
+**Erledigt**
+- Rückmeldung zu 0.3.67 (MW-21/MW-22): Querformat, Version und Aktualisierung passen; es fehlten beschriftete Y-Achsen.
+- `src/core/achse.ts`: schöne Achsenteilung (1, 2, 2,5, 5 × 10^n), Property-Test mit fast-check.
+- Grafik: feste Achse links (Temperatur, °C/°F) und rechts (Niederschlag, mm/h ab 0) neben dem Scrollbereich; Hilfslinien auf Höhe der Temperatur-Teilstriche; Balken nutzen die volle Höhe der rechten Achse. Min/Max-Beschriftung an der Linie entfällt (Achse ersetzt sie). Legende nennt Einheit und Achse.
+
+**Testergebnisse**
+- TC-23.1 bis TC-23.3 ✅, Unit 242/242, E2E Chromium 37/37 (TC-05.3, TC-20.2, TC-21.5 weiter grün), Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-23.4 manuell unter Windows.
+
+**Nächste Schritte**
+- Review und Merge durch Uwe, danach MSI aus `main`.
+
+---
+
 ## 15.12.2026 – MW-22: Automatische Aktualisierung alle 5 Minuten
 
 **Bearbeitet:** MW-22 (#48, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-7s78eq-mw-22` (baut auf MW-21 auf)

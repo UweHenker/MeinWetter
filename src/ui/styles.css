@@ -328,6 +328,44 @@ summary {
   opacity: 0.7;
 }
 
+/* MW-23: Y-Achsen stehen fest links und rechts, dazwischen scrollen Diagramm und Kacheln. */
+.stundenrahmen {
+  display: flex;
+  align-items: flex-start;
+}
+
+.stundenrahmen > .stundenbereich {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.diagramm-achse {
+  flex: none;
+  display: block;
+}
+
+.diagramm-achse .achse {
+  font-size: 11px;
+  fill: currentColor;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagramm-achse .titel {
+  font-weight: 600;
+}
+
+.diagramm-achse .achsenlinie {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.diagramm .gitter {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.12;
+}
+
 /* MW-20: Diagramm und Stundenkacheln scrollen gemeinsam, eine Spalte (--spalte) je Stunde. */
 .stundenbereich {
   overflow-x: auto;

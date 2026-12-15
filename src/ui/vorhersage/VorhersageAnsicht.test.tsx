@@ -93,6 +93,47 @@ describe('Vorhersage-Ansicht', () => {
     expect(kacheln[1]).toHaveTextContent('0,4 mm');
   });
 
+  it('TC-23.3: Y-Achsen für Temperatur (links) und Niederschlag (rechts) passen zu Linie und Balken', async () => {
+    const { d } = dienste(new Response(fixture));
+    render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+    const kacheln = await screen.findAllByTestId('stunde');
+    const links = screen.getByTestId('achse-temperatur');
+    const rechts = screen.getByTestId('achse-niederschlag');
+    expect(links).toHaveTextContent('°C');
+    expect(rechts).toHaveTextContent('mm/h');
+    // Reihenfolge im Rahmen: linke Achse, Scrollbereich, rechte Achse.
+    const rahmen = links.parentElement!;
+    expect([...rahmen.children].map((c) => c.getAttribute('data-testid'))).toEqual([
+      'achse-temperatur',
+      'stundenbereich',
+      'achse-niederschlag',
+    ]);
+    const ticks = (achse: Element) =>
+      [...achse.querySelectorAll('[data-testid="tick"]')].map((g) => ({
+        wert: Number(g.textContent!.replace(',', '.')),
+        y: Number(g.querySelector('line')!.getAttribute('y1')),
+      }));
+    const n = ticks(rechts);
+    expect(n[0]!.wert).toBe(0);
+    const oben = n[n.length - 1]!;
+    // Balkenhöhe entspricht dem Wert auf der rechten Achse.
+    for (const b of screen.getAllByTestId('balken')) {
+      const i = Number(b.dataset.stunde);
+      const mm = Number(
+        kacheln[i]!.querySelector('.nass')!.textContent!.replace(' mm', '').replace(',', '.'),
+      );
+      const hoehe = Number(b.getAttribute('height'));
+      expect(hoehe / (n[0]!.y - oben.y)).toBeCloseTo(mm / oben.wert, 1);
+    }
+    // Temperatur-Teilstriche umfassen alle Werte, Hilfslinien liegen auf ihrer Höhe.
+    const t = ticks(links);
+    expect(t.length).toBeGreaterThanOrEqual(2);
+    const gitter = [...document.querySelectorAll('svg.diagramm line.gitter')].map((l) =>
+      Number(l.getAttribute('y1')),
+    );
+    expect(gitter).toEqual(t.map((x) => x.y));
+  });
+
   describe('MW-22: automatische Aktualisierung', () => {
     beforeEach(() => {
       vi.useFakeTimers({

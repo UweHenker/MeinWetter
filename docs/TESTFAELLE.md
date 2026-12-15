@@ -237,3 +237,12 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-22.3 | Unit | Aktualisierung antwortet mit HTTP 400 | Keine Fehlermeldung, 48 Kacheln bleiben | ✅ 15.12.2026 |
 | TC-22.4 | Unit | `getJson` mit `maxAlterMs: 60000` nach 30 s und nach 5,5 min | Erst Cache, dann neuer Abruf | ✅ 15.12.2026 |
 | TC-22.5 | Manuell | Windows-App 15 min offen lassen | „Aktualisiert“ springt alle 5 Minuten weiter | ⬜ |
+
+## MW-23 – Beschriftete Y-Achsen für Temperatur und Niederschlag ([#51](https://github.com/UweHenker/MeinWetter/issues/51))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-23.1 | Unit | `achsenTeilung(2.6, 8.8)` | 2, 4, 6, 8, 10 | ✅ 15.12.2026 |
+| TC-23.2 | Unit | `achsenTeilung(0, 1)`, `achsenTeilung(0, 2)` | 0 … 1 in 0,25; 0 … 2 in 0,5 | ✅ 15.12.2026 |
+| TC-23.3 | Unit | Vorhersage-Ansicht mit Fixture | Achse links „°C“, rechts „mm/h“ ab 0; Balkenhöhe passt zur rechten Achse; Hilfslinien auf Höhe der Temperatur-Teilstriche | ✅ 15.12.2026 |
+| TC-23.4 | Manuell | Windows-App, Stundenleiste scrollen | Achsen bleiben stehen, Werte ablesbar | ⬜ |
