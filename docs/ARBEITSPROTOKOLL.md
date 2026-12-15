@@ -4,6 +4,25 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 15.12.2026 – MW-25: Rechte Y-Achse direkt an der Grafik
+
+**Bearbeitet:** MW-25 (#55, neu angelegt nach Uwes Rückmeldung zu 0.3.72), Branch `claude/project-thread-7s78eq`
+
+**Erledigt**
+- Ursache: Der Scrollbereich zwischen den Achsen wuchs auf die volle Breite (`flex: 1 1 auto`). Bei wenigen Spalten (Raster 3 h, breites Fenster) stand die rechte Achse deshalb weit neben der Grafik. Jetzt `flex: 0 1 auto`: nicht wachsen, bei Platzmangel schrumpfen und scrollen.
+- Überschrift „· alle 3 Stunden“ statt „· alle 3 stunden“.
+
+**Testergebnisse**
+- TC-25.1 und TC-25.2 ✅, Unit 245/245, E2E Chromium 40/40, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-25.3 manuell unter Windows.
+
+**Nächste Schritte**
+- Review und Merge durch Uwe, danach MSI aus `main`.
+
+---
+
 ## 15.12.2026 – MW-24: Zeitraster der x-Achse
 
 **Bearbeitet:** MW-24 (#53, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-7s78eq`

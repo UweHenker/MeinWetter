@@ -335,7 +335,8 @@ summary {
 }
 
 .stundenrahmen > .stundenbereich {
-  flex: 1 1 auto;
+  /* MW-25: nicht wachsen, damit die rechte Achse direkt an der Grafik steht; bei Platzmangel scrollen. */
+  flex: 0 1 auto;
   min-width: 0;
 }
 
