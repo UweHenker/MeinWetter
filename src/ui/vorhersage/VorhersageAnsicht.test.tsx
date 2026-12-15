@@ -152,7 +152,7 @@ describe('Vorhersage-Ansicht', () => {
     ]);
     expect(kacheln).toHaveLength(16);
     expect(screen.getByRole('heading', { name: /Nächste 48 Stunden/ })).toHaveTextContent(
-      'alle 3 stunden',
+      'alle 3 Stunden',
     );
     const svg = screen.getByRole('img', { name: /Temperatur zwischen/ });
     expect(svg.getAttribute('width')).toBe(String(16 * SPALTE));

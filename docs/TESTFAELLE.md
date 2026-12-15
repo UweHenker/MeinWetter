@@ -256,3 +256,11 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-24.3 | Unit | Vorhersage-Ansicht mit `raster: 3` | 16 Kacheln ab 15:00 im 3-h-Abstand, SVG 16 × 62 px, Balken nur bei Regen, Jetzt 15:00 | ✅ 15.12.2026 |
 | TC-24.4 | E2E | „Alle 3 Stunden“ wählen, messen, neu laden | 16 Kacheln, Abweichung < 1 px, Einstellung bleibt | ✅ 15.12.2026 (E2E Chromium) |
 | TC-24.5 | Manuell | Windows-App, Raster umschalten | Grafik und Kacheln wechseln gemeinsam | ⬜ |
+
+## MW-25 – Rechte Y-Achse direkt an der Grafik ([#55](https://github.com/UweHenker/MeinWetter/issues/55))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-25.1 | E2E | 1600 × 900, Zeitraster 3 h | Achsen bündig an der Grafik (< 1 px), Überschrift „· alle 3 Stunden“ | ✅ 15.12.2026 (E2E Chromium) |
+| TC-25.2 | E2E | 800 × 900, stündlich | Scrollbereich scrollt, rechte Achse innerhalb des Rahmens | ✅ 15.12.2026 (E2E Chromium) |
+| TC-25.3 | Manuell | Windows-App, Raster 1/2/3 | Rechte Achse immer direkt an der Grafik | ⬜ |

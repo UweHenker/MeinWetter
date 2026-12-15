@@ -285,7 +285,7 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
         {e.raster > 1 && (
           <span className="raster" data-testid="raster">
             {' '}
-            · {RASTER_TEXT[e.raster].toLowerCase()}
+            · {RASTER_TEXT[e.raster].replace(/^A/, 'a')}
           </span>
         )}
       </h3>

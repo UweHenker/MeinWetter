@@ -100,3 +100,37 @@ test('TC-24.4: Zeitraster „Alle 3 Stunden“ → 16 Kacheln, Grafikspalten dec
   await page.reload();
   await expect(page.getByTestId('stunde')).toHaveCount(16);
 });
+
+test('TC-25.1: rechte Y-Achse steht direkt an der Grafik (Raster 3 h, breites Fenster)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await page.getByLabel('Zeitraster').selectOption('3');
+  await expect(page.getByTestId('stunde')).toHaveCount(16);
+  const grafik = (await page.locator('svg.diagramm').boundingBox())!;
+  const rechts = (await page.getByTestId('achse-niederschlag').boundingBox())!;
+  const links = (await page.getByTestId('achse-temperatur').boundingBox())!;
+  expect(Math.abs(rechts.x - (grafik.x + grafik.width))).toBeLessThan(1);
+  expect(Math.abs(links.x + links.width - grafik.x)).toBeLessThan(1);
+  await expect(page.getByRole('heading', { name: /Nächste 48 Stunden/ })).toContainText(
+    '· alle 3 Stunden',
+  );
+});
+
+test('TC-25.2: stündlich bei schmalem Fenster scrollt die Grafik, beide Achsen bleiben sichtbar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await expect(page.getByTestId('stunde')).toHaveCount(48);
+  const rahmen = (await page.locator('.stundenrahmen').boundingBox())!;
+  const rechts = (await page.getByTestId('achse-niederschlag').boundingBox())!;
+  expect(rechts.x + rechts.width).toBeLessThanOrEqual(rahmen.x + rahmen.width + 1);
+  const scrollbar = await page
+    .getByTestId('stundenbereich')
+    .evaluate((el) => el.scrollWidth > el.clientWidth);
+  expect(scrollbar).toBe(true);
+});
