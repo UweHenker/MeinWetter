@@ -18,6 +18,11 @@ describe('Achsenteilung (MW-23)', () => {
     expect(achsenTeilung(0, 7.3).ticks).toEqual([0, 2, 4, 6, 8]);
   });
 
+  it('Rundungsrauschen am Rand (CI-Fund 15.12.2026)', () => {
+    const a = achsenTeilung(0, 5.000000001, 4);
+    expect(a.bis).toBeGreaterThanOrEqual(5.000000001);
+  });
+
   it('negative Werte und gleiche Grenzen', () => {
     expect(achsenTeilung(-3.2, 1.1).ticks).toEqual([-4, -2, 0, 2]);
     expect(achsenTeilung(5, 5)).toMatchObject({ von: 5, bis: 6 });
@@ -40,6 +45,7 @@ describe('Achsenteilung (MW-23)', () => {
           expect(a.ticks.length).toBeGreaterThanOrEqual(2);
         },
       ),
+      { numRuns: 1000 },
     );
   });
 });
