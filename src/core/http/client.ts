@@ -32,8 +32,17 @@ export interface HttpClientOptions {
   maxDelayMs?: number;
 }
 
+/** Optionen für eine einzelne Anfrage. */
+export interface AnfrageOptionen {
+  /**
+   * MW-22: Höchstalter einer Antwort aus dem Cache in ms. Ältere Einträge werden neu geladen,
+   * auch wenn sie laut `cacheTtlMs` noch gültig wären (z. B. automatische Aktualisierung).
+   */
+  maxAlterMs?: number;
+}
+
 export interface HttpClient {
-  getJson<T = unknown>(url: string): Promise<T>;
+  getJson<T = unknown>(url: string, optionen?: AnfrageOptionen): Promise<T>;
   /** Leert den Cache (z. B. für „Aktualisieren“). */
   clearCache(): void;
   /** Für Tests und Diagnose: Anzahl tatsächlich ausgeführter Requests. */
@@ -41,6 +50,8 @@ export interface HttpClient {
 }
 
 interface CacheEntry {
+  /** Zeitpunkt, zu dem die Antwort geladen wurde. */
+  geladen: number;
   expires: number;
   value: unknown;
 }
@@ -138,9 +149,11 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
   }
 
   return {
-    async getJson<T>(url: string): Promise<T> {
+    async getJson<T>(url: string, optionen: AnfrageOptionen = {}): Promise<T> {
       const hit = cache.get(url);
-      if (hit && hit.expires > now()) return hit.value as T;
+      const frischGenug =
+        optionen.maxAlterMs === undefined || now() - (hit?.geladen ?? 0) < optionen.maxAlterMs;
+      if (hit && hit.expires > now() && frischGenug) return hit.value as T;
       if (hit) cache.delete(url);
 
       const running = inFlight.get(url);
@@ -148,7 +161,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
 
       const promise = load(url)
         .then((value) => {
-          cache.set(url, { value, expires: now() + cacheTtlMs });
+          cache.set(url, { value, geladen: now(), expires: now() + cacheTtlMs });
           while (cache.size > cacheMaxEntries) {
             const oldest = cache.keys().next().value as string;
             cache.delete(oldest);

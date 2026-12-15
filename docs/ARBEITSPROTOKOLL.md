@@ -4,6 +4,29 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 15.12.2026 – MW-22: Automatische Aktualisierung alle 5 Minuten
+
+**Bearbeitet:** MW-22 (#48, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-7s78eq-mw-22` (baut auf MW-21 auf)
+
+**Erledigt**
+- Vorhersage-Ansicht lädt alle 5 Minuten neu, nur bei sichtbarer Seite; nach Rückkehr in den Vordergrund sofort, wenn ≥ 5 min vergangen. Kein Ladeindikator, bei Fehlern bleiben die Daten stehen.
+- HTTP-Client: neue Option `maxAlterMs` je Anfrage, damit der 15-min-Cache die Aktualisierung nicht blockiert. Die automatische Aktualisierung verlangt eine Antwort jünger als 1 min.
+- Anzeige „Aktualisiert HH:MM Uhr · automatisch alle 5 Minuten“ (Ortszeit des Standorts).
+
+**Entscheidungen**
+- Nur die Vorhersage wird automatisch aktualisiert, nicht Rückblick und Genauigkeit (Messwerte ändern sich stündlich, Bright Sky schonen). Höchstens 12 Abrufe pro Stunde und Fenster, weit unter dem Open-Meteo-Limit.
+
+**Testergebnisse**
+- TC-22.1 bis TC-22.4 ✅, Unit 237/237, E2E Chromium 37/37, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-22.5 manuell unter Windows.
+
+**Nächste Schritte**
+- Nach MW-21 mergen, dann MSI aus `main`.
+
+---
+
 ## 15.12.2026 – MW-21: Versionsanzeige, Querformat, Version 0.3
 
 **Bearbeitet:** MW-21 (#47, neu angelegt nach Uwes Wunsch mit Screenshots der Windows-App), Branch `claude/project-thread-7s78eq`

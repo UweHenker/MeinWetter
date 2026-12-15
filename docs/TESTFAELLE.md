@@ -227,3 +227,13 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-21.4 | E2E | Viewport 1600 × 900 | Standort links neben der Vorhersage, oben bündig, Vorhersage > 1000 px breit, kein Überlauf | ✅ 15.12.2026 (E2E Chromium) |
 | TC-21.5 | E2E | Viewport 1600 × 900, Kachel- und Spaltenmitten messen | Abweichung < 1 px | ✅ 15.12.2026 (E2E Chromium) |
 | TC-21.6 | Manuell | Altes MSI installiert, neues MSI installieren, MeinWetter öffnen | Neue Versionsnummer unter „MeinWetter“, neues Layout | ⬜ |
+
+## MW-22 – Vorhersage alle 5 Minuten automatisch aktualisieren ([#48](https://github.com/UweHenker/MeinWetter/issues/48))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-22.1 | Unit | Ansicht laden, Uhr 4:59 min, dann 5:00 min vorstellen | 1 Abruf, dann 2; kein Ladeindikator; „Aktualisiert 15:35 Uhr“ | ✅ 15.12.2026 |
+| TC-22.2 | Unit | Seite verdeckt, 15 min vorstellen, dann wieder sichtbar | Kein Abruf im Hintergrund, beim Zurückkehren sofort einer | ✅ 15.12.2026 |
+| TC-22.3 | Unit | Aktualisierung antwortet mit HTTP 400 | Keine Fehlermeldung, 48 Kacheln bleiben | ✅ 15.12.2026 |
+| TC-22.4 | Unit | `getJson` mit `maxAlterMs: 60000` nach 30 s und nach 5,5 min | Erst Cache, dann neuer Abruf | ✅ 15.12.2026 |
+| TC-22.5 | Manuell | Windows-App 15 min offen lassen | „Aktualisiert“ springt alle 5 Minuten weiter | ⬜ |
