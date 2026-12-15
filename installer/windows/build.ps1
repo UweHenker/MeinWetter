@@ -16,7 +16,7 @@
 #>
 [CmdletBinding()]
 param(
-  # Produktversion; Standard: "version" aus package.json
+  # Produktversion; Standard: scripts/version.mjs (Major.Minor aus package.json, dritte Stelle = Commits)
   [string]$Version,
   # npm ci überspringen (node_modules ist bereits aktuell)
   [switch]$SkipNpmCi
@@ -39,7 +39,8 @@ function Invoke-Schritt([string]$Titel, [scriptblock]$Befehl) {
 }
 
 if (-not $Version) {
-  $Version = (Get-Content (Join-Path $Wurzel 'package.json') -Raw | ConvertFrom-Json).version
+  # MW-21: Major.Minor aus package.json, dritte Stelle = Anzahl der Commits
+  $Version = (& node (Join-Path $Wurzel 'scripts/version.mjs')).Trim()
 }
 if ($Version -notmatch '^\d+\.\d+\.\d+$') {
   throw "Ungültige Version '$Version' (erwartet: Major.Minor.Patch, z. B. 0.1.0)"

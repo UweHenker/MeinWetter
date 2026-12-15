@@ -23,7 +23,7 @@ Log: `%LOCALAPPDATA%\MeinWetter\starter.log`.
 Unter Windows mit Node.js ≥ 20, Go ≥ 1.24 und .NET SDK ≥ 8:
 
 ```powershell
-pwsh installer/windows/build.ps1                  # Version aus package.json
+pwsh installer/windows/build.ps1                  # Version aus scripts/version.mjs (z. B. 0.3.71)
 pwsh installer/windows/build.ps1 -Version 0.2.0   # eigene Version
 pwsh installer/windows/test-msi.ps1 -Msi installer/windows/out/MeinWetter-0.1.0-x64.msi   # Rauchtest (Admin)
 ```

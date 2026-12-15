@@ -1,8 +1,8 @@
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { appVersion } from './scripts/version.mjs';
 
 /** MW-14: Version und Commit für die Info-Seite; in GitHub Actions aus `GITHUB_SHA`. */
 function commit(): string {
@@ -17,11 +17,8 @@ function commit(): string {
   }
 }
 
-const version = (
-  JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
-    version: string;
-  }
-).version;
+// MW-21: dritte Stelle = Anzahl der Commits (automatisch hochgezählt), siehe scripts/version.mjs.
+const version = appVersion();
 const buildCommit = commit();
 
 /** Legt `version.json` neben die App, damit das Deployment geprüft werden kann (TC-14.4). */
@@ -62,7 +59,7 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         theme_color: '#1f6fd1',
         background_color: '#f3f6fa',
         icons: [

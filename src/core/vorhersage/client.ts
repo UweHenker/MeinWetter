@@ -47,6 +47,8 @@ export interface VorhersageOptionen {
   tage?: number;
   /** Open-Meteo-Modell, z. B. `icon_d2`; ohne Angabe wählt Open-Meteo die beste Kombination. */
   modell?: string;
+  /** MW-22: Höchstalter einer zwischengespeicherten Antwort in ms (automatische Aktualisierung). */
+  maxAlterMs?: number;
 }
 
 /** Zeitpunkt in zwei Formen: UTC für Berechnungen, Ortszeit des Standorts für die Anzeige. */
@@ -124,7 +126,8 @@ export async function fetchForecast(
   optionen: VorhersageOptionen = {},
 ): Promise<Vorhersage> {
   const url = forecastUrl(ort, optionen);
-  return parseForecast(await http.getJson(url), url);
+  const anfrage = optionen.maxAlterMs === undefined ? {} : { maxAlterMs: optionen.maxAlterMs };
+  return parseForecast(await http.getJson(url, anfrage), url);
 }
 
 /** Prüft eine Forecast-Antwort und übersetzt sie. Wirft `ApiError` bzw. `AntwortFormatError`. */

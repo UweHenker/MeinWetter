@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHttpClient } from '../../core/http/client';
 import type { Standort } from '../../core/standort';
 import { STANDARD_EINSTELLUNGEN } from '../../core/einstellungen';
 import type { Dienste } from '../dienste';
 import { SPALTE, spaltenMitte } from './Diagramm';
-import { VorhersageAnsicht } from './VorhersageAnsicht';
+import { AKTUALISIERUNG_MS, VorhersageAnsicht } from './VorhersageAnsicht';
 
 const fixture = readFileSync(
   join(import.meta.dirname, '../../../tests/fixtures/open-meteo/forecast-berlin-7d.json'),
@@ -91,6 +91,68 @@ describe('Vorhersage-Ansicht', () => {
     expect(kacheln[0]).toHaveTextContent('15:00');
     expect(mitRegen.slice(0, 3)).toEqual([0, 1, 2]);
     expect(kacheln[1]).toHaveTextContent('0,4 mm');
+  });
+
+  describe('MW-22: automatische Aktualisierung', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({
+        toFake: ['Date', 'setInterval', 'clearInterval'],
+        now: Date.UTC(2026, 11, 12, 14, 30),
+      });
+    });
+    afterEach(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    });
+
+    it('TC-22.1: lädt alle 5 Minuten neu, ohne die Daten auszublenden', async () => {
+      const { d, fetch } = dienste(new Response(fixture), new Response(fixture));
+      render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+      expect(await screen.findAllByTestId('stunde')).toHaveLength(48);
+      expect(screen.getByTestId('aktualisiert')).toHaveTextContent(
+        'Aktualisiert 15:30 Uhr · automatisch alle 5 Minuten',
+      );
+      expect(fetch).toHaveBeenCalledTimes(1);
+      act(() => vi.advanceTimersByTime(AKTUALISIERUNG_MS - 1000));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(fetch).toHaveBeenCalledTimes(1);
+      act(() => vi.advanceTimersByTime(1000));
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+      // Kein Ladeindikator, die Kacheln bleiben stehen.
+      expect(screen.queryByTestId('laden')).not.toBeInTheDocument();
+      expect(screen.getAllByTestId('stunde')).toHaveLength(48);
+      expect(await screen.findByText(/Aktualisiert 15:35 Uhr/)).toBeInTheDocument();
+    });
+
+    it('TC-22.2: im Hintergrund kein Abruf, beim Zurückkehren sofort', async () => {
+      const { d, fetch } = dienste(new Response(fixture), new Response(fixture));
+      render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+      await screen.findAllByTestId('stunde');
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      act(() => vi.advanceTimersByTime(3 * AKTUALISIERUNG_MS));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(fetch).toHaveBeenCalledTimes(1);
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    });
+
+    it('TC-22.3: Fehler bei der Aktualisierung lässt die angezeigten Daten stehen', async () => {
+      const { d, fetch } = dienste(
+        new Response(fixture),
+        new Response(JSON.stringify({ error: true, reason: 'Kaputt' }), { status: 400 }),
+      );
+      render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+      await screen.findAllByTestId('stunde');
+      act(() => vi.advanceTimersByTime(AKTUALISIERUNG_MS));
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 50));
+      });
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getAllByTestId('stunde')).toHaveLength(48);
+    });
   });
 
   it('Fehler: Meldung und „Erneut versuchen“ lädt neu', async () => {

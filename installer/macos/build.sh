@@ -9,7 +9,7 @@
 #
 # Voraussetzungen: macOS mit Xcode Command Line Tools, Node.js ≥ 20, Go ≥ 1.24.
 #
-#   installer/macos/build.sh                      # Version aus package.json
+#   installer/macos/build.sh                      # Version aus scripts/version.mjs
 #   installer/macos/build.sh --version 0.2.0 --skip-npm-ci
 set -euo pipefail
 
@@ -38,7 +38,8 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
 fi
 
 if [[ -z "$version" ]]; then
-  version="$(node -p "require('$wurzel/package.json').version")"
+  # MW-21: Major.Minor aus package.json, dritte Stelle = Anzahl der Commits
+  version="$(node "$wurzel/scripts/version.mjs")"
 fi
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "Ungültige Version '$version' (erwartet: Major.Minor.Patch, z. B. 0.1.0)" >&2

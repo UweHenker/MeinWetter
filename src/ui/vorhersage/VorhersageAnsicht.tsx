@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import {
   abfrageTage,
   EINHEIT_TEXT,
@@ -55,6 +55,13 @@ type Ergebnis =
   | { schluessel: string; art: 'fehler'; meldung: string }
   | { schluessel: string; art: 'ausserhalb' };
 
+/**
+ * MW-22: Die Vorhersage wird alle 5 Minuten neu geladen, aber nur, solange die Seite sichtbar ist
+ * (Ratenlimit Open-Meteo: höchstens 12 Abrufe pro Stunde und offenem Fenster). Wird die Seite nach
+ * längerer Pause wieder sichtbar, wird sofort aktualisiert.
+ */
+export const AKTUALISIERUNG_MS = 5 * 60 * 1000;
+
 /** So meldet Open-Meteo einen Ort außerhalb eines regionalen Modells (HTTP 400). */
 const KEINE_DATEN_AM_ORT = 'No data is available for this location';
 
@@ -62,18 +69,50 @@ const KEINE_DATEN_AM_ORT = 'No data is available for this location';
 export function VorhersageAnsicht({ dienste, standort, einstellungen }: Props) {
   const id = useId();
   const [versuch, setVersuch] = useState(0);
+  /** MW-22: zählt die automatischen Aktualisierungen; Teil der Effekt-Abhängigkeiten, nicht des Schlüssels. */
+  const [aktualisierung, setAktualisierung] = useState(0);
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
+  const ergebnisRef = useRef(ergebnis);
+  useEffect(() => {
+    ergebnisRef.current = ergebnis;
+  }, [ergebnis]);
   const e = einstellungen ?? STANDARD_EINSTELLUNGEN;
   const modell = e.modell;
   const imGebiet = standort ? imModellgebiet(modell, standort) : true;
 
   const schluessel = standort ? `${standort.breite},${standort.laenge},${modell}#${versuch}` : null;
 
+  // MW-22: alle 5 Minuten neu laden, solange die Seite sichtbar ist.
+  useEffect(() => {
+    if (!schluessel || !imGebiet) return;
+    let zuletzt = Date.now();
+    const aktualisiere = () => {
+      if (document.visibilityState !== 'visible') return;
+      zuletzt = Date.now();
+      setAktualisierung((n) => n + 1);
+    };
+    const takt = window.setInterval(aktualisiere, AKTUALISIERUNG_MS);
+    const sichtbar = () => {
+      if (Date.now() - zuletzt >= AKTUALISIERUNG_MS) aktualisiere();
+    };
+    document.addEventListener('visibilitychange', sichtbar);
+    return () => {
+      window.clearInterval(takt);
+      document.removeEventListener('visibilitychange', sichtbar);
+    };
+  }, [schluessel, imGebiet]);
+
   useEffect(() => {
     // Außerhalb des Modellgebiets gibt es keine Daten; das spart auch eine Anfrage.
     if (!standort || !schluessel || !imGebiet) return;
     let aktuell = true;
-    fetchForecast(dienste.http, standort, { modell, tage: abfrageTage(modell) }).then(
+    const automatisch = aktualisierung > 0;
+    fetchForecast(dienste.http, standort, {
+      modell,
+      tage: abfrageTage(modell),
+      // MW-22: Automatische Aktualisierung lädt wirklich neu (Cache sonst 15 min).
+      ...(automatisch ? { maxAlterMs: 60_000 } : {}),
+    }).then(
       (vorhersage) => {
         const jetzt = Date.now();
         speichereLetzteVorhersage(dienste.speicher, standort, modell, vorhersage, jetzt);
@@ -85,6 +124,9 @@ export function VorhersageAnsicht({ dienste, standort, einstellungen }: Props) {
       },
       (fehler: unknown) => {
         if (!aktuell) return;
+        // MW-22: Schlägt eine automatische Aktualisierung fehl, bleiben die angezeigten Daten stehen.
+        const alt = ergebnisRef.current;
+        if (automatisch && alt?.schluessel === schluessel && alt.art === 'daten') return;
         // Offline (MW-13): die zuletzt gespeicherte Vorhersage mit „Stand“ zeigen.
         const letzte =
           fehler instanceof NetworkError
@@ -114,7 +156,7 @@ export function VorhersageAnsicht({ dienste, standort, einstellungen }: Props) {
     };
     // `standort` steckt vollständig im Schlüssel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [schluessel, imGebiet, dienste.http]);
+  }, [schluessel, imGebiet, dienste.http, aktualisierung]);
 
   const titel = <h2 id={`${id}-titel`}>Vorhersage</h2>;
 
@@ -156,6 +198,12 @@ export function VorhersageAnsicht({ dienste, standort, einstellungen }: Props) {
               Erneut versuchen
             </button>
           </div>
+        )}
+        {ergebnis.offlineStand === undefined && (
+          <p className="aktualisiert" data-testid="aktualisiert">
+            Aktualisiert {uhrzeitIn(ergebnis.jetzt, ergebnis.vorhersage.zeitzone)} Uhr · automatisch
+            alle 5 Minuten
+          </p>
         )}
         <Daten
           v={ergebnis.vorhersage}
@@ -342,4 +390,14 @@ function Jetzt({ s, e }: { s: VorhersageStunde; e: Einstellungen }) {
 /** Ganze Grad ohne „-0“ (−0,4 °C wird als 0° angezeigt). */
 function grad(t: number | null): string {
   return formatNumber(t === null ? null : Math.round(t) + 0, 0);
+}
+
+/** MW-22: Uhrzeit „HH:MM“ eines Zeitpunkts in der Ortszeit des Standorts. */
+function uhrzeitIn(ms: number, zeitzone?: string): string {
+  return new Intl.DateTimeFormat('de-DE', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: zeitzone,
+  }).format(new Date(ms));
 }

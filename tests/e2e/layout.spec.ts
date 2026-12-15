@@ -1,0 +1,76 @@
+import { expect, test, type Page } from '@playwright/test';
+import { FIXTURE_JETZT, mockeVorhersage, mockeVorhersageVonGestern } from './hilfen';
+
+/** MW-21: Version im Kopf, Querformat-Layout, Grafik und Kacheln auf einer x-Achse. */
+async function vorbereiten(page: Page) {
+  await page.clock.setFixedTime(FIXTURE_JETZT);
+  await mockeVorhersageVonGestern(page);
+  await mockeVorhersage(page);
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'meinwetter.standort.letzter',
+      JSON.stringify({
+        breite: 52.52,
+        laenge: 13.405,
+        name: 'Berlin',
+        region: 'Berlin',
+        land: 'Deutschland',
+        quelle: 'suche',
+      }),
+    );
+  });
+}
+
+const vorhersage = (page: Page) => page.getByRole('region', { name: 'Vorhersage', exact: true });
+const standort = (page: Page) => page.getByRole('region', { name: 'Standort', exact: true });
+
+test('TC-21.3: Version steht unter „MeinWetter“ und stimmt mit version.json überein', async ({
+  page,
+  request,
+}) => {
+  const v = (await (await request.get('/version.json')).json()) as { version: string };
+  await vorbereiten(page);
+  await page.goto('/');
+  const kopf = page.getByTestId('app-version');
+  await expect(kopf).toHaveText(`Version ${v.version}`);
+  const h1 = await page.getByRole('heading', { level: 1, name: 'MeinWetter' }).boundingBox();
+  const box = await kopf.boundingBox();
+  expect(box!.y).toBeGreaterThan(h1!.y);
+});
+
+test.describe('Querformat 1600 × 900 (Windows-Fenster)', () => {
+  test.use({ viewport: { width: 1600, height: 900 } });
+
+  test('TC-21.4: Standort links, Vorhersage rechts daneben, kein Seitenüberlauf', async ({
+    page,
+  }) => {
+    await vorbereiten(page);
+    await page.goto('/');
+    await expect(page.getByTestId('stunde')).toHaveCount(48);
+    const s = (await standort(page).boundingBox())!;
+    const v = (await vorhersage(page).boundingBox())!;
+    expect(s.x + s.width).toBeLessThanOrEqual(v.x);
+    expect(Math.abs(s.y - v.y)).toBeLessThan(2);
+    expect(v.width).toBeGreaterThan(1000);
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(1600);
+  });
+
+  test('TC-21.5: jede Stundenspalte der Grafik liegt genau über ihrer Kachel', async ({ page }) => {
+    await vorbereiten(page);
+    await page.goto('/');
+    await expect(page.getByTestId('stunde')).toHaveCount(48);
+    const abweichung = await page.evaluate(() => {
+      const svg = document.querySelector('svg.diagramm')!.getBoundingClientRect();
+      const kacheln = [...document.querySelectorAll('[data-testid="stunde"]')];
+      const spalte = svg.width / kacheln.length;
+      return Math.max(
+        ...kacheln.map((k, i) => {
+          const r = k.getBoundingClientRect();
+          return Math.abs(r.left + r.width / 2 - (svg.left + (i + 0.5) * spalte));
+        }),
+      );
+    });
+    expect(abweichung).toBeLessThan(1);
+  });
+});

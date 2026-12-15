@@ -38,6 +38,14 @@ body {
   font-size: 1.75rem;
 }
 
+/* MW-21: Version direkt unter der Überschrift */
+.app-version {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
 .tagline {
   margin: 0.25rem 0 1rem;
   opacity: 0.75;
@@ -54,6 +62,57 @@ main {
   /* minmax(0, …): breite Kinder wie die Stundenleiste scrollen intern statt die Seite zu verbreitern */
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
+}
+
+/* MW-21: Hochformat/schmal: Standort, Ansicht, Einstellungen untereinander (wie bisher). */
+.seitenleiste,
+.seitenleiste-unten {
+  display: contents;
+}
+
+.hauptbereich {
+  order: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.seitenleiste-unten > * {
+  order: 2;
+}
+
+/* MW-21: Querformat (z. B. Windows-Fenster): breiter, Standort und Einstellungen links. */
+@media (orientation: landscape) and (min-width: 64rem) {
+  .app {
+    max-width: 112rem;
+  }
+
+  main.zweispaltig {
+    grid-template-columns: 22rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .seitenleiste,
+  .seitenleiste-unten {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .seitenleiste-unten > * {
+    order: 0;
+  }
+
+  .hauptbereich {
+    order: 0;
+  }
+
+  /* Rückblick- und Genauigkeitsdiagramme skalieren mit der Breite; nicht riesig werden lassen. */
+  figure.diagramm svg {
+    max-width: 64rem;
+  }
 }
 
 .card h2 {
@@ -260,6 +319,13 @@ summary {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* MW-22: Zeitpunkt der letzten automatischen Aktualisierung */
+.aktualisiert {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.7;
 }
 
 /* MW-20: Diagramm und Stundenkacheln scrollen gemeinsam, eine Spalte (--spalte) je Stunde. */
