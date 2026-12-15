@@ -34,7 +34,7 @@ import {
 } from '../../core/vorhersage';
 import { wetterbild } from '../../core/wettercode';
 import type { Dienste } from '../dienste';
-import { Diagramm, DiagrammLegende, SPALTE } from './Diagramm';
+import { Diagramm, DiagrammAchse, DiagrammLegende, SPALTE } from './Diagramm';
 
 interface Props {
   dienste: Dienste;
@@ -279,34 +279,39 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
       <h3 id={`${id}-stunden`}>
         {stunden.length < 48 ? `Nächste ${stunden.length} Stunden` : 'Nächste 48 Stunden'}
       </h3>
-      {/* MW-20: Diagramm und Kacheln in einem Scrollbereich mit gleicher Spaltenbreite. */}
-      <div
-        className="stundenbereich"
-        data-testid="stundenbereich"
-        style={{ '--spalte': `${SPALTE}px` } as CSSProperties}
-        tabIndex={0}
-        role="group"
-        aria-labelledby={`${id}-stunden`}
-      >
-        <Diagramm stunden={stunden} einheit={e.temperatur} />
-        <ol className="stundenleiste" aria-labelledby={`${id}-stunden`}>
-          {stunden.map((s) => {
-            const bild = wetterbild(s.wettercode);
-            return (
-              <li key={s.zeit} className="stunde" data-testid="stunde">
-                <span className="zeit">{uhrzeit(s.lokal)}</span>
-                <span className="symbol" role="img" aria-label={bild.text}>
-                  {bild.symbol}
-                </span>
-                <span className="temp">{grad(t(s.temperatur))}°</span>
-                <span className="nass">{formatNumber(s.niederschlag, 1)} mm</span>
-                <span className="wkt">{formatNumber(s.niederschlagWahrscheinlichkeit, 0)} %</span>
-              </li>
-            );
-          })}
-        </ol>
+      {/* MW-23: feste Y-Achsen links (Temperatur) und rechts (Niederschlag) neben dem Scrollbereich. */}
+      <div className="stundenrahmen">
+        <DiagrammAchse stunden={stunden} einheit={e.temperatur} seite="temperatur" />
+        {/* MW-20: Diagramm und Kacheln in einem Scrollbereich mit gleicher Spaltenbreite. */}
+        <div
+          className="stundenbereich"
+          data-testid="stundenbereich"
+          style={{ '--spalte': `${SPALTE}px` } as CSSProperties}
+          tabIndex={0}
+          role="group"
+          aria-labelledby={`${id}-stunden`}
+        >
+          <Diagramm stunden={stunden} einheit={e.temperatur} />
+          <ol className="stundenleiste" aria-labelledby={`${id}-stunden`}>
+            {stunden.map((s) => {
+              const bild = wetterbild(s.wettercode);
+              return (
+                <li key={s.zeit} className="stunde" data-testid="stunde">
+                  <span className="zeit">{uhrzeit(s.lokal)}</span>
+                  <span className="symbol" role="img" aria-label={bild.text}>
+                    {bild.symbol}
+                  </span>
+                  <span className="temp">{grad(t(s.temperatur))}°</span>
+                  <span className="nass">{formatNumber(s.niederschlag, 1)} mm</span>
+                  <span className="wkt">{formatNumber(s.niederschlagWahrscheinlichkeit, 0)} %</span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <DiagrammAchse stunden={stunden} einheit={e.temperatur} seite="niederschlag" />
       </div>
-      <DiagrammLegende stunden={stunden} />
+      <DiagrammLegende einheit={e.temperatur} />
       {luecke && (
         <Reichweite
           ab={`${tagesname(luecke.lokal.slice(0, 10), heute)}, ${uhrzeit(luecke.lokal)} Uhr`}

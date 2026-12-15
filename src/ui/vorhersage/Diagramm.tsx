@@ -1,3 +1,4 @@
+import { achsenTeilung, type Achse } from '../../core/achse';
 import { EINHEIT_TEXT, temperaturIn, type TemperaturEinheit } from '../../core/einstellungen';
 import { formatNumber } from '../../core/format';
 import { uhrzeit, type VorhersageStunde } from '../../core/vorhersage';
@@ -7,33 +8,35 @@ import { uhrzeit, type VorhersageStunde } from '../../core/vorhersage';
  * Spaltenbreite (CSS-Variable `--spalte`), damit Stunde i im Diagramm genau über Kachel i steht.
  */
 export const SPALTE = 62;
-const HOEHE = 170;
-const OBEN = 18;
-const UNTEN = 18;
-
-/** Obergrenze der Niederschlagsachse in mm/h (mindestens 1). */
-export function niederschlagSkala(stunden: readonly VorhersageStunde[]): number {
-  return Math.max(1, ...stunden.map((s) => s.niederschlag ?? 0));
-}
+/** Breite der festen Y-Achsen links (Temperatur) und rechts (Niederschlag), MW-23. */
+export const ACHSE = 46;
+const HOEHE = 190;
+const OBEN = 24;
+const UNTEN = 10;
+const INNEN = HOEHE - OBEN - UNTEN;
 
 /** Mitte der Spalte von Stunde `i` in px; dort steht auch die Mitte der Kachel `i`. */
 export function spaltenMitte(i: number): number {
   return i * SPALTE + SPALTE / 2;
 }
 
-/**
- * Temperatur (Linie) und Niederschlag (Balken) der nächsten Stunden als SVG.
- * Eine Spalte je Stunde, gleich breit wie eine Stundenkachel; das Diagramm scrollt mit den Kacheln,
- * deren Uhrzeiten zugleich die Zeitachse sind.
- */
-export function Diagramm({
-  stunden,
-  einheit = 'C',
-}: {
-  stunden: readonly VorhersageStunde[];
-  einheit?: TemperaturEinheit;
-}) {
-  const tEinheit = EINHEIT_TEXT[einheit];
+/** Gemeinsame Skalen von Diagramm und Achsen (MW-23). */
+export interface Skalen {
+  temperatur: Achse;
+  niederschlag: Achse;
+  /** y-Position einer Temperatur (in der gewählten Einheit). */
+  yT(t: number): number;
+  /** y-Position der Oberkante eines Niederschlagsbalkens. */
+  yN(mm: number): number;
+  temp(s: VorhersageStunde): number | null;
+  tMin: number;
+  tMax: number;
+}
+
+export function skalen(
+  stunden: readonly VorhersageStunde[],
+  einheit: TemperaturEinheit,
+): Skalen | null {
   const temp = (s: VorhersageStunde) => temperaturIn(s.temperatur, einheit);
   const temps = stunden.flatMap((s) => {
     const t = temp(s);
@@ -42,33 +45,57 @@ export function Diagramm({
   if (stunden.length < 2 || temps.length === 0) return null;
   const tMin = Math.min(...temps);
   const tMax = Math.max(...temps);
-  const spanne = Math.max(1, tMax - tMin);
-  const nassMax = niederschlagSkala(stunden);
+  const temperatur = achsenTeilung(tMin, tMax, 4);
+  // Niederschlag immer ab 0, mindestens bis 1 mm/h.
+  const nassMax = Math.max(1, ...stunden.map((s) => s.niederschlag ?? 0));
+  const niederschlag = achsenTeilung(0, nassMax, 4);
+  const unten = OBEN + INNEN;
+  return {
+    temperatur,
+    niederschlag,
+    yT: (t) => OBEN + (1 - (t - temperatur.von) / (temperatur.bis - temperatur.von)) * INNEN,
+    yN: (mm) => unten - (mm / niederschlag.bis) * INNEN,
+    temp,
+    tMin,
+    tMax,
+  };
+}
+
+/**
+ * Temperatur (Linie) und Niederschlag (Balken) der nächsten Stunden als SVG.
+ * Eine Spalte je Stunde, gleich breit wie eine Stundenkachel; das Diagramm scrollt mit den Kacheln,
+ * deren Uhrzeiten zugleich die Zeitachse sind. Die Y-Achsen stehen fest daneben (`DiagrammAchse`).
+ */
+export function Diagramm({
+  stunden,
+  einheit = 'C',
+}: {
+  stunden: readonly VorhersageStunde[];
+  einheit?: TemperaturEinheit;
+}) {
+  const sk = skalen(stunden, einheit);
+  if (!sk) return null;
+  const tEinheit = EINHEIT_TEXT[einheit];
   const summe = stunden.reduce((a, s) => a + (s.niederschlag ?? 0), 0);
   const breite = stunden.length * SPALTE;
-  const innen = HOEHE - OBEN - UNTEN;
-
-  const iMax = stunden.findIndex((s) => temp(s) === tMax);
-  const iMin = stunden.findIndex((s) => temp(s) === tMin);
   const x = spaltenMitte;
-  const y = (t: number) => OBEN + (1 - (t - tMin) / spanne) * innen;
 
   // Fehlende Werte unterbrechen die Linie statt als 0 zu zählen.
   const segmente: string[] = [];
   let aktuell = '';
   stunden.forEach((s, i) => {
-    const t = temp(s);
+    const t = sk.temp(s);
     if (t === null) {
       if (aktuell) segmente.push(aktuell);
       aktuell = '';
     } else {
-      aktuell += `${aktuell ? ' L' : 'M'}${x(i).toFixed(1)},${y(t).toFixed(1)}`;
+      aktuell += `${aktuell ? ' L' : 'M'}${x(i).toFixed(1)},${sk.yT(t).toFixed(1)}`;
     }
   });
   if (aktuell) segmente.push(aktuell);
 
   const beschreibung =
-    `Temperatur zwischen ${formatNumber(tMin, 1)} und ${formatNumber(tMax, 1)} ${tEinheit}, ` +
+    `Temperatur zwischen ${formatNumber(sk.tMin, 1)} und ${formatNumber(sk.tMax, 1)} ${tEinheit}, ` +
     `Niederschlag insgesamt ${formatNumber(summe, 1)} mm in ${stunden.length} Stunden.`;
 
   return (
@@ -80,6 +107,10 @@ export function Diagramm({
       role="img"
       aria-label={beschreibung}
     >
+      {/* Hilfslinien auf Höhe der Temperatur-Teilstriche */}
+      {sk.temperatur.ticks.map((t) => (
+        <line key={`g${t}`} className="gitter" x1={0} x2={breite} y1={sk.yT(t)} y2={sk.yT(t)} />
+      ))}
       {stunden.map((s, i) =>
         // Tageswechsel als dünne Linie zwischen 23:00 und 00:00.
         i > 0 && uhrzeit(s.lokal) === '00:00' ? (
@@ -89,7 +120,7 @@ export function Diagramm({
             x1={i * SPALTE}
             x2={i * SPALTE}
             y1={0}
-            y2={HOEHE - UNTEN}
+            y2={OBEN + INNEN}
           />
         ) : null,
       )}
@@ -102,41 +133,87 @@ export function Diagramm({
             data-stunde={i}
             x={x(i) - SPALTE * 0.3}
             width={SPALTE * 0.6}
-            y={HOEHE - UNTEN - (s.niederschlag / nassMax) * innen * 0.6}
-            height={(s.niederschlag / nassMax) * innen * 0.6}
+            y={sk.yN(s.niederschlag)}
+            height={OBEN + INNEN - sk.yN(s.niederschlag)}
           />
         ) : null,
       )}
       {segmente.map((d) => (
         <path key={d} d={d} className="linie" />
       ))}
-      {[iMax, iMin].map((i, n) => {
-        const t = temp(stunden[i]!);
-        // Höchst- und Tiefstwert direkt an der Linie (beim ersten Auftreten).
-        if (t === null || (n === 1 && iMin === iMax)) return null;
-        return (
+    </svg>
+  );
+}
+
+/**
+ * Feste Y-Achse neben dem scrollenden Diagramm (MW-23): links Temperatur, rechts Niederschlag.
+ * Gleiche Höhe und Skala wie das Diagramm, damit die Teilstriche auf Höhe der Werte stehen.
+ */
+export function DiagrammAchse({
+  stunden,
+  einheit = 'C',
+  seite,
+}: {
+  stunden: readonly VorhersageStunde[];
+  einheit?: TemperaturEinheit;
+  seite: 'temperatur' | 'niederschlag';
+}) {
+  const sk = skalen(stunden, einheit);
+  if (!sk) return null;
+  const links = seite === 'temperatur';
+  const achse = links ? sk.temperatur : sk.niederschlag;
+  const y = links ? sk.yT : sk.yN;
+  const titel = links ? EINHEIT_TEXT[einheit] : 'mm/h';
+  const stellen = achse.schritt >= 1 ? 0 : achse.schritt >= 0.5 ? 1 : 2;
+  const strich = links ? ACHSE - 1 : 1;
+  return (
+    <svg
+      className={`diagramm-achse ${seite}`}
+      data-testid={`achse-${seite}`}
+      width={ACHSE}
+      height={HOEHE}
+      viewBox={`0 0 ${ACHSE} ${HOEHE}`}
+      aria-hidden="true"
+    >
+      <text
+        x={links ? ACHSE - 6 : 6}
+        y={11}
+        className="achse titel"
+        textAnchor={links ? 'end' : 'start'}
+      >
+        {titel}
+      </text>
+      <line className="achsenlinie" x1={strich} x2={strich} y1={OBEN} y2={OBEN + INNEN} />
+      {achse.ticks.map((w) => (
+        <g key={w} data-testid="tick">
+          <line
+            className="achsenlinie"
+            x1={links ? ACHSE - 5 : 1}
+            x2={links ? ACHSE - 1 : 5}
+            y1={y(w)}
+            y2={y(w)}
+          />
           <text
-            key={`w${n}`}
-            x={x(i)}
-            y={n === 0 ? y(t) - 6 : y(t) + 14}
-            className="achse wert"
-            textAnchor="middle"
+            x={links ? ACHSE - 8 : 8}
+            y={y(w) + 4}
+            className="achse"
+            textAnchor={links ? 'end' : 'start'}
           >
-            {formatNumber(t, 1)} {tEinheit}
+            {formatNumber(w, stellen)}
           </text>
-        );
-      })}
+        </g>
+      ))}
     </svg>
   );
 }
 
 /** Legende zum Diagramm; steht außerhalb des scrollbaren Bereichs. */
-export function DiagrammLegende({ stunden }: { stunden: readonly VorhersageStunde[] }) {
+export function DiagrammLegende({ einheit = 'C' }: { einheit?: TemperaturEinheit }) {
   return (
     <p className="legende">
-      <span className="legende-linie" aria-hidden="true" /> Temperatur{' '}
-      <span className="legende-balken" aria-hidden="true" /> Niederschlag (bis{' '}
-      {formatNumber(niederschlagSkala(stunden), 1)} mm/h)
+      <span className="legende-linie" aria-hidden="true" /> Temperatur in {EINHEIT_TEXT[einheit]}{' '}
+      (linke Achse) <span className="legende-balken" aria-hidden="true" /> Niederschlag in mm/h
+      (rechte Achse)
     </p>
   );
 }
