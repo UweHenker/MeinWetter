@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import {
   abfrageTage,
   EINHEIT_TEXT,
+  RASTER_TEXT,
   imModellgebiet,
   modellInfo,
   modellName,
@@ -25,6 +26,7 @@ import {
   ladeLetzteVorhersage,
   speichereLetzteVorhersage,
   standText,
+  imRaster,
   stundenAbJetzt,
   tagHatDaten,
   tagesname,
@@ -263,9 +265,11 @@ interface DatenProps {
 
 function Daten({ v, jetzt, id, e, info }: DatenProps) {
   // Stunden und Tage ohne Modelldaten am Ende werden weggelassen, nicht als leer oder 0 gezeigt.
-  const { eintraege: stunden, luecke } = bisDatenende(stundenAbJetzt(v, jetzt, 48), hatDaten);
+  const { eintraege: alleStunden, luecke } = bisDatenende(stundenAbJetzt(v, jetzt, 48), hatDaten);
+  // MW-24: Grafik und Kacheln zeigen dieselben Stunden im gewählten Raster.
+  const stunden = imRaster(alleStunden, e.raster);
   const { eintraege: tage, luecke: tagLuecke } = bisDatenende(v.tage, tagHatDaten);
-  const jetztStunde = stunden[0];
+  const jetztStunde = alleStunden[0];
   if (!jetztStunde)
     return <p className="hinweis">Für diesen Ort liegen keine Vorhersagedaten vor.</p>;
   const heute = lokalesDatum(jetzt, v.zeitzone);
@@ -277,7 +281,13 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
       <Jetzt s={jetztStunde} e={e} />
 
       <h3 id={`${id}-stunden`}>
-        {stunden.length < 48 ? `Nächste ${stunden.length} Stunden` : 'Nächste 48 Stunden'}
+        {alleStunden.length < 48 ? `Nächste ${alleStunden.length} Stunden` : 'Nächste 48 Stunden'}
+        {e.raster > 1 && (
+          <span className="raster" data-testid="raster">
+            {' '}
+            · {RASTER_TEXT[e.raster].toLowerCase()}
+          </span>
+        )}
       </h3>
       {/* MW-23: feste Y-Achsen links (Temperatur) und rechts (Niederschlag) neben dem Scrollbereich. */}
       <div className="stundenrahmen">

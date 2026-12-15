@@ -134,6 +134,39 @@ describe('Vorhersage-Ansicht', () => {
     expect(gitter).toEqual(t.map((x) => x.y));
   });
 
+  it('TC-24.3: Raster „alle 3 Stunden“ – Grafik und Kacheln zeigen dieselben 16 Zeitpunkte', async () => {
+    const { d } = dienste(new Response(fixture));
+    render(
+      <VorhersageAnsicht
+        dienste={d}
+        standort={BERLIN}
+        einstellungen={{ ...STANDARD_EINSTELLUNGEN, raster: 3 }}
+      />,
+    );
+    const kacheln = await screen.findAllByTestId('stunde');
+    expect(kacheln.map((k) => k.querySelector('.zeit')!.textContent).slice(0, 4)).toEqual([
+      '15:00',
+      '18:00',
+      '21:00',
+      '00:00',
+    ]);
+    expect(kacheln).toHaveLength(16);
+    expect(screen.getByRole('heading', { name: /Nächste 48 Stunden/ })).toHaveTextContent(
+      'alle 3 stunden',
+    );
+    const svg = screen.getByRole('img', { name: /Temperatur zwischen/ });
+    expect(svg.getAttribute('width')).toBe(String(16 * SPALTE));
+    // Balken nur bei Kacheln mit Niederschlag, in derselben Spalte.
+    const mitRegen = kacheln.flatMap((k, i) =>
+      /^0,0 mm$/.test(k.querySelector('.nass')!.textContent!) ? [] : [i],
+    );
+    expect(screen.queryAllByTestId('balken').map((b) => Number(b.dataset.stunde))).toEqual(
+      mitRegen,
+    );
+    // Die Jetzt-Anzeige bleibt bei der aktuellen Stunde.
+    expect(screen.getByTestId('jetzt')).toHaveTextContent('15:00 Uhr Ortszeit');
+  });
+
   describe('MW-22: automatische Aktualisierung', () => {
     beforeEach(() => {
       vi.useFakeTimers({

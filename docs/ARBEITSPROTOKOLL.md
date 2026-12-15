@@ -4,6 +4,29 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 15.12.2026 – MW-24: Zeitraster der x-Achse
+
+**Bearbeitet:** MW-24 (#53, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-7s78eq`
+
+**Erledigt**
+- Einstellung „Zeitraster“ (Stündlich, Alle 2 Stunden, Alle 3 Stunden), gespeichert mit den übrigen Einstellungen, Standard stündlich.
+- `imRaster()` in `src/core/vorhersage/ansicht.ts`; Grafik, Achsen und Kacheln nutzen dieselbe Auswahl, die Jetzt-Anzeige bleibt bei der aktuellen Stunde. Überschrift nennt das Raster.
+
+**Entscheidungen**
+- Nebenbei: Die CI auf `main` nach dem Merge von MW-23 war rot. Der Property-Test der Achsenteilung fand einen Rundungsfehler am oberen Rand (max = 5,000000001). Behoben mit kleinerer Toleranz und Regressionstest (eigener Commit).
+- Gezeigt werden die Werte der jeweiligen Stunde (wie in Wetter-Apps üblich), nicht Mittel oder Summen über 2 bzw. 3 Stunden. So bleiben Kachel „mm“ und Achse „mm/h“ gleich bedeutend.
+
+**Testergebnisse**
+- TC-24.1 bis TC-24.4 ✅, Unit 245/245, E2E Chromium 38/38, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-24.5 manuell unter Windows.
+
+**Nächste Schritte**
+- Review und Merge durch Uwe, danach MSI aus `main`.
+
+---
+
 ## 15.12.2026 – MW-23: Y-Achsen für Temperatur und Niederschlag
 
 **Bearbeitet:** MW-23 (#51, neu angelegt nach Uwes Test von 0.3.67), Branch `claude/project-thread-7s78eq`

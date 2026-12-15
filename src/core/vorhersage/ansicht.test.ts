@@ -3,7 +3,14 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { formatNumber } from '../format';
 import { wetterbild } from '../wettercode';
-import { aktuellerIndex, himmelsrichtung, stundenAbJetzt, tagesname, uhrzeit } from './ansicht';
+import {
+  aktuellerIndex,
+  himmelsrichtung,
+  imRaster,
+  stundenAbJetzt,
+  tagesname,
+  uhrzeit,
+} from './ansicht';
 import { parseForecast } from './client';
 
 const berlin = parseForecast(
@@ -69,5 +76,18 @@ describe('Beschriftungen', () => {
     expect(himmelsrichtung(359)).toBe('N');
     expect(himmelsrichtung(-90)).toBe('W');
     expect(himmelsrichtung(null)).toBeNull();
+  });
+});
+
+describe('imRaster (MW-24)', () => {
+  it('TC-24.1: jede n-te Stunde ab der ersten', () => {
+    const z = Array.from({ length: 48 }, (_, i) => i);
+    expect(imRaster(z, 1)).toEqual(z);
+    expect(imRaster(z, 2)).toHaveLength(24);
+    expect(imRaster(z, 3)).toEqual([0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45]);
+    expect(imRaster([0, 1, 2, 3, 4], 2)).toEqual([0, 2, 4]);
+    // Ungültige Werte: stündlich.
+    expect(imRaster([0, 1, 2], 0)).toEqual([0, 1, 2]);
+    expect(imRaster([0, 1, 2], 1.5)).toEqual([0, 1, 2]);
   });
 });

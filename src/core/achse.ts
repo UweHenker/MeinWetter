@@ -37,13 +37,13 @@ export function achsenTeilung(min: number, max: number, maxIntervalle = 4): Achs
     throw new RangeError('Grenzen müssen endlich sein');
   if (min > max) [min, max] = [max, min];
   let schritt = schoenerSchritt(max - min, maxIntervalle);
-  let von = Math.floor(min / schritt + 1e-9) * schritt;
-  let bis = Math.ceil(max / schritt - 1e-9) * schritt;
+  let von = Math.floor(min / schritt + 1e-12) * schritt;
+  let bis = Math.ceil(max / schritt - 1e-12) * schritt;
   // Durch das Runden nach außen können es mehr Intervalle werden: dann den nächsten Schritt nehmen.
   while (Math.round((bis - von) / schritt) > maxIntervalle) {
     schritt = schoenerSchritt(schritt * 1.0001 * maxIntervalle, maxIntervalle);
-    von = Math.floor(min / schritt + 1e-9) * schritt;
-    bis = Math.ceil(max / schritt - 1e-9) * schritt;
+    von = Math.floor(min / schritt + 1e-12) * schritt;
+    bis = Math.ceil(max / schritt - 1e-12) * schritt;
   }
   if (bis === von) bis = von + schritt;
   const n = Math.round((bis - von) / schritt);
