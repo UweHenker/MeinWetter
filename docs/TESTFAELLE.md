@@ -246,3 +246,13 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-23.2 | Unit | `achsenTeilung(0, 1)`, `achsenTeilung(0, 2)` | 0 … 1 in 0,25; 0 … 2 in 0,5 | ✅ 15.12.2026 |
 | TC-23.3 | Unit | Vorhersage-Ansicht mit Fixture | Achse links „°C“, rechts „mm/h“ ab 0; Balkenhöhe passt zur rechten Achse; Hilfslinien auf Höhe der Temperatur-Teilstriche | ✅ 15.12.2026 |
 | TC-23.4 | Manuell | Windows-App, Stundenleiste scrollen | Achsen bleiben stehen, Werte ablesbar | ⬜ |
+
+## MW-24 – Zeitraster der x-Achse einstellbar ([#53](https://github.com/UweHenker/MeinWetter/issues/53))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-24.1 | Unit | `imRaster(0…47, 1/2/3)`, ungültiges n | 48/24/16 Einträge ab dem ersten; ungültig = stündlich | ✅ 15.12.2026 |
+| TC-24.2 | Unit | Zeitraster auf 2 setzen, App neu rendern; `raster: 4` gespeichert | `raster: 2` gespeichert und wieder ausgewählt; 4 → Standard | ✅ 15.12.2026 |
+| TC-24.3 | Unit | Vorhersage-Ansicht mit `raster: 3` | 16 Kacheln ab 15:00 im 3-h-Abstand, SVG 16 × 62 px, Balken nur bei Regen, Jetzt 15:00 | ✅ 15.12.2026 |
+| TC-24.4 | E2E | „Alle 3 Stunden“ wählen, messen, neu laden | 16 Kacheln, Abweichung < 1 px, Einstellung bleibt | ✅ 15.12.2026 (E2E Chromium) |
+| TC-24.5 | Manuell | Windows-App, Raster umschalten | Grafik und Kacheln wechseln gemeinsam | ⬜ |

@@ -74,3 +74,29 @@ test.describe('Querformat 1600 × 900 (Windows-Fenster)', () => {
     expect(abweichung).toBeLessThan(1);
   });
 });
+
+test('TC-24.4: Zeitraster „Alle 3 Stunden“ → 16 Kacheln, Grafikspalten decken sich mit den Kacheln', async ({
+  page,
+}) => {
+  await vorbereiten(page);
+  await page.goto('/');
+  await expect(page.getByTestId('stunde')).toHaveCount(48);
+  await page.getByLabel('Zeitraster').selectOption('3');
+  await expect(page.getByTestId('stunde')).toHaveCount(16);
+  await expect(page.getByTestId('stunde').nth(1)).toContainText('18:00');
+  const abweichung = await page.evaluate(() => {
+    const svg = document.querySelector('svg.diagramm')!.getBoundingClientRect();
+    const kacheln = [...document.querySelectorAll('[data-testid="stunde"]')];
+    const spalte = svg.width / kacheln.length;
+    return Math.max(
+      ...kacheln.map((k, i) => {
+        const r = k.getBoundingClientRect();
+        return Math.abs(r.left + r.width / 2 - (svg.left + (i + 0.5) * spalte));
+      }),
+    );
+  });
+  expect(abweichung).toBeLessThan(1);
+  // Bleibt nach Neuladen erhalten.
+  await page.reload();
+  await expect(page.getByTestId('stunde')).toHaveCount(16);
+});

@@ -86,3 +86,12 @@ export function bisDatenende<T>(
 export function tagHatDaten(t: VorhersageTag): boolean {
   return t.tmax !== null || t.tmin !== null || t.wettercode !== null;
 }
+
+/**
+ * MW-24: Jede `n`-te Stunde ab der ersten (n = 1, 2 oder 3). Grafik und Kacheln zeigen dieselbe
+ * Auswahl; die Werte sind die der jeweiligen Stunde, nicht gemittelt oder summiert.
+ */
+export function imRaster<T>(eintraege: readonly T[], n: number): T[] {
+  const schritt = Number.isInteger(n) && n >= 1 ? n : 1;
+  return eintraege.filter((_, i) => i % schritt === 0);
+}

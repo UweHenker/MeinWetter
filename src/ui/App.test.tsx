@@ -35,11 +35,14 @@ describe('App', () => {
     });
     fireEvent.change(within(bereich).getByLabelText('Temperatur'), { target: { value: 'F' } });
     fireEvent.change(within(bereich).getByLabelText('Wind'), { target: { value: 'ms' } });
+    // TC-24.2: Zeitraster wird gespeichert.
+    fireEvent.change(within(bereich).getByLabelText('Zeitraster'), { target: { value: '2' } });
     expect(JSON.parse(daten.get(SCHLUESSEL_EINSTELLUNGEN)!)).toEqual({
       modell: 'icon_eu',
       temperatur: 'F',
       wind: 'ms',
       istQuelle: 'automatisch',
+      raster: 2,
     });
     expect(within(bereich).getByTestId('modell-info')).toHaveTextContent('7 km · Europa');
     expect(screen.getByTestId('modell')).toHaveTextContent('DWD ICON-EU');
@@ -48,6 +51,7 @@ describe('App', () => {
     render(<App dienste={d} />);
     expect(screen.getByLabelText('Wettermodell')).toHaveValue('icon_eu');
     expect(screen.getByLabelText('Temperatur')).toHaveValue('F');
+    expect(screen.getByLabelText('Zeitraster')).toHaveValue('2');
     expect(screen.getByLabelText('Wind')).toHaveValue('ms');
   });
 });

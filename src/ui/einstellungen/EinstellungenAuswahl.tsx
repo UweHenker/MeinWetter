@@ -5,9 +5,12 @@ import {
   MODELLE,
   modellBeschreibung,
   modellInfo,
+  RASTER_TEXT,
+  STUNDEN_RASTER,
   TEMPERATUR_EINHEITEN,
   WIND_EINHEITEN,
   type Einstellungen,
+  type StundenRaster,
   type TemperaturEinheit,
   type WindEinheit,
 } from '../../core/einstellungen';
@@ -58,6 +61,19 @@ export function EinstellungenAuswahl({ einstellungen: e, onAendern }: Props) {
             {WIND_EINHEITEN.map((w) => (
               <option key={w} value={w}>
                 {EINHEIT_TEXT[w]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="feld">
+          <span>Zeitraster</span>
+          <select
+            value={e.raster}
+            onChange={(ev) => onAendern({ ...e, raster: Number(ev.target.value) as StundenRaster })}
+          >
+            {STUNDEN_RASTER.map((r) => (
+              <option key={r} value={r}>
+                {RASTER_TEXT[r]}
               </option>
             ))}
           </select>

@@ -76,6 +76,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-21 (#47)](https://github.com/UweHenker/MeinWetter/issues/47) | Versionsanzeige mit automatischer Zählung, Querformat und Version 0.3 | M4 – iPhone & Betrieb |
 | [MW-22 (#48)](https://github.com/UweHenker/MeinWetter/issues/48) | Vorhersage alle 5 Minuten automatisch aktualisieren | M1 – Vorhersage (MVP) |
 | [MW-23 (#51)](https://github.com/UweHenker/MeinWetter/issues/51) | Beschriftete Y-Achsen für Temperatur und Niederschlag | M1 – Vorhersage (MVP) |
+| [MW-24 (#53)](https://github.com/UweHenker/MeinWetter/issues/53) | Zeitraster der x-Achse einstellbar (1, 2, 3 Stunden) | M1 – Vorhersage (MVP) |
 
 Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
 MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.

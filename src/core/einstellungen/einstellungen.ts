@@ -8,6 +8,15 @@ import {
 } from './einheiten';
 import { modellInfo, STANDARD_MODELL } from './modelle';
 
+/** MW-24: Zeitraster der 48-Stunden-Ansicht (Grafik und Kacheln): jede, jede 2. oder jede 3. Stunde. */
+export const STUNDEN_RASTER = [1, 2, 3] as const;
+export type StundenRaster = (typeof STUNDEN_RASTER)[number];
+export const RASTER_TEXT: Record<StundenRaster, string> = {
+  1: 'Stündlich',
+  2: 'Alle 2 Stunden',
+  3: 'Alle 3 Stunden',
+};
+
 /** Nutzereinstellungen (MW-06). Niederschlag wird immer in mm angezeigt. */
 export interface Einstellungen {
   modell: string;
@@ -15,6 +24,8 @@ export interface Einstellungen {
   wind: WindEinheit;
   /** Quelle des Ist-Wetters im Rückblick (MW-08). */
   istQuelle: QuellenWahl;
+  /** Zeitraster der 48-Stunden-Ansicht (MW-24). */
+  raster: StundenRaster;
 }
 
 export const SCHLUESSEL_EINSTELLUNGEN = 'meinwetter.einstellungen';
@@ -24,6 +35,7 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   temperatur: 'C',
   wind: 'kmh',
   istQuelle: 'automatisch',
+  raster: 1,
 };
 
 /** Liest die Einstellungen; ungültige oder fehlende Felder fallen auf den Standard zurück. */
@@ -46,6 +58,9 @@ export function ladeEinstellungen(speicher: SchluesselWertSpeicher): Einstellung
     istQuelle: QUELLEN_WAHL.includes(o.istQuelle as QuellenWahl)
       ? (o.istQuelle as QuellenWahl)
       : s.istQuelle,
+    raster: STUNDEN_RASTER.includes(o.raster as StundenRaster)
+      ? (o.raster as StundenRaster)
+      : s.raster,
   };
 }
 
