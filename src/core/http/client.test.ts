@@ -54,6 +54,20 @@ describe('HTTP-Client: Cache (TC-02.5)', () => {
     expect(client.requestCount).toBe(1);
   });
 
+  it('TC-22.4: maxAlterMs lädt neu, wenn die Antwort älter ist, sonst Cache', async () => {
+    const { client, fetch, advance } = setup([json({ a: 1 }), json({ a: 2 })]);
+    expect(await client.getJson(URL_A)).toEqual({ a: 1 });
+    advance(30_000);
+    expect(await client.getJson(URL_A, { maxAlterMs: 60_000 })).toEqual({ a: 1 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    advance(5 * 60_000);
+    expect(await client.getJson(URL_A, { maxAlterMs: 60_000 })).toEqual({ a: 2 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    // Ohne maxAlterMs gilt weiter die normale Lebensdauer: neue Antwort aus dem Cache.
+    expect(await client.getJson(URL_A)).toEqual({ a: 2 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it('clearCache erzwingt einen neuen Abruf', async () => {
     const { client, fetch } = setup([json(1), json(2)]);
     await client.getJson(URL_A);

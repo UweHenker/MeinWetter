@@ -321,6 +321,13 @@ summary {
   height: auto;
 }
 
+/* MW-22: Zeitpunkt der letzten automatischen Aktualisierung */
+.aktualisiert {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
 /* MW-20: Diagramm und Stundenkacheln scrollen gemeinsam, eine Spalte (--spalte) je Stunde. */
 .stundenbereich {
   overflow-x: auto;
