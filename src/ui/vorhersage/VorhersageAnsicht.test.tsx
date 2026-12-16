@@ -185,6 +185,22 @@ describe('Vorhersage-Ansicht', () => {
     expect(cy).toBeCloseTo((p0! + p1!) / 2, 0);
   });
 
+  it('TC-30.4: Kacheln nach Sonnenuntergang zeigen kein Sonnensymbol (Fixture: 19–23 Uhr klar bis teils bewölkt)', async () => {
+    const { d } = dienste(new Response(fixture));
+    render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+    const kacheln = await screen.findAllByTestId('stunde');
+    const symbol = (zeit: string) => {
+      const k = kacheln.find((x) => x.querySelector('.zeit')?.textContent === zeit)!;
+      return k.querySelector('.symbol')!;
+    };
+    // 15:00 vor Sonnenuntergang (15:52): Tagsymbol.
+    expect(symbol('15:00')).toHaveTextContent('🌦️');
+    expect(symbol('19:00')).toHaveTextContent('☁️');
+    expect(symbol('19:00')).toHaveAccessibleName('Teilweise bewölkt');
+    expect(symbol('21:00')).toHaveTextContent('🌙');
+    expect(symbol('23:00')).toHaveTextContent('🌙');
+  });
+
   it('TC-26.2: jetztPunkt – Rand, Raster und fehlende Werte', () => {
     const h = 3_600_000;
     const s = (i: number, t: number | null) =>

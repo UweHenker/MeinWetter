@@ -288,3 +288,13 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-29.1 | E2E | 1600 × 900, Raster 3 h | Tageszeilen, `.temps` und `.nass` enden ±1 px an der rechten Achse; deutlich vor dem Rand des Inhaltsbereichs | ✅ 16.12.2026 |
 | TC-29.2 | E2E | 800 × 900, stündlich (Grafik scrollt) | Tagesliste endet ±1 px am rechten Rand des Grafikrahmens, innerhalb des Fensters | ✅ 16.12.2026 |
 | TC-29.3 | Manuell | Windows-App, Raster 1/2/3 h, Fenster breit und schmal | Tageswerte stehen rechtsbündig unter der rechten Y-Achse | ⬜ |
+
+## MW-30 – Nachts Mond statt Sonne in den Stundenkacheln ([#63](https://github.com/UweHenker/MeinWetter/issues/63))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-30.1 | Unit | `istNacht` mit Aufgang 08:07, Untergang 15:52 | 00:00, 08:00, 16:00, 23:00 Nacht; 09:00, 15:00 Tag | ✅ 16.12.2026 |
+| TC-30.2 | Unit | `istNacht` ohne passenden Tag bzw. ohne Sonnenzeiten | `false` (Tagsymbol) | ✅ 16.12.2026 |
+| TC-30.3 | Unit | `wetterbild(code, true)` für alle Codes mit Sonne | 🌙/☁️/🌧️, Text unverändert; ohne `nacht` Tagsymbol | ✅ 16.12.2026 |
+| TC-30.4 | Unit | Fixture Berlin, Kacheln 15:00, 19:00, 21:00, 23:00 | 15:00 🌦️ (Tag), 19:00 ☁️, 21:00 und 23:00 🌙 | ✅ 16.12.2026 |
+| TC-30.5 | Manuell | Windows-App am Abend bzw. nachts | Kacheln nach Sonnenuntergang ohne Sonne | ⬜ |
