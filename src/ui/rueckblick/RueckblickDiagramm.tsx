@@ -11,7 +11,7 @@ import {
   type RueckblickStunde,
 } from '../../core/rueckblick';
 import type { Einstellungen } from '../../core/einstellungen';
-import { uhrzeit } from '../../core/vorhersage';
+import { tagesAbschnitte, uhrzeit, wochentag } from '../../core/vorhersage';
 import type { Groesse } from '../../core/zeitreihe';
 
 /** Standardbreite ohne Messung (Tests, erster Render). */
@@ -264,6 +264,23 @@ export function RueckblickDiagramm({
         />
         {zeiten}
       </svg>
+      {/* MW-34: Tagesband wie in der Vorhersage, auf der Zeitachse des Diagramms. */}
+      <ol className="tagesband" aria-label="Tage im Rückblick" style={{ marginLeft: `${LINKS}px` }}>
+        {tagesAbschnitte(stunden).map((t, k) => (
+          <li
+            key={t.datum}
+            className={`tagesabschnitt ${k % 2 ? 'ungerade' : 'gerade'}`}
+            data-testid="tagesabschnitt"
+            data-anzahl={t.anzahl}
+            style={{ width: `${t.anzahl * schritt - 4}px` }}
+            title={wochentag(t.datum)}
+          >
+            <span className="tagesname">
+              {t.anzahl * schritt >= 100 ? wochentag(t.datum) : wochentag(t.datum, true)}
+            </span>
+          </li>
+        ))}
+      </ol>
       <svg
         width={BREITE}
         height={ABW_HOEHE}

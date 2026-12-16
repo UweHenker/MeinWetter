@@ -529,6 +529,12 @@ svg.diagramm {
   left: 0.4rem;
 }
 
+/* MW-34: im Rückblick zwischen Werte- und Abweichungsdiagramm. */
+.rueckblick-diagramm .tagesband {
+  margin-top: 0;
+  margin-bottom: 0.35rem;
+}
+
 .tagesabschnitt.ungerade {
   background: rgb(47 111 219 / 32%);
 }

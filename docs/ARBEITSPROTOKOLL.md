@@ -4,6 +4,24 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-34: Wochentag im Rückblick
+
+**Bearbeitet:** MW-34 (#76, neu angelegt nach Uwes Wunsch), Branch `claude/mw-34-rueckblick-wochentag` (auf `main`)
+
+**Erledigt**
+- Rückblick-Diagramm: Tagesband mit dem Wochentag zwischen Werte- und Abweichungsdiagramm, auf der Zeitachse zwischen den Y-Achsen; gleiche Darstellung und Hilfsfunktionen wie in der Vorhersage (MW-33).
+
+**Testergebnisse**
+- TC-34.1 ✅, TC-34.2 ✅, Unit 262/262, E2E Chromium 49/49, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-34.3 manuell unter Windows.
+
+**Nächste Schritte**
+- Nach Freigabe pushen, PR direkt gegen `main`, danach MSI.
+
+---
+
 ## 16.12.2026 – MW-33: Wochentag unter den Stundenkacheln
 
 **Bearbeitet:** MW-33 (#72, neu angelegt nach Uwes Wunsch mit Screenshot), Branch `claude/mw-33-tagesband` (auf `main`)

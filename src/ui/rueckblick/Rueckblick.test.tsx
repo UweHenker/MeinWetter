@@ -105,6 +105,22 @@ describe('Vorhersage von gestern', () => {
     expect(vorhersagen()).toHaveLength(1);
   });
 
+  it('TC-34.1: Tagesband mit Wochentag unter dem Wertediagramm', async () => {
+    const { d } = dienste();
+    render(<Rueckblick dienste={d} standort={BERLIN} jetzt={JETZT} />);
+    await screen.findAllByTestId('gestern-stunde');
+    const band = screen.getByRole('list', { name: 'Tage im Rückblick' });
+    const tage = within(band).getAllByTestId('tagesabschnitt');
+    // Gestern = Fr. 11.12.2026, alle 24 Stunden in einem Abschnitt.
+    expect(tage.map((t) => t.textContent)).toEqual(['Freitag']);
+    expect(tage[0]!.dataset.anzahl).toBe('24');
+    // Das Band steht zwischen Werte- und Abweichungsdiagramm.
+    const wert = screen.getByTestId('wert-diagramm');
+    const abw = screen.getByTestId('abweichung-diagramm');
+    expect(wert.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(band.compareDocumentPosition(abw) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('zeigt für gestern mit 24 h Vorlauf alle 24 Stunden und eine Zusammenfassung', async () => {
     const { d, vorhersagen } = dienste();
     render(<Rueckblick dienste={d} standort={BERLIN} jetzt={JETZT} />);
