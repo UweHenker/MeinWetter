@@ -442,7 +442,8 @@ function Richtung({ grad }: { grad: number | null | undefined }) {
   );
 }
 
-function StundenTabelle({
+/** Exportiert für Tests (MW-36). */
+export function StundenTabelle({
   stunden,
   g,
   e,
@@ -473,7 +474,9 @@ function StundenTabelle({
         <thead>
           <tr>
             <th scope="col">Zeit</th>
-            <th scope="col">{vorlauf === 0 ? 'Vorhersage' : 'Vorhersage (24 h vorher)'}</th>
+            <th scope="col">
+              {vorlauf === 0 ? 'Vorhersage' : `Vorhersage (${vorlauf * 24} h vorher)`}
+            </th>
             <th scope="col">Ist (gemessen)</th>
             <th scope="col">Abweichung</th>
           </tr>

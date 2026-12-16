@@ -344,3 +344,10 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-34.1 | Unit | Rückblick gestern (Fr. 11.12.2026) | ein Abschnitt „Freitag“ mit 24 Stunden, zwischen Werte- und Abweichungsdiagramm | ✅ 16.12.2026 |
 | TC-34.2 | E2E | 1600 × 1000, /rueckblick | Band „Freitag“ innerhalb der Zeitachse, nahezu volle Breite | ✅ 16.12.2026 |
 | TC-34.3 | Manuell | Windows-App, Rückblick, verschiedene Tage | Wochentag passt zum gewählten Tag | ⬜ |
+
+## MW-36 – Rückblick: Spaltenüberschrift an gewählten Vorlauf anpassen ([#75](https://github.com/UweHenker/MeinWetter/issues/75))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-36.1 | Unit | `StundenTabelle` mit Vorlauf 1, 2, 3 und 0 | Beschriftung und Spaltenüberschrift: 24/48/72 h; bei 0 „meine gespeicherte Vorhersage“ und Überschrift „Vorhersage“ ohne Stundenangabe | ✅ 16.12.2026 |
+| TC-36.2 | Manuell | Windows-App, Rückblick mit Modell und mit gespeicherter Vorhersage | Überschrift passt zur gewählten Quelle | ⬜ |
