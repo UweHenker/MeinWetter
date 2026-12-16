@@ -83,6 +83,28 @@ describe('Vorhersage von gestern', () => {
     expect(screen.getByTestId('achse-abweichung-rechts').textContent).toMatch(/\+\d/);
   });
 
+  it('TC-28.2: Wind und Böen zeigen die Richtung von Vorhersage und Ist, Temperatur nicht', async () => {
+    const pr = JSON.parse(fixture('previous-runs-berlin-2026-12-11.json')) as {
+      hourly: Record<string, unknown[]>;
+    };
+    pr.hourly.wind_direction_10m_previous_day1 = pr.hourly.time!.map(() => 225);
+    const { d, vorhersagen } = dienste(new Response(JSON.stringify(pr)));
+    render(<Rueckblick dienste={d} standort={BERLIN} jetzt={JETZT} />);
+    await screen.findAllByTestId('gestern-stunde');
+    expect(screen.queryAllByTestId('richtung')).toHaveLength(0);
+    expect(vorhersagen()[0]).toContain('wind_direction_10m_previous_day1');
+    for (const g of ['wind', 'boe']) {
+      fireEvent.change(screen.getByLabelText('Größe'), { target: { value: g } });
+      const zeile = screen.getAllByTestId('gestern-stunde')[0]!;
+      const [vorhersage, ist] = within(zeile).getAllByTestId('richtung');
+      expect(vorhersage).toHaveAccessibleName('aus SW');
+      expect(vorhersage!.querySelector('.windpfeil')).toHaveStyle({ transform: 'rotate(225deg)' });
+      expect(ist).toHaveAccessibleName('aus N');
+    }
+    // Nur ein Abruf je Quelle, auch nach dem Wechsel der Größe.
+    expect(vorhersagen()).toHaveLength(1);
+  });
+
   it('zeigt für gestern mit 24 h Vorlauf alle 24 Stunden und eine Zusammenfassung', async () => {
     const { d, vorhersagen } = dienste();
     render(<Rueckblick dienste={d} standort={BERLIN} jetzt={JETZT} />);
@@ -152,7 +174,8 @@ describe('Vorhersage von gestern', () => {
     expect(screen.getByRole('table')).toHaveAccessibleName(/Temperatur stündlich \(°F\)/);
     fireEvent.change(screen.getByLabelText('Größe'), { target: { value: 'wind' } });
     expect(screen.getByRole('table')).toHaveAccessibleName(/Wind stündlich \(m\/s\)/);
-    expect(screen.getAllByTestId('gestern-stunde')[0]).toHaveTextContent('00:005,28,8−3,6');
+    // MW-28: hinter dem Ist-Wert die gemessene Richtung (Bright Sky 340° → N).
+    expect(screen.getAllByTestId('gestern-stunde')[0]).toHaveTextContent(/^00:005,28,8\s*↓N−3,6$/);
   });
 
   it('Fehler: Meldung und erneuter Versuch', async () => {

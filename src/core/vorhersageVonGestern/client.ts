@@ -4,7 +4,13 @@ import { openMeteoAntwortSchema, openMeteoFehlerSchema, type OpenMeteoAntwort } 
 import type { StundenWerte } from '../vergleich/tag';
 import { lokaleZeitZuUtc, lokalesDatum } from '../vergleich/zeit';
 import type { Koordinaten } from '../vorhersage/client';
-import { EINHEITEN, GROESSEN, type Groesse, type ZeitreihenWert } from '../zeitreihe';
+import {
+  EINHEITEN,
+  GROESSEN,
+  type Groesse,
+  type Windrichtung,
+  type ZeitreihenWert,
+} from '../zeitreihe';
 
 /**
  * Vorhersage von gestern (MW-07) über die Open-Meteo Previous Runs API.
@@ -30,6 +36,9 @@ export const OPEN_METEO_VARIABLE: Record<Groesse, string> = {
   wind: 'wind_speed_10m',
   boe: 'wind_gusts_10m',
 };
+
+/** MW-28: Windrichtung in 10 m Höhe; nur zur Anzeige, keine Vergleichsgröße. */
+export const OPEN_METEO_WINDRICHTUNG = 'wind_direction_10m';
 
 /** Erklärung für die Oberfläche (UI-Hilfe). */
 export const VORLAUF_ERKLAERUNG =
@@ -59,6 +68,8 @@ export interface VergangeneVorhersage {
   modell: string | null;
   /** Ein Eintrag je Stunde und Größe, sortiert nach Zeit, dann Größe. */
   werte: ZeitreihenWert[];
+  /** MW-28: Windrichtung je Stunde; fehlt bei gespeicherten Vorhersagen (Snapshots). */
+  richtungen?: Windrichtung[];
 }
 
 /** Anfrage ist ungültig (Datum oder Vorlauf); wird vor jedem Abruf geprüft. */
@@ -123,10 +134,12 @@ export function erlaubteTage(heute: string): string[] {
 
 /** Variablennamen mit Vorlauf-Suffix, z. B. `temperature_2m_previous_day1`. */
 export function variablenMitVorlauf(vorlaufTage: number): string[] {
-  return GROESSEN.map((g) => `${OPEN_METEO_VARIABLE[g]}_previous_day${vorlaufTage}`);
+  return [...GROESSEN.map((g) => OPEN_METEO_VARIABLE[g]), OPEN_METEO_WINDRICHTUNG].map(
+    (v) => `${v}_previous_day${vorlaufTage}`,
+  );
 }
 
-/** Baut die URL; Datum und Vorlauf müssen vorher geprüft sein. Ein Tag, 4 Variablen. */
+/** Baut die URL; Datum und Vorlauf müssen vorher geprüft sein. Ein Tag, 5 Variablen. */
 export function pastForecastUrl(
   ort: Koordinaten,
   datum: string,
@@ -215,6 +228,12 @@ function uebersetze(a: OpenMeteoAntwort, o: ParseOptionen): VergangeneVorhersage
     vorlaufTage: o.vorlaufTage,
     modell: o.modell ?? null,
     werte: openMeteoZeitreihe(a, o.datum, namen, o.jetzt),
+    richtungen: openMeteoRichtungen(
+      a,
+      o.datum,
+      `${OPEN_METEO_WINDRICHTUNG}_previous_day${o.vorlaufTage}`,
+      o.jetzt,
+    ),
   };
 }
 
@@ -252,6 +271,29 @@ export function openMeteoZeitreihe(
     }
   });
   return werte;
+}
+
+/**
+ * MW-28: Windrichtung je Stunde aus derselben Antwort, mit denselben Regeln wie
+ * {@link openMeteoZeitreihe} (nur Stunden des Tages, nicht nach `jetzt`).
+ */
+export function openMeteoRichtungen(
+  a: OpenMeteoAntwort,
+  datum: string,
+  name: string,
+  jetzt?: number,
+): Windrichtung[] {
+  const h = a.hourly;
+  if (!h || h.time.length === 0) return [];
+  const start = lokaleZeitZuUtc(h.time[0]!, a.timezone);
+  const grenze = jetzt === undefined ? Infinity : Math.floor(jetzt / STUNDE_MS) * STUNDE_MS;
+  const r: Windrichtung[] = [];
+  h.time.forEach((lokal, i) => {
+    const zeit = start + i * STUNDE_MS;
+    if (zeit > grenze || lokal.slice(0, 10) !== datum) return;
+    r.push({ zeit, grad: zahl(h[name]?.[i]) });
+  });
+  return r;
 }
 
 /** Fasst die Zeitreihe je Stunde zusammen, z. B. für die Vergleichs-Engine (MW-09). */

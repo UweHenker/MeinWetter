@@ -80,6 +80,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-25 (#55)](https://github.com/UweHenker/MeinWetter/issues/55) | Rechte Y-Achse direkt an der Grafik | M1 – Vorhersage (MVP) |
 | [MW-26 (#57)](https://github.com/UweHenker/MeinWetter/issues/57) | Jetzt-Markierung auf der Temperaturkurve | M1 – Vorhersage (MVP) |
 | [MW-27 (#59)](https://github.com/UweHenker/MeinWetter/issues/59) | Y-Achsen im Rückblick-Diagramm | M2 – Rückblick (Kernfunktion) |
+| [MW-28 (#66)](https://github.com/UweHenker/MeinWetter/issues/66) | Windrichtung und -stärke in Vorhersage und Rückblick | M1 – Vorhersage (MVP) |
 | [MW-29 (#61)](https://github.com/UweHenker/MeinWetter/issues/61) | Tagesliste rechtsbündig an der rechten Y-Achse | M1 – Vorhersage (MVP) |
 | [MW-30 (#63)](https://github.com/UweHenker/MeinWetter/issues/63) | Nachts Mond statt Sonne in den Stundenkacheln | M1 – Vorhersage (MVP) |
 

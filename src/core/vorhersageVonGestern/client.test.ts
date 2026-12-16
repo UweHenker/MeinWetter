@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { createHttpClient } from '../http/client';
+import { createHttpClient, openMeteoCallWeight } from '../http/client';
 import { AntwortFormatError, ApiError } from '../http/fehler';
 import { dailySummary } from '../vergleich';
 import {
@@ -44,6 +44,21 @@ function setup(...antworten: Response[]) {
 }
 
 describe('URL-Aufbau', () => {
+  it('TC-28.5: Windrichtung kostet keine zusätzliche Anfrage und kein Mehrgewicht', () => {
+    expect(variablenMitVorlauf(1)).toHaveLength(5);
+    expect(openMeteoCallWeight(variablenMitVorlauf(1).length, 1)).toBe(1);
+  });
+
+  it('TC-28.6: Previous Runs liefert die Windrichtung mit Vorlauf je Stunde', () => {
+    const a = fixture('previous-runs-berlin-2026-12-11.json');
+    const hourly = a.hourly as Record<string, unknown[]>;
+    hourly.wind_direction_10m_previous_day1 = hourly.time!.map(() => 225);
+    const v = parsePastForecast(a, { datum: '2026-12-11', vorlaufTage: 1 });
+    expect(v.richtungen).toHaveLength(24);
+    expect(v.richtungen!.every((r) => r.grad === 225)).toBe(true);
+    expect(v.richtungen![0]!.zeit).toBe(v.werte[0]!.zeit);
+  });
+
   it('TC-07.1: D = 2026-12-11, N = 1 → start_date=end_date=D, *_previous_day1', () => {
     const url = pastForecastUrl(BERLIN, '2026-12-11', 1);
     expect(url).toContain('previous-runs-api.open-meteo.com/v1/forecast');
@@ -54,6 +69,7 @@ describe('URL-Aufbau', () => {
       'precipitation_previous_day1',
       'wind_speed_10m_previous_day1',
       'wind_gusts_10m_previous_day1',
+      'wind_direction_10m_previous_day1',
     ]);
     expect(q.get('timezone')).toBe('auto');
     expect(q.get('latitude')).toBe('52.5200');

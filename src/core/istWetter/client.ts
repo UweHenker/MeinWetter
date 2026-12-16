@@ -10,8 +10,19 @@ import {
 import type { Wert } from '../vergleich/kennzahlen';
 import { lokaleZeit, lokalesDatum, stundenProTag, tagesbeginn } from '../vergleich/zeit';
 import type { Koordinaten } from '../vorhersage/client';
-import { OPEN_METEO_VARIABLE, openMeteoZeitreihe } from '../vorhersageVonGestern/client';
-import { EINHEITEN, GROESSEN, type Groesse, type ZeitreihenWert } from '../zeitreihe';
+import {
+  OPEN_METEO_VARIABLE,
+  OPEN_METEO_WINDRICHTUNG,
+  openMeteoRichtungen,
+  openMeteoZeitreihe,
+} from '../vorhersageVonGestern/client';
+import {
+  EINHEITEN,
+  GROESSEN,
+  type Groesse,
+  type Windrichtung,
+  type ZeitreihenWert,
+} from '../zeitreihe';
 
 /**
  * Ist-Wetter (MW-08): die „Realität“ für einen vergangenen Tag.
@@ -75,6 +86,8 @@ export interface IstWetter {
   datum: string;
   /** Ein Eintrag je Stunde und Größe, sortiert nach Zeit, dann Größe. */
   werte: ZeitreihenWert[];
+  /** MW-28: gemessene bzw. analysierte Windrichtung je Stunde. */
+  richtungen?: Windrichtung[];
 }
 
 export interface IstWetterOptionen {
@@ -161,6 +174,8 @@ export interface BrightSkyErgebnis {
   /** Hauptstation: die Quelle der meisten Temperaturwerte. */
   quelle: BrightSkyQuelle | null;
   werte: ZeitreihenWert[];
+  /** MW-28: Windrichtung je Stunde. */
+  richtungen: Windrichtung[];
 }
 
 /** Prüft eine Bright-Sky-Antwort und übersetzt die Werte des Tages in die Zeitreihe. */
@@ -194,12 +209,14 @@ function uebersetzeBrightSky(
   const grenze = jetzt === undefined ? Infinity : Math.floor(jetzt / STUNDE_MS) * STUNDE_MS;
   const zaehler = new Map<number, number>();
   const stunden = new Map<number, ZeitreihenWert[]>();
+  const richtungen = new Map<number, Windrichtung>();
   for (const w of a.weather) {
     const zeit = Date.parse(w.timestamp);
     if (zeit > grenze || stunden.has(zeit)) continue;
     if (!alleTage && lokalesDatum(zeit, zeitzone) !== datum) continue;
     if (w.temperature !== null) zaehler.set(w.source_id, (zaehler.get(w.source_id) ?? 0) + 1);
     const lokal = lokaleZeit(zeit, zeitzone);
+    richtungen.set(zeit, { zeit, grad: zahl(w.wind_direction) });
     stunden.set(
       zeit,
       GROESSEN.map((g) => ({
@@ -221,7 +238,11 @@ function uebersetzeBrightSky(
     [...a.sources].sort((x, y) => x.distance - y.distance)[0] ??
     null;
   const werte = [...stunden.entries()].sort(([x], [y]) => x - y).flatMap(([, w]) => w);
-  return { quelle, werte };
+  return {
+    quelle,
+    werte,
+    richtungen: [...richtungen.values()].sort((x, y) => x.zeit - y.zeit),
+  };
 }
 
 function station(q: BrightSkyQuelle, hoeheOrt: number | null | undefined): Station {
@@ -312,6 +333,7 @@ export class DwdStationSource implements ObservationSource {
       zeitzone: o.zeitzone,
       datum,
       werte: e.werte,
+      richtungen: e.richtungen,
     };
   }
 }
@@ -323,7 +345,7 @@ export function modellAnalyseUrl(ort: Koordinaten, datum: string): string {
   const q = new URLSearchParams({
     latitude: ort.breite.toFixed(4),
     longitude: ort.laenge.toFixed(4),
-    hourly: GROESSEN.map((g) => OPEN_METEO_VARIABLE[g]).join(','),
+    hourly: [...GROESSEN.map((g) => OPEN_METEO_VARIABLE[g]), OPEN_METEO_WINDRICHTUNG].join(','),
     timezone: 'auto',
     start_date: datum,
     end_date: datum,
@@ -340,7 +362,12 @@ export function parseModellAnalyse(
   datum: string,
   jetzt?: number,
   url = HISTORICAL_FORECAST_URL,
-): { zeitzone: string; hoehe: number | null; werte: ZeitreihenWert[] } {
+): {
+  zeitzone: string;
+  hoehe: number | null;
+  werte: ZeitreihenWert[];
+  richtungen: Windrichtung[];
+} {
   const fehler = openMeteoFehlerSchema.safeParse(antwort);
   if (fehler.success) throw new ApiError(url, 200, fehler.data.reason);
   const geprueft = openMeteoAntwortSchema.safeParse(antwort);
@@ -356,6 +383,7 @@ export function parseModellAnalyse(
     zeitzone: a.timezone,
     hoehe: a.elevation ?? null,
     werte: openMeteoZeitreihe(a, datum, OPEN_METEO_VARIABLE, jetzt),
+    richtungen: openMeteoRichtungen(a, datum, OPEN_METEO_WINDRICHTUNG, jetzt),
   };
 }
 
@@ -388,6 +416,7 @@ export class ModelAnalysisSource implements ObservationSource {
       zeitzone: m.zeitzone,
       datum,
       werte: m.werte,
+      richtungen: m.richtungen,
     };
   }
 }

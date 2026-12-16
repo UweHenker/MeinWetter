@@ -281,6 +281,18 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-27.1 | Unit | Rückblick „Gestern“, Temperatur | Achsen links/rechts mit „°C“ bzw. „± °C“; Wertachse umfasst alle Tabellenwerte; Abweichungsachse symmetrisch mit 0 und Vorzeichen | ✅ 16.12.2026 |
 | TC-27.2 | Manuell | Windows-App, Rückblick, Größen Temperatur/Wind/Niederschlag | Achsen passend zur Einheit, gut lesbar | ⬜ |
 
+## MW-28 – Windrichtung und -stärke in Vorhersage und Rückblick ([#66](https://github.com/UweHenker/MeinWetter/issues/66))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-28.1 | Unit | Fixture Berlin, Vorhersage | 48 Kacheln mit Wind; 15:00: „Wind 17 km/h aus W“, Pfeil rotate(265deg); Legende erklärt Pfeil | ✅ 16.12.2026 |
+| TC-28.2 | Unit | Rückblick gestern, Größe Wind und Böen | Richtung „aus SW“ (Vorhersage 225°) und „aus N“ (Ist 340°); bei Temperatur keine Richtung; nur ein Abruf | ✅ 16.12.2026 |
+| TC-28.3 | Unit | Bright Sky normalisieren | 24 Richtungen, 340° bzw. `null` bei fehlendem Wert | ✅ 16.12.2026 |
+| TC-28.4 | Unit | Modellanalyse mit/ohne `wind_direction_10m` | Richtung übernommen; ohne Variable `null` | ✅ 16.12.2026 |
+| TC-28.5 | Unit | Previous-Runs-URL | 5 Variablen, Abrufgewicht 1 | ✅ 16.12.2026 |
+| TC-28.6 | Unit | Previous Runs parsen | Richtung je Stunde mit gleicher Zeit wie die Werte | ✅ 16.12.2026 |
+| TC-28.7 | Manuell | Windows-App, Vorhersage und Rückblick (Wind) | Pfeile und Richtungen plausibel, gut lesbar | ⬜ |
+
 ## MW-29 – Tagesliste rechtsbündig an der rechten Y-Achse ([#61](https://github.com/UweHenker/MeinWetter/issues/61))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
