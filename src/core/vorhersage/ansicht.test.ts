@@ -7,6 +7,7 @@ import {
   aktuellerIndex,
   himmelsrichtung,
   imRaster,
+  istNacht,
   stundenAbJetzt,
   tagesname,
   uhrzeit,
@@ -89,5 +90,47 @@ describe('imRaster (MW-24)', () => {
     // Ungültige Werte: stündlich.
     expect(imRaster([0, 1, 2], 0)).toEqual([0, 1, 2]);
     expect(imRaster([0, 1, 2], 1.5)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('MW-30: Tag und Nacht', () => {
+  const tage = [
+    {
+      datum: '2026-12-12',
+      sonnenaufgang: { zeit: 0, lokal: '2026-12-12T08:07' },
+      sonnenuntergang: { zeit: 0, lokal: '2026-12-12T15:52' },
+    },
+  ];
+  const um = (lokal: string) => ({ lokal });
+
+  it('TC-30.1: vor Sonnenaufgang und ab Sonnenuntergang ist Nacht', () => {
+    expect(istNacht(um('2026-12-12T00:00'), tage)).toBe(true);
+    expect(istNacht(um('2026-12-12T08:00'), tage)).toBe(true);
+    expect(istNacht(um('2026-12-12T09:00'), tage)).toBe(false);
+    expect(istNacht(um('2026-12-12T15:00'), tage)).toBe(false);
+    expect(istNacht(um('2026-12-12T16:00'), tage)).toBe(true);
+    expect(istNacht(um('2026-12-12T23:00'), tage)).toBe(true);
+  });
+
+  it('TC-30.2: ohne passenden Tag oder ohne Sonnenzeiten bleibt es Tag', () => {
+    expect(istNacht(um('2026-12-13T00:00'), tage)).toBe(false);
+    expect(
+      istNacht(um('2026-12-12T00:00'), [
+        { datum: '2026-12-12', sonnenaufgang: null, sonnenuntergang: null },
+      ]),
+    ).toBe(false);
+  });
+
+  it('TC-30.3: nachts Mond bzw. Wolke statt Sonne, Text bleibt gleich', () => {
+    expect(wetterbild(0, true)).toEqual({ text: 'Klar', symbol: '🌙' });
+    expect(wetterbild(1, true)).toEqual({ text: 'Überwiegend klar', symbol: '🌙' });
+    expect(wetterbild(2, true)).toEqual({ text: 'Teilweise bewölkt', symbol: '☁️' });
+    expect(wetterbild(61, true).symbol).toBe('🌧️');
+    expect(wetterbild(2).symbol).toBe('⛅');
+    expect(wetterbild(2, false).symbol).toBe('⛅');
+    // Alle Nachtsymbole ohne Sonne.
+    for (const code of [0, 1, 2, 3, 45, 51, 53, 55, 61, 63, 80, 81, 82, 95]) {
+      expect(wetterbild(code, true).symbol).not.toMatch(/[☀🌤⛅🌦🌥]/u);
+    }
   });
 });

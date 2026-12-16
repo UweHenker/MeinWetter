@@ -23,6 +23,7 @@ import {
   fetchForecast,
   hatDaten,
   himmelsrichtung,
+  istNacht,
   ladeLetzteVorhersage,
   speichereLetzteVorhersage,
   standText,
@@ -278,7 +279,7 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
 
   return (
     <>
-      <Jetzt s={jetztStunde} e={e} />
+      <Jetzt s={jetztStunde} e={e} nacht={istNacht(jetztStunde, v.tage)} />
 
       <h3 id={`${id}-stunden`}>
         {alleStunden.length < 48 ? `Nächste ${alleStunden.length} Stunden` : 'Nächste 48 Stunden'}
@@ -289,79 +290,84 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
           </span>
         )}
       </h3>
-      {/* MW-23: feste Y-Achsen links (Temperatur) und rechts (Niederschlag) neben dem Scrollbereich. */}
-      <div className="stundenrahmen">
-        <DiagrammAchse stunden={stunden} einheit={e.temperatur} seite="temperatur" />
-        {/* MW-20: Diagramm und Kacheln in einem Scrollbereich mit gleicher Spaltenbreite. */}
-        <div
-          className="stundenbereich"
-          data-testid="stundenbereich"
-          style={{ '--spalte': `${SPALTE}px` } as CSSProperties}
-          tabIndex={0}
-          role="group"
-          aria-labelledby={`${id}-stunden`}
-        >
-          <Diagramm stunden={stunden} einheit={e.temperatur} jetzt={jetzt} />
-          <ol className="stundenleiste" aria-labelledby={`${id}-stunden`}>
-            {stunden.map((s) => {
-              const bild = wetterbild(s.wettercode);
-              return (
-                <li key={s.zeit} className="stunde" data-testid="stunde">
-                  <span className="zeit">{uhrzeit(s.lokal)}</span>
-                  <span className="symbol" role="img" aria-label={bild.text}>
-                    {bild.symbol}
-                  </span>
-                  <span className="temp">{grad(t(s.temperatur))}°</span>
-                  <span className="nass">{formatNumber(s.niederschlag, 1)} mm</span>
-                  <span className="wkt">{formatNumber(s.niederschlagWahrscheinlichkeit, 0)} %</span>
-                </li>
-              );
-            })}
-          </ol>
+      {/* MW-29: gemeinsame Spalte, so breit wie die Grafik; die Tagesliste endet an der rechten Achse. */}
+      <div className="vorhersage-spalte" data-testid="vorhersage-spalte">
+        {/* MW-23: feste Y-Achsen links (Temperatur) und rechts (Niederschlag) neben dem Scrollbereich. */}
+        <div className="stundenrahmen">
+          <DiagrammAchse stunden={stunden} einheit={e.temperatur} seite="temperatur" />
+          {/* MW-20: Diagramm und Kacheln in einem Scrollbereich mit gleicher Spaltenbreite. */}
+          <div
+            className="stundenbereich"
+            data-testid="stundenbereich"
+            style={{ '--spalte': `${SPALTE}px` } as CSSProperties}
+            tabIndex={0}
+            role="group"
+            aria-labelledby={`${id}-stunden`}
+          >
+            <Diagramm stunden={stunden} einheit={e.temperatur} jetzt={jetzt} />
+            <ol className="stundenleiste" aria-labelledby={`${id}-stunden`}>
+              {stunden.map((s) => {
+                const bild = wetterbild(s.wettercode, istNacht(s, v.tage));
+                return (
+                  <li key={s.zeit} className="stunde" data-testid="stunde">
+                    <span className="zeit">{uhrzeit(s.lokal)}</span>
+                    <span className="symbol" role="img" aria-label={bild.text}>
+                      {bild.symbol}
+                    </span>
+                    <span className="temp">{grad(t(s.temperatur))}°</span>
+                    <span className="nass">{formatNumber(s.niederschlag, 1)} mm</span>
+                    <span className="wkt">
+                      {formatNumber(s.niederschlagWahrscheinlichkeit, 0)} %
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+          <DiagrammAchse stunden={stunden} einheit={e.temperatur} seite="niederschlag" />
         </div>
-        <DiagrammAchse stunden={stunden} einheit={e.temperatur} seite="niederschlag" />
-      </div>
-      <DiagrammLegende einheit={e.temperatur} />
-      {luecke && (
-        <Reichweite
-          ab={`${tagesname(luecke.lokal.slice(0, 10), heute)}, ${uhrzeit(luecke.lokal)} Uhr`}
-          info={info}
-        />
-      )}
+        <DiagrammLegende einheit={e.temperatur} />
+        {luecke && (
+          <Reichweite
+            ab={`${tagesname(luecke.lokal.slice(0, 10), heute)}, ${uhrzeit(luecke.lokal)} Uhr`}
+            info={info}
+          />
+        )}
 
-      <h3 id={`${id}-tage`}>{tage.length === 1 ? '1 Tag' : `${tage.length} Tage`}</h3>
-      <ul className="tagesliste" aria-labelledby={`${id}-tage`}>
-        {tage.map((tag) => {
-          const bild = wetterbild(tag.wettercode);
-          return (
-            <li key={tag.datum} className="tag" data-testid="tag">
-              <span className="tagname">{tagesname(tag.datum, heute)}</span>
-              <span className="symbol" role="img" aria-label={bild.text}>
-                {bild.symbol}
-              </span>
-              <span className="temps">
-                <span className="tmax" aria-label={`Höchsttemperatur in ${tText}`}>
-                  {grad(t(tag.tmax))}°
-                </span>{' '}
-                <span className="tmin" aria-label={`Tiefsttemperatur in ${tText}`}>
-                  {grad(t(tag.tmin))}°
+        <h3 id={`${id}-tage`}>{tage.length === 1 ? '1 Tag' : `${tage.length} Tage`}</h3>
+        <ul className="tagesliste" aria-labelledby={`${id}-tage`}>
+          {tage.map((tag) => {
+            const bild = wetterbild(tag.wettercode);
+            return (
+              <li key={tag.datum} className="tag" data-testid="tag">
+                <span className="tagname">{tagesname(tag.datum, heute)}</span>
+                <span className="symbol" role="img" aria-label={bild.text}>
+                  {bild.symbol}
                 </span>
-              </span>
-              <span className="nass">
-                {formatNumber(tag.niederschlagSumme, 1)} mm ·{' '}
-                {formatNumber(tag.niederschlagWahrscheinlichkeit, 0)} %
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+                <span className="temps">
+                  <span className="tmax" aria-label={`Höchsttemperatur in ${tText}`}>
+                    {grad(t(tag.tmax))}°
+                  </span>{' '}
+                  <span className="tmin" aria-label={`Tiefsttemperatur in ${tText}`}>
+                    {grad(t(tag.tmin))}°
+                  </span>
+                </span>
+                <span className="nass">
+                  {formatNumber(tag.niederschlagSumme, 1)} mm ·{' '}
+                  {formatNumber(tag.niederschlagWahrscheinlichkeit, 0)} %
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
       {tagLuecke && <Reichweite ab={tagesname(tagLuecke.datum, heute)} info={info} />}
     </>
   );
 }
 
-function Jetzt({ s, e }: { s: VorhersageStunde; e: Einstellungen }) {
-  const bild = wetterbild(s.wettercode);
+function Jetzt({ s, e, nacht }: { s: VorhersageStunde; e: Einstellungen; nacht: boolean }) {
+  const bild = wetterbild(s.wettercode, nacht);
   const richtung = himmelsrichtung(s.windrichtung);
   const tText = EINHEIT_TEXT[e.temperatur];
   const wText = EINHEIT_TEXT[e.wind];
