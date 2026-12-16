@@ -4,6 +4,28 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-26: Jetzt-Markierung auf der Temperaturkurve
+
+**Bearbeitet:** MW-26 (#57, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-7s78eq`
+
+**Erledigt**
+- `jetztPunkt()` in `Diagramm.tsx`: x-Position zwischen erster und zweiter Spalte nach der Uhrzeit, Temperatur linear interpoliert; funktioniert im 1-, 2- und 3-Stunden-Raster.
+- Punkt (orange, weißer Rand) mit gestrichelter senkrechter Linie und Beschriftung „Jetzt x,x °C“. Er wandert mit der automatischen Aktualisierung alle 5 Minuten.
+
+**Entscheidungen**
+- Die Temperatur am Punkt ist zwischen zwei Modellstunden interpoliert (wie die Linie selbst); ohne Wert in der ersten Spalte kein Punkt.
+
+**Testergebnisse**
+- TC-26.1 bis TC-26.3 ✅, Unit 247/247, E2E Chromium 42/42, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-26.4 manuell unter Windows.
+
+**Nächste Schritte**
+- Review und Merge durch Uwe, danach MSI aus `main`.
+
+---
+
 ## 15.12.2026 – MW-25: Rechte Y-Achse direkt an der Grafik
 
 **Bearbeitet:** MW-25 (#55, neu angelegt nach Uwes Rückmeldung zu 0.3.72), Branch `claude/project-thread-7s78eq`

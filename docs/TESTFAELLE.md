@@ -264,3 +264,12 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-25.1 | E2E | 1600 × 900, Zeitraster 3 h | Achsen bündig an der Grafik (< 1 px), Überschrift „· alle 3 Stunden“ | ✅ 15.12.2026 (E2E Chromium) |
 | TC-25.2 | E2E | 800 × 900, stündlich | Scrollbereich scrollt, rechte Achse innerhalb des Rahmens | ✅ 15.12.2026 (E2E Chromium) |
 | TC-25.3 | Manuell | Windows-App, Raster 1/2/3 | Rechte Achse immer direkt an der Grafik | ⬜ |
+
+## MW-26 – Jetzt-Markierung auf der Temperaturkurve ([#57](https://github.com/UweHenker/MeinWetter/issues/57))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-26.1 | Unit | Fixture, Uhr 15:30 | Punkt bei Spaltenmitte 0 + ½ Spalte, auf der Linie, Text „Jetzt x,x °C“ | ✅ 16.12.2026 |
+| TC-26.2 | Unit | `jetztPunkt` mit Raster 3 h, vor/nach den Spalten, fehlenden Werten | ⅓ Spalte, Begrenzung 0/1, `null` ohne erste Temperatur | ✅ 16.12.2026 |
+| TC-26.3 | E2E | 1600 × 900, Uhr 15:30 | Punktmitte < 1 px neben der Mitte zwischen Kachel 15:00 und 16:00 | ✅ 16.12.2026 (E2E Chromium) |
+| TC-26.4 | Manuell | Windows-App offen lassen | Punkt wandert alle 5 Minuten weiter | ⬜ |

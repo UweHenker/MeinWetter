@@ -301,7 +301,7 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
           role="group"
           aria-labelledby={`${id}-stunden`}
         >
-          <Diagramm stunden={stunden} einheit={e.temperatur} />
+          <Diagramm stunden={stunden} einheit={e.temperatur} jetzt={jetzt} />
           <ol className="stundenleiste" aria-labelledby={`${id}-stunden`}>
             {stunden.map((s) => {
               const bild = wetterbild(s.wettercode);

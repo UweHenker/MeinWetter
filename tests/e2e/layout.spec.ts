@@ -134,3 +134,21 @@ test('TC-25.2: stündlich bei schmalem Fenster scrollt die Grafik, beide Achsen 
     .evaluate((el) => el.scrollWidth > el.clientWidth);
   expect(scrollbar).toBe(true);
 });
+
+test('TC-26.3: Jetzt-Punkt liegt zwischen den Kacheln 15:00 und 16:00 (Uhr 15:30)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await expect(page.getByTestId('stunde')).toHaveCount(48);
+  const punkt = page.getByTestId('jetzt-punkt').locator('circle');
+  await expect(punkt).toBeVisible();
+  const p = (await punkt.boundingBox())!;
+  const k0 = (await page.getByTestId('stunde').nth(0).boundingBox())!;
+  const k1 = (await page.getByTestId('stunde').nth(1).boundingBox())!;
+  const mitte = p.x + p.width / 2;
+  const erwartet = (k0.x + k0.width / 2 + k1.x + k1.width / 2) / 2;
+  expect(Math.abs(mitte - erwartet)).toBeLessThan(1);
+  await expect(page.getByTestId('jetzt-punkt')).toContainText('Jetzt');
+});
