@@ -4,6 +4,29 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-33: Wochentag unter den Stundenkacheln
+
+**Bearbeitet:** MW-33 (#72, neu angelegt nach Uwes Wunsch mit Screenshot), Branch `claude/mw-33-tagesband` (auf `main`)
+
+**Erledigt**
+- Core: `wochentag()` (lang/kurz) und `tagesAbschnitte()` (zusammenhängende Stunden je Ortsdatum).
+- Tagesband unter den Kacheln im selben Scrollbereich: je Tag ein Abschnitt genau unter seinen Kacheln, abwechselnd getönt, Wochentag ohne Datum. Der Name bleibt beim Scrollen am linken Rand sichtbar (`position: sticky`); bei einer einzelnen Kachel die Kurzform.
+- Fehler behoben: Die Tageswechsel-Linie der Grafik erschien nur, wenn eine Spalte genau 00:00 war (fehlte z. B. bei 3 h ab 11:00). Jetzt zählt der Datumswechsel.
+
+**Entscheidungen**
+- Nur Wochentag, kein „Heute/Morgen“ und kein Datum, wie gewünscht.
+
+**Testergebnisse**
+- TC-33.1 bis TC-33.4 ✅, Unit 261/261, E2E Chromium 48/48, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-33.5 manuell unter Windows.
+
+**Nächste Schritte**
+- Nach Freigabe pushen, PR direkt gegen `main`, danach MSI.
+
+---
+
 ## 16.12.2026 – MW-32: Genauigkeit und Info mit derselben Panelbreite
 
 **Bearbeitet:** MW-32 (#70, neu angelegt nach Uwes Wunsch), Branch `claude/mw-32-panelbreite` (auf `main`)

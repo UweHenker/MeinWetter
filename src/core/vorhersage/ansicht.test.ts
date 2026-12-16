@@ -8,6 +8,8 @@ import {
   himmelsrichtung,
   imRaster,
   istNacht,
+  tagesAbschnitte,
+  wochentag,
   stundenAbJetzt,
   tagesname,
   uhrzeit,
@@ -132,5 +134,31 @@ describe('MW-30: Tag und Nacht', () => {
     for (const code of [0, 1, 2, 3, 45, 51, 53, 55, 61, 63, 80, 81, 82, 95]) {
       expect(wetterbild(code, true).symbol).not.toMatch(/[☀🌤⛅🌦🌥]/u);
     }
+  });
+});
+
+describe('MW-33: Tagesband', () => {
+  it('TC-33.1: Wochentag lang und kurz', () => {
+    expect(wochentag('2026-12-16')).toBe('Mittwoch');
+    expect(wochentag('2026-12-17')).toBe('Donnerstag');
+    expect(wochentag('2026-12-20', true)).toBe('So.');
+  });
+
+  it('TC-33.2: Abschnitte je Tag, auch im 3-Stunden-Raster ohne 00:00', () => {
+    const s = (lokal: string) => ({ lokal });
+    const r = tagesAbschnitte([
+      s('2026-12-16T17:00'),
+      s('2026-12-16T20:00'),
+      s('2026-12-16T23:00'),
+      s('2026-12-17T02:00'),
+      s('2026-12-17T05:00'),
+      s('2026-12-18T02:00'),
+    ]);
+    expect(r).toEqual([
+      { datum: '2026-12-16', start: 0, anzahl: 3 },
+      { datum: '2026-12-17', start: 3, anzahl: 2 },
+      { datum: '2026-12-18', start: 5, anzahl: 1 },
+    ]);
+    expect(tagesAbschnitte([])).toEqual([]);
   });
 });

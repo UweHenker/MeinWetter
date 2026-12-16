@@ -6,7 +6,7 @@ import {
   type WindEinheit,
 } from '../../core/einstellungen';
 import { formatNumber } from '../../core/format';
-import { uhrzeit, type VorhersageStunde } from '../../core/vorhersage';
+import type { VorhersageStunde } from '../../core/vorhersage';
 
 /**
  * Breite einer Stundenspalte in px (MW-20). Diagramm und Stundenkacheln nutzen dieselbe
@@ -143,8 +143,9 @@ export function Diagramm({
         <line key={`g${t}`} className="gitter" x1={0} x2={breite} y1={sk.yT(t)} y2={sk.yT(t)} />
       ))}
       {stunden.map((s, i) =>
-        // Tageswechsel als dünne Linie zwischen 23:00 und 00:00.
-        i > 0 && uhrzeit(s.lokal) === '00:00' ? (
+        // Tageswechsel als dünne Linie vor der ersten Spalte eines neuen Tages (MW-33: in jedem
+        // Raster, nicht nur bei 00:00).
+        i > 0 && s.lokal.slice(0, 10) !== stunden[i - 1]!.lokal.slice(0, 10) ? (
           <line
             key={`d${s.zeit}`}
             className="tageswechsel"

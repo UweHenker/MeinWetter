@@ -502,6 +502,37 @@ svg.diagramm {
   scroll-snap-align: start;
 }
 
+/* MW-33: Tagesband unter den Kacheln; Abschnitte stehen genau unter den Kacheln ihres Tages. */
+.tagesband {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: flex;
+  width: max-content;
+}
+
+.tagesabschnitt {
+  box-sizing: border-box;
+  flex: none;
+  margin: 0 2px;
+  padding: 0.2rem 0.4rem;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgb(47 111 219 / 18%);
+}
+
+/* Der Name bleibt beim Scrollen am linken Rand sichtbar, solange sein Tag zu sehen ist. */
+.tagesabschnitt .tagesname {
+  position: sticky;
+  left: 0.4rem;
+}
+
+.tagesabschnitt.ungerade {
+  background: rgb(47 111 219 / 32%);
+}
+
 .stunde .symbol {
   font-size: 1.4rem;
 }
