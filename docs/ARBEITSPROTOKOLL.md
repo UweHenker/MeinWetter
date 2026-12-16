@@ -4,6 +4,26 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-36: Rückblick – Spaltenüberschrift an gewählten Vorlauf anpassen
+
+**Bearbeitet:** MW-36 (#75, von Uwe freigegeben), Branch `claude/mw-36-vorlauf-spalte` (auf `main`)
+
+**Erledigt**
+- Spaltenüberschrift der Stundentabelle nennt denselben Vorlauf wie die Beschriftung (24/48/72 h); bei gespeicherter Vorhersage nur „Vorhersage“.
+- `StundenTabelle` für Tests exportiert, weil die Oberfläche seit MW-18 nur 24 h bzw. 0 anbietet.
+- Ticket um MW-Nummer und Testfälle ergänzt.
+
+**Testergebnisse**
+- TC-36.1 ✅, Unit 263/263, E2E Chromium 49/49, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-36.2 manuell unter Windows.
+
+**Nächste Schritte**
+- Nach Freigabe pushen, PR direkt gegen `main`, danach MSI.
+
+---
+
 ## 16.12.2026 – MW-35: Rückblick – Windrichtung nicht als Böenrichtung anzeigen
 
 **Bearbeitet:** MW-35 (#74, Nachkorrektur zu MW-28, von Uwe freigegeben), Branch `claude/mw-35-boeenrichtung` (auf `main`)

@@ -352,3 +352,10 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-35.1 | Unit | Rückblick gestern, Größe Wind, dann Böen (Vorhersage 225°, Ist 340°) | Wind: „aus SW“/„aus N“ mit Pfeil; Böen: Werte ohne Pfeil, Himmelsrichtung und Richtungstext; nur ein Abruf | ✅ 16.12.2026 |
 | TC-35.2 | Unit | Wind ohne Richtungswert (Fixture ohne `wind_direction_10m_previous_day1`) | Vorhersagewert ohne Pfeil (Test „Einheiten °F und m/s“) | ✅ 16.12.2026 |
 | TC-35.3 | Manuell | Windows-App, Rückblick, Wind und Böen | Richtung nur bei Wind | ⬜ |
+
+## MW-36 – Rückblick: Spaltenüberschrift an gewählten Vorlauf anpassen ([#75](https://github.com/UweHenker/MeinWetter/issues/75))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-36.1 | Unit | `StundenTabelle` mit Vorlauf 1, 2, 3 und 0 | Beschriftung und Spaltenüberschrift: 24/48/72 h; bei 0 „meine gespeicherte Vorhersage“ und Überschrift „Vorhersage“ ohne Stundenangabe | ✅ 16.12.2026 |
+| TC-36.2 | Manuell | Windows-App, Rückblick mit Modell und mit gespeicherter Vorhersage | Überschrift passt zur gewählten Quelle | ⬜ |
