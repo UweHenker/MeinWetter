@@ -218,6 +218,21 @@ describe('Vorhersage-Ansicht', () => {
     ).toBeInTheDocument();
   });
 
+  it('TC-33.3: Tagesband unter den Kacheln mit Wochentag, Breite passend zu den Kacheln', async () => {
+    const { d } = dienste(new Response(fixture));
+    render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+    const kacheln = await screen.findAllByTestId('stunde');
+    const tage = screen.getAllByTestId('tagesabschnitt');
+    // Fixture ab Sa. 12.12. 15:00, 48 Stunden: Samstag (9), Sonntag (24), Montag (15).
+    expect(tage.map((t) => t.textContent)).toEqual(['Samstag', 'Sonntag', 'Montag']);
+    expect(tage.map((t) => Number(t.dataset.anzahl))).toEqual([9, 24, 15]);
+    expect(tage.reduce((n, t) => n + Number(t.dataset.anzahl), 0)).toBe(kacheln.length);
+    expect(tage[1]).toHaveStyle({ width: `${24 * SPALTE - 4}px` });
+    // Erster Abschnitt beginnt mit der ersten Kachel des Tages.
+    expect(kacheln[Number(tage[1]!.dataset.start)]).toHaveTextContent(/^00:00/);
+    expect(screen.getByRole('list', { name: 'Tage der Stundenvorhersage' })).toBeInTheDocument();
+  });
+
   it('TC-26.2: jetztPunkt – Rand, Raster und fehlende Werte', () => {
     const h = 3_600_000;
     const s = (i: number, t: number | null) =>

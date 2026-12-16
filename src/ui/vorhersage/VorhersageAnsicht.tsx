@@ -24,6 +24,8 @@ import {
   hatDaten,
   himmelsrichtung,
   istNacht,
+  tagesAbschnitte,
+  wochentag,
   ladeLetzteVorhersage,
   speichereLetzteVorhersage,
   standText,
@@ -324,6 +326,24 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
                   </li>
                 );
               })}
+            </ol>
+            {/* MW-33: Tagesband unter den Kacheln, je Tag ein Abschnitt mit dem Wochentag. */}
+            <ol className="tagesband" aria-label="Tage der Stundenvorhersage">
+              {tagesAbschnitte(stunden).map((t, i) => (
+                <li
+                  key={t.datum}
+                  className={`tagesabschnitt ${i % 2 ? 'ungerade' : 'gerade'}`}
+                  data-testid="tagesabschnitt"
+                  data-start={t.start}
+                  data-anzahl={t.anzahl}
+                  style={{ width: `${t.anzahl * SPALTE - 4}px` }}
+                  title={wochentag(t.datum)}
+                >
+                  <span className="tagesname">
+                    {t.anzahl * SPALTE >= 100 ? wochentag(t.datum) : wochentag(t.datum, true)}
+                  </span>
+                </li>
+              ))}
             </ol>
           </div>
           <DiagrammAchse stunden={stunden} einheit={e.temperatur} seite="niederschlag" />

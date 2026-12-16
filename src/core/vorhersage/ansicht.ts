@@ -48,6 +48,46 @@ export function tagesname(datum: string, heute: string): string {
   return `${WOCHENTAGE[t.getUTCDay()]}, ${t.getUTCDate()}.${t.getUTCMonth() + 1}.`;
 }
 
+const WOCHENTAGE_LANG = [
+  'Sonntag',
+  'Montag',
+  'Dienstag',
+  'Mittwoch',
+  'Donnerstag',
+  'Freitag',
+  'Samstag',
+] as const;
+
+/** MW-33: Wochentag eines Datums `JJJJ-MM-TT`, lang („Mittwoch“) oder kurz („Mi.“). */
+export function wochentag(datum: string, kurz = false): string {
+  const t = alsUtcMittag(datum).getUTCDay();
+  return kurz ? WOCHENTAGE[t]! : WOCHENTAGE_LANG[t]!;
+}
+
+export interface TagesAbschnitt {
+  /** Kalenderdatum `JJJJ-MM-TT` in Ortszeit. */
+  datum: string;
+  /** Index der ersten Stunde des Tages in der Liste. */
+  start: number;
+  /** Anzahl aufeinanderfolgender Stunden dieses Tages. */
+  anzahl: number;
+}
+
+/**
+ * MW-33: Teilt die angezeigten Stunden in zusammenhängende Tage (Ortszeit). Funktioniert in jedem
+ * Raster, weil nur das Datum der Einträge zählt, nicht die Uhrzeit 00:00.
+ */
+export function tagesAbschnitte(stunden: readonly { lokal: string }[]): TagesAbschnitt[] {
+  const r: TagesAbschnitt[] = [];
+  stunden.forEach((s, i) => {
+    const datum = s.lokal.slice(0, 10);
+    const letzter = r.at(-1);
+    if (letzter && letzter.datum === datum) letzter.anzahl++;
+    else r.push({ datum, start: i, anzahl: 1 });
+  });
+  return r;
+}
+
 const RICHTUNGEN = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] as const;
 
 /** Windrichtung in Grad → Himmelsrichtung (aus der der Wind kommt). */

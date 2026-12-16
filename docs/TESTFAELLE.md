@@ -326,3 +326,13 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 |---|---|---|---|---|
 | TC-32.1 | E2E | 1920 × 1000, /genauigkeit und /info | beide Panels 1116 px (±1) breit | ✅ 16.12.2026 |
 | TC-32.2 | Manuell | Windows-App, alle vier Seiten nacheinander | Panels gleich breit, nichts abgeschnitten | ⬜ |
+
+## MW-33 – Wochentag unter den Stundenkacheln ([#72](https://github.com/UweHenker/MeinWetter/issues/72))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-33.1 | Unit | `wochentag('2026-12-16')`, kurz für 20.12. | „Mittwoch“, „So.“ | ✅ 16.12.2026 |
+| TC-33.2 | Unit | `tagesAbschnitte` mit 3-h-Stunden 17:00 … 02:00 … | Abschnitte je Datum mit Start und Anzahl, auch ohne 00:00 | ✅ 16.12.2026 |
+| TC-33.3 | Unit | Fixture Berlin, stündlich | Samstag (9), Sonntag (24), Montag (15); Breite = Anzahl × Spalte − 4 px | ✅ 16.12.2026 |
+| TC-33.4 | E2E | 1600 × 900, Raster 3 h | Abschnitte ±1 px unter den Kacheln ihres Tages | ✅ 16.12.2026 |
+| TC-33.5 | Manuell | Windows-App, Raster 1/2/3 h, scrollen | Wochentag immer erkennbar, Tageswechsel klar | ⬜ |

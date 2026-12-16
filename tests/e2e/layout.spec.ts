@@ -241,3 +241,27 @@ test('TC-31.3: Rückblick-Panel so breit wie das Vorhersage-Panel (3 h), Tabelle
   const tabelle = (await page.locator('.gestern-tabelle').boundingBox())!;
   expect(tabelle.width).toBeLessThan(r.width / 2);
 });
+
+test('TC-33.4: Tagesabschnitte stehen genau unter den Kacheln ihres Tages (Raster 3 h)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await page.getByLabel('Zeitraster').selectOption('3');
+  await expect(page.getByTestId('stunde')).toHaveCount(16);
+  const abschnitte = page.getByTestId('tagesabschnitt');
+  await expect(abschnitte).toHaveText(['Samstag', 'Sonntag', 'Montag']);
+  const kacheln = page.getByTestId('stunde');
+  for (let i = 0; i < 3; i++) {
+    const a = abschnitte.nth(i);
+    const start = Number(await a.getAttribute('data-start'));
+    const anzahl = Number(await a.getAttribute('data-anzahl'));
+    const box = (await a.boundingBox())!;
+    const erste = (await kacheln.nth(start).boundingBox())!;
+    const letzte = (await kacheln.nth(start + anzahl - 1).boundingBox())!;
+    expect(Math.abs(box.x - erste.x)).toBeLessThan(1);
+    expect(Math.abs(box.x + box.width - (letzte.x + letzte.width))).toBeLessThan(1);
+    expect(box.y).toBeGreaterThan(erste.y + erste.height);
+  }
+});
