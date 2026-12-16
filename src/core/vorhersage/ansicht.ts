@@ -95,3 +95,19 @@ export function imRaster<T>(eintraege: readonly T[], n: number): T[] {
   const schritt = Number.isInteger(n) && n >= 1 ? n : 1;
   return eintraege.filter((_, i) => i % schritt === 0);
 }
+
+/**
+ * MW-30: Liegt die Stunde nachts, also vor Sonnenaufgang oder ab Sonnenuntergang ihres Tages?
+ * Verglichen wird in Ortszeit des Standorts (`lokal`). Ohne passenden Tag oder ohne Sonnenzeiten
+ * (Polartag/-nacht, alte gespeicherte Daten) `false`, dann bleibt das Tagsymbol.
+ */
+export function istNacht(
+  s: Pick<VorhersageStunde, 'lokal'>,
+  tage: readonly Pick<VorhersageTag, 'datum' | 'sonnenaufgang' | 'sonnenuntergang'>[],
+): boolean {
+  const tag = tage.find((t) => t.datum === s.lokal.slice(0, 10));
+  const auf = tag?.sonnenaufgang?.lokal;
+  const unter = tag?.sonnenuntergang?.lokal;
+  if (!auf || !unter) return false;
+  return s.lokal < auf || s.lokal >= unter;
+}

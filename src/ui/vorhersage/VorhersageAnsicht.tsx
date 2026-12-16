@@ -23,6 +23,7 @@ import {
   fetchForecast,
   hatDaten,
   himmelsrichtung,
+  istNacht,
   ladeLetzteVorhersage,
   speichereLetzteVorhersage,
   standText,
@@ -278,7 +279,7 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
 
   return (
     <>
-      <Jetzt s={jetztStunde} e={e} />
+      <Jetzt s={jetztStunde} e={e} nacht={istNacht(jetztStunde, v.tage)} />
 
       <h3 id={`${id}-stunden`}>
         {alleStunden.length < 48 ? `Nächste ${alleStunden.length} Stunden` : 'Nächste 48 Stunden'}
@@ -306,7 +307,7 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
             <Diagramm stunden={stunden} einheit={e.temperatur} jetzt={jetzt} />
             <ol className="stundenleiste" aria-labelledby={`${id}-stunden`}>
               {stunden.map((s) => {
-                const bild = wetterbild(s.wettercode);
+                const bild = wetterbild(s.wettercode, istNacht(s, v.tage));
                 return (
                   <li key={s.zeit} className="stunde" data-testid="stunde">
                     <span className="zeit">{uhrzeit(s.lokal)}</span>
@@ -365,8 +366,8 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
   );
 }
 
-function Jetzt({ s, e }: { s: VorhersageStunde; e: Einstellungen }) {
-  const bild = wetterbild(s.wettercode);
+function Jetzt({ s, e, nacht }: { s: VorhersageStunde; e: Einstellungen; nacht: boolean }) {
+  const bild = wetterbild(s.wettercode, nacht);
   const richtung = himmelsrichtung(s.windrichtung);
   const tText = EINHEIT_TEXT[e.temperatur];
   const wText = EINHEIT_TEXT[e.wind];

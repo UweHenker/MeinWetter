@@ -41,7 +41,28 @@ const CODES: Record<number, Wetterbild> = {
 
 const UNBEKANNT: Wetterbild = { text: 'Unbekannt', symbol: '❔' };
 
-export function wetterbild(code: number | null | undefined): Wetterbild {
+/**
+ * MW-30: Nachts gibt es keine Sonne. Codes, deren Symbol eine Sonne zeigt, bekommen nachts ein
+ * Mond- bzw. Wolkensymbol; der Text bleibt gleich.
+ */
+const NACHT_SYMBOLE: Partial<Record<number, string>> = {
+  0: '🌙',
+  1: '🌙',
+  2: '☁️',
+  51: '🌧️',
+  53: '🌧️',
+  61: '🌧️',
+  80: '🌧️',
+};
+
+/**
+ * Text und Symbol zu einem WMO-Code. `nacht = true` wählt für Codes mit Sonne das Nachtsymbol;
+ * ohne Angabe (z. B. Polartag, fehlende Sonnenzeiten) das Tagsymbol.
+ */
+export function wetterbild(code: number | null | undefined, nacht = false): Wetterbild {
   if (code === null || code === undefined) return UNBEKANNT;
-  return CODES[code] ?? UNBEKANNT;
+  const bild = CODES[code];
+  if (!bild) return UNBEKANNT;
+  const nachtSymbol = nacht ? NACHT_SYMBOLE[code] : undefined;
+  return nachtSymbol ? { ...bild, symbol: nachtSymbol } : bild;
 }
