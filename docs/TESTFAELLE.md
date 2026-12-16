@@ -273,3 +273,10 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-26.2 | Unit | `jetztPunkt` mit Raster 3 h, vor/nach den Spalten, fehlenden Werten | ⅓ Spalte, Begrenzung 0/1, `null` ohne erste Temperatur | ✅ 16.12.2026 |
 | TC-26.3 | E2E | 1600 × 900, Uhr 15:30 | Punktmitte < 1 px neben der Mitte zwischen Kachel 15:00 und 16:00 | ✅ 16.12.2026 (E2E Chromium) |
 | TC-26.4 | Manuell | Windows-App offen lassen | Punkt wandert alle 5 Minuten weiter | ⬜ |
+
+## MW-27 – Y-Achsen im Rückblick-Diagramm ([#59](https://github.com/UweHenker/MeinWetter/issues/59))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-27.1 | Unit | Rückblick „Gestern“, Temperatur | Achsen links/rechts mit „°C“ bzw. „± °C“; Wertachse umfasst alle Tabellenwerte; Abweichungsachse symmetrisch mit 0 und Vorzeichen | ✅ 16.12.2026 |
+| TC-27.2 | Manuell | Windows-App, Rückblick, Größen Temperatur/Wind/Niederschlag | Achsen passend zur Einheit, gut lesbar | ⬜ |

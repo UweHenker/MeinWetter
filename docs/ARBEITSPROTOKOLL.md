@@ -4,6 +4,29 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-27: Y-Achsen im Rückblick-Diagramm
+
+**Bearbeitet:** MW-27 (#59, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-7s78eq`
+
+**Erledigt**
+- Werte-Diagramm: Y-Achse links und rechts mit Einheit und schöner Teilung (`achsenTeilung`), Hilfslinien.
+- Abweichungs-Diagramm: Y-Achse links und rechts „± Einheit“, symmetrisch um 0, Werte mit Vorzeichen; „+ zu hoch“/„− zu niedrig“ bleiben als dezenter Hinweis.
+- Diagramm wird in der gemessenen Breite gezeichnet (ResizeObserver), damit die Schrift bei allen Fensterbreiten 11 px bleibt (vorher skalierte sie mit, im Querformat sehr groß).
+
+**Entscheidungen**
+- „Zwei Y-Achsen wie bei der Vorhersage“ umgesetzt als Achse links und rechts an beiden Diagrammen; die Abweichung hat eine eigene Achse, weil sie eine andere Skala hat als die Werte.
+
+**Testergebnisse**
+- TC-27.1 ✅, Unit 248/248, E2E Chromium 41/41, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-27.2 manuell unter Windows.
+
+**Nächste Schritte**
+- Review und Merge durch Uwe, danach MSI aus `main`.
+
+---
+
 ## 16.12.2026 – MW-26: Jetzt-Markierung auf der Temperaturkurve
 
 **Bearbeitet:** MW-26 (#57, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-7s78eq`
@@ -16,7 +39,7 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 - Die Temperatur am Punkt ist zwischen zwei Modellstunden interpoliert (wie die Linie selbst); ohne Wert in der ersten Spalte kein Punkt.
 
 **Testergebnisse**
-- TC-26.1 bis TC-26.3 ✅, Unit 247/247, E2E Chromium 42/42, Lint, Prettier, Typecheck ✅.
+- TC-26.1 bis TC-26.3 ✅, Unit 247/247, E2E Chromium 41/41, Lint, Prettier, Typecheck ✅.
 
 **Probleme / Offene Punkte**
 - TC-26.4 manuell unter Windows.

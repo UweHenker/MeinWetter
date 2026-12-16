@@ -54,6 +54,35 @@ describe('Vorhersage von gestern', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('TC-27.1: Diagramm und Abweichung haben beschriftete Y-Achsen links und rechts', async () => {
+    const { d } = dienste();
+    render(<Rueckblick dienste={d} standort={BERLIN} jetzt={JETZT} />);
+    const zeilen = await screen.findAllByTestId('gestern-stunde');
+    const zahl = (t: string) => Number(t.replace('−', '-').replace('+', '').replace(',', '.'));
+    const ticks = (id: string) =>
+      [...screen.getByTestId(id).querySelectorAll('[data-testid="tick"]')].map((g) =>
+        zahl(g.textContent!),
+      );
+    for (const id of ['achse-wert-links', 'achse-wert-rechts']) {
+      expect(screen.getByTestId(id)).toHaveTextContent('°C');
+    }
+    // Die Wertachse umfasst alle Vorhersage- und Ist-Werte der Tabelle.
+    const werte = zeilen.flatMap((z) =>
+      [...z.querySelectorAll('td')].slice(0, 2).map((td) => zahl(td.textContent!)),
+    );
+    const w = ticks('achse-wert-links');
+    expect(w.length).toBeGreaterThanOrEqual(2);
+    expect(Math.min(...w)).toBeLessThanOrEqual(Math.min(...werte));
+    expect(Math.max(...w)).toBeGreaterThanOrEqual(Math.max(...werte));
+    expect(ticks('achse-wert-rechts')).toEqual(w);
+    // Abweichungsachse: symmetrisch um 0, mit Vorzeichen.
+    const a = ticks('achse-abweichung-links');
+    expect(a).toContain(0);
+    expect(Math.min(...a)).toBe(-Math.max(...a));
+    expect(screen.getByTestId('achse-abweichung-links')).toHaveTextContent('± °C');
+    expect(screen.getByTestId('achse-abweichung-rechts').textContent).toMatch(/\+\d/);
+  });
+
   it('zeigt für gestern mit 24 h Vorlauf alle 24 Stunden und eine Zusammenfassung', async () => {
     const { d, vorhersagen } = dienste();
     render(<Rueckblick dienste={d} standort={BERLIN} jetzt={JETZT} />);
