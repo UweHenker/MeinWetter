@@ -360,7 +360,7 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-36.1 | Unit | `StundenTabelle` mit Vorlauf 1, 2, 3 und 0 | Beschriftung und Spaltenüberschrift: 24/48/72 h; bei 0 „meine gespeicherte Vorhersage“ und Überschrift „Vorhersage“ ohne Stundenangabe | ✅ 16.12.2026 |
 | TC-36.2 | Manuell | Windows-App, Rückblick mit Modell und mit gespeicherter Vorhersage | Überschrift passt zur gewählten Quelle | ⬜ |
 
-## MW-37 – E2E-Test TC-34.2 unter WebKit stabilisieren
+## MW-37 – E2E-Test TC-34.2 unter WebKit stabilisieren ([#80](https://github.com/UweHenker/MeinWetter/issues/80))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
