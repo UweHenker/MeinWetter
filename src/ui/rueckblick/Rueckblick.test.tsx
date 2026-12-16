@@ -7,7 +7,7 @@ import { STANDARD_EINSTELLUNGEN } from '../../core/einstellungen';
 import { createHttpClient } from '../../core/http/client';
 import type { Standort } from '../../core/standort';
 import type { Dienste } from '../dienste';
-import { Rueckblick } from './Rueckblick';
+import { Rueckblick, StundenTabelle } from './Rueckblick';
 
 const fixture = (name: string, ordner = 'open-meteo') =>
   readFileSync(join(import.meta.dirname, '../../../tests/fixtures', ordner, name), 'utf8');
@@ -119,6 +119,52 @@ describe('Vorhersage von gestern', () => {
     const abw = screen.getByTestId('abweichung-diagramm');
     expect(wert.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(band.compareDocumentPosition(abw) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('TC-36.1: Spaltenüberschrift und Beschriftung nennen denselben Vorlauf (0, 24, 48, 72 h)', () => {
+    const stunde = {
+      zeit: Date.UTC(2026, 11, 10, 23),
+      lokal: '2026-12-11T00:00',
+      vorhersage: { temperatur: 2.9, niederschlag: 0, wind: 10, boe: 20 },
+      ist: { temperatur: 3.8, niederschlag: 0, wind: 12, boe: 25 },
+    } as unknown as Parameters<typeof StundenTabelle>[0]['stunden'][number];
+    const leer = { vorhersage: new Map(), ist: new Map() };
+    for (const [vorlauf, stunden] of [
+      [1, 24],
+      [2, 48],
+      [3, 72],
+    ] as const) {
+      render(
+        <StundenTabelle
+          stunden={[stunde]}
+          g="temperatur"
+          e={STANDARD_EINSTELLUNGEN}
+          vorlauf={vorlauf}
+          id={`t${vorlauf}`}
+          richtung={leer}
+        />,
+      );
+      expect(screen.getByRole('table')).toHaveAccessibleName(
+        new RegExp(`Vorhersage ${stunden} Stunden vorher`),
+      );
+      expect(
+        screen.getByRole('columnheader', { name: `Vorhersage (${stunden} h vorher)` }),
+      ).toBeInTheDocument();
+      cleanup();
+    }
+    render(
+      <StundenTabelle
+        stunden={[stunde]}
+        g="temperatur"
+        e={STANDARD_EINSTELLUNGEN}
+        vorlauf={0}
+        id="t0"
+        richtung={leer}
+      />,
+    );
+    expect(screen.getByRole('table')).toHaveAccessibleName(/meine gespeicherte Vorhersage/);
+    expect(screen.getByRole('columnheader', { name: 'Vorhersage' })).toBeInTheDocument();
+    expect(screen.queryByText(/h vorher/)).toBeNull();
   });
 
   it('zeigt für gestern mit 24 h Vorlauf alle 24 Stunden und eine Zusammenfassung', async () => {
