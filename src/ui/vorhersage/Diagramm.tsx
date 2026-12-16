@@ -62,6 +62,28 @@ export function skalen(
 }
 
 /**
+ * MW-26: Position der aktuellen Uhrzeit auf der Temperaturkurve. Liegt `jetzt` zwischen der ersten
+ * und zweiten Spalte, wird linear zwischen beiden Zeitpunkten und Temperaturen interpoliert
+ * (funktioniert auch im 2- oder 3-Stunden-Raster). Ohne Temperatur an diesen Stellen: `null`.
+ */
+export function jetztPunkt(
+  stunden: readonly VorhersageStunde[],
+  jetzt: number,
+  temp: (s: VorhersageStunde) => number | null,
+): { x: number; t: number; anteil: number } | null {
+  const a = stunden[0];
+  const b = stunden[1];
+  if (!a || !b) return null;
+  const dauer = b.zeit - a.zeit;
+  const anteil = dauer > 0 ? Math.min(1, Math.max(0, (jetzt - a.zeit) / dauer)) : 0;
+  const ta = temp(a);
+  const tb = temp(b);
+  if (ta === null) return null;
+  const t = tb === null ? ta : ta + (tb - ta) * anteil;
+  return { x: spaltenMitte(0) + anteil * SPALTE, t, anteil };
+}
+
+/**
  * Temperatur (Linie) und Niederschlag (Balken) der nächsten Stunden als SVG.
  * Eine Spalte je Stunde, gleich breit wie eine Stundenkachel; das Diagramm scrollt mit den Kacheln,
  * deren Uhrzeiten zugleich die Zeitachse sind. Die Y-Achsen stehen fest daneben (`DiagrammAchse`).
@@ -69,9 +91,12 @@ export function skalen(
 export function Diagramm({
   stunden,
   einheit = 'C',
+  jetzt,
 }: {
   stunden: readonly VorhersageStunde[];
   einheit?: TemperaturEinheit;
+  /** Aktuelle Zeit (ms); markiert als Punkt auf der Temperaturkurve (MW-26). */
+  jetzt?: number;
 }) {
   const sk = skalen(stunden, einheit);
   if (!sk) return null;
@@ -79,6 +104,7 @@ export function Diagramm({
   const summe = stunden.reduce((a, s) => a + (s.niederschlag ?? 0), 0);
   const breite = stunden.length * SPALTE;
   const x = spaltenMitte;
+  const punkt = jetzt === undefined ? null : jetztPunkt(stunden, jetzt, sk.temp);
 
   // Fehlende Werte unterbrechen die Linie statt als 0 zu zählen.
   const segmente: string[] = [];
@@ -141,6 +167,20 @@ export function Diagramm({
       {segmente.map((d) => (
         <path key={d} d={d} className="linie" />
       ))}
+      {punkt && (
+        <g className="jetzt-punkt" data-testid="jetzt-punkt">
+          <line className="jetzt-linie" x1={punkt.x} x2={punkt.x} y1={OBEN} y2={OBEN + INNEN} />
+          <circle cx={punkt.x} cy={sk.yT(punkt.t)} r={6} />
+          <text
+            x={punkt.x}
+            y={Math.max(11, sk.yT(punkt.t) - 11)}
+            className="achse jetzt-text"
+            textAnchor={punkt.anteil > 0.5 ? 'middle' : 'start'}
+          >
+            Jetzt {formatNumber(punkt.t, 1)} {tEinheit}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }

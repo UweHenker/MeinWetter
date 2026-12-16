@@ -361,6 +361,25 @@ summary {
   opacity: 0.5;
 }
 
+/* MW-26: aktuelle Uhrzeit auf der Temperaturkurve */
+.diagramm .jetzt-punkt circle {
+  fill: #d9480f;
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+
+.diagramm .jetzt-linie {
+  stroke: #d9480f;
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.6;
+}
+
+.diagramm .jetzt-text {
+  font-weight: 600;
+  fill: #d9480f;
+}
+
 .diagramm .gitter {
   stroke: currentColor;
   stroke-width: 1;

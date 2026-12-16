@@ -7,7 +7,7 @@ import { createHttpClient } from '../../core/http/client';
 import type { Standort } from '../../core/standort';
 import { STANDARD_EINSTELLUNGEN } from '../../core/einstellungen';
 import type { Dienste } from '../dienste';
-import { SPALTE, spaltenMitte } from './Diagramm';
+import { jetztPunkt, SPALTE, spaltenMitte } from './Diagramm';
 import { AKTUALISIERUNG_MS, VorhersageAnsicht } from './VorhersageAnsicht';
 
 const fixture = readFileSync(
@@ -165,6 +165,43 @@ describe('Vorhersage-Ansicht', () => {
     );
     // Die Jetzt-Anzeige bleibt bei der aktuellen Stunde.
     expect(screen.getByTestId('jetzt')).toHaveTextContent('15:00 Uhr Ortszeit');
+  });
+
+  it('TC-26.1: Punkt auf der Temperaturkurve an der aktuellen Uhrzeit (15:30 → halb zwischen 15 und 16 Uhr)', async () => {
+    const { d } = dienste(new Response(fixture));
+    render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+    await screen.findAllByTestId('stunde');
+    const punkt = screen.getByTestId('jetzt-punkt');
+    const kreis = punkt.querySelector('circle')!;
+    expect(Number(kreis.getAttribute('cx'))).toBeCloseTo(spaltenMitte(0) + SPALTE / 2, 5);
+    expect(punkt).toHaveTextContent(/^Jetzt -?\d+,\d °C$/);
+    // Der Punkt liegt auf der Linie: y zwischen den y-Werten der ersten beiden Punkte.
+    const d0 = document.querySelector('svg.diagramm path.linie')!.getAttribute('d')!;
+    const [p0, p1] = d0
+      .split(/[ML ]+/)
+      .filter(Boolean)
+      .map((p) => Number(p.split(',')[1]));
+    const cy = Number(kreis.getAttribute('cy'));
+    expect(cy).toBeCloseTo((p0! + p1!) / 2, 0);
+  });
+
+  it('TC-26.2: jetztPunkt – Rand, Raster und fehlende Werte', () => {
+    const h = 3_600_000;
+    const s = (i: number, t: number | null) =>
+      ({ zeit: i * h, temperatur: t }) as unknown as Parameters<typeof jetztPunkt>[0][number];
+    const temp = (x: { temperatur: number | null }) => x.temperatur;
+    // Raster 3 h: 1 h nach Beginn = ein Drittel der Spalte.
+    const r3 = jetztPunkt([s(0, 0), s(3, 3)], h, temp)!;
+    expect(r3.anteil).toBeCloseTo(1 / 3, 9);
+    expect(r3.t).toBeCloseTo(1, 9);
+    expect(r3.x).toBeCloseTo(spaltenMitte(0) + SPALTE / 3, 9);
+    // Vor Beginn bzw. nach der zweiten Spalte wird begrenzt.
+    expect(jetztPunkt([s(0, 1), s(1, 2)], -h, temp)!.anteil).toBe(0);
+    expect(jetztPunkt([s(0, 1), s(1, 2)], 5 * h, temp)!.anteil).toBe(1);
+    // Fehlende Werte: ohne erste Temperatur kein Punkt, ohne zweite die erste.
+    expect(jetztPunkt([s(0, null), s(1, 2)], h / 2, temp)).toBeNull();
+    expect(jetztPunkt([s(0, 4), s(1, null)], h / 2, temp)!.t).toBe(4);
+    expect(jetztPunkt([s(0, 4)], 0, temp)).toBeNull();
   });
 
   describe('MW-22: automatische Aktualisierung', () => {
