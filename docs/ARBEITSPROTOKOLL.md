@@ -4,6 +4,30 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-31: Vorhersage- und Rückblick-Panel schmaler
+
+**Bearbeitet:** MW-31 (#68, neu angelegt nach Uwes Wunsch mit Screenshot), Branch `claude/project-thread-7s78eq` (auf `main`)
+
+**Erledigt**
+- `.card.vorhersage` ist, sobald die Grafik da ist, nur so breit wie die Spalte aus Grafik und Tagesliste (`width: fit-content`, höchstens 100 %). Die übrigen Inhalte haben `contain: inline-size` und brechen innerhalb um.
+- Ohne Grafik (Laden, Fehler, Hinweise) greift die Regel nicht (`:has(> .vorhersage-spalte)`), das Panel bleibt voll breit.
+- Rückblick (Uwes Ergänzung): Panel höchstens 69,75rem breit, genau wie das Vorhersage-Panel im 3-Stunden-Raster; das Diagramm nutzt die Breite. Die Stundentabelle läuft nicht mehr über die ganze Breite, die Spalten rücken zusammen.
+
+**Entscheidungen**
+- Rechter Rand = Innenabstand des Panels hinter der rechten Y-Achse; die linke Kante bleibt unverändert.
+- Rückblick mit fester Höchstbreite statt dynamisch, weil die Seiten getrennt sind; der Wert entspricht dem Vorhersage-Panel bei 16 Spalten.
+
+**Testergebnisse**
+- TC-31.1 bis TC-31.3 ✅, Unit 258/258, E2E Chromium 46/46, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-31.4 manuell unter Windows.
+
+**Nächste Schritte**
+- Nach Freigabe pushen, PR direkt gegen `main`, danach MSI.
+
+---
+
 ## 16.12.2026 – MW-28: Windrichtung und -stärke in Vorhersage und Rückblick
 
 **Bearbeitet:** MW-28 (#66, neu angelegt nach Uwes Wunsch), auf MW-30 aufgesetzt

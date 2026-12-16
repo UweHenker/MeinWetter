@@ -310,3 +310,12 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-30.3 | Unit | `wetterbild(code, true)` für alle Codes mit Sonne | 🌙/☁️/🌧️, Text unverändert; ohne `nacht` Tagsymbol | ✅ 16.12.2026 |
 | TC-30.4 | Unit | Fixture Berlin, Kacheln 15:00, 19:00, 21:00, 23:00 | 15:00 🌦️ (Tag), 19:00 ☁️, 21:00 und 23:00 🌙 | ✅ 16.12.2026 |
 | TC-30.5 | Manuell | Windows-App am Abend bzw. nachts | Kacheln nach Sonnenuntergang ohne Sonne | ⬜ |
+
+## MW-31 – Vorhersage- und Rückblick-Panel schmaler ([#68](https://github.com/UweHenker/MeinWetter/issues/68))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-31.1 | E2E | 1920 × 1000, Raster 3 h | Panel endet 0–20 px rechts der rechten Achse, deutlich vor dem Rand des Inhaltsbereichs | ✅ 16.12.2026 |
+| TC-31.2 | E2E | 1100 × 900, stündlich | Panel endet am Rand des Inhaltsbereichs, kein Seitenüberlauf | ✅ 16.12.2026 |
+| TC-31.3 | E2E | 1920 × 1000: Vorhersage (3 h), dann Rückblick | Rückblick-Panel gleich breit und bündig mit dem Vorhersage-Panel; Stundentabelle schmaler als die halbe Panelbreite | ✅ 16.12.2026 |
+| TC-31.4 | Manuell | Windows-App, Raster 1/2/3 h, Fenster breit und schmal, Vorhersage und Rückblick | Panels schließen rechts mit dem Inhalt ab, Tabelle gut lesbar | ⬜ |
