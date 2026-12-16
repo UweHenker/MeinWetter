@@ -330,6 +330,21 @@ summary {
 
 /* MW-23: Y-Achsen stehen fest links und rechts, dazwischen scrollen Diagramm und Kacheln. */
 /*
+ * MW-31: Das Vorhersage-Panel ist nur so breit wie Grafik und Tagesliste (höchstens die volle
+ * Breite). Die übrigen Inhalte zählen für die Breite nicht mit und brechen innerhalb um.
+ * Ohne Grafik (Laden, Fehler, Hinweise) bleibt das Panel wie bisher voll breit.
+ */
+.card.vorhersage:has(> .vorhersage-spalte) {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.card.vorhersage:has(> .vorhersage-spalte) > :not(.vorhersage-spalte) {
+  contain: inline-size;
+}
+
+/*
  * MW-29: Grafik, Legende und Tagesliste teilen sich eine Spalte, die so breit ist wie die Grafik
  * mit beiden Achsen. Die übrigen Kinder zählen für die Breite nicht mit (contain), sondern füllen
  * sie aus; so endet die Tagesliste rechtsbündig an der rechten Y-Achse.
@@ -792,8 +807,28 @@ svg.diagramm {
 }
 
 /* MW-27: Rückblick-Diagramm in echten Pixeln (gemessene Breite), mit Y-Achsen */
-.rueckblick-diagramm {
-  max-width: 64rem;
+/*
+ * MW-31: Das Rückblick-Panel ist höchstens so breit wie das Vorhersage-Panel im 3-Stunden-Raster
+ * (16 Spalten × 62 px + 2 Achsen × 46 px + Innenabstand = 69,75rem). Das Diagramm nutzt diese
+ * Breite, die Stundentabelle rückt zusammen statt über die ganze Breite zu laufen.
+ */
+.card.rueckblick {
+  box-sizing: border-box;
+  max-width: 69.75rem;
+}
+
+.card.rueckblick .gestern-tabelle {
+  width: auto;
+  min-width: min(100%, 26rem);
+}
+
+.card.rueckblick .gestern-tabelle th,
+.card.rueckblick .gestern-tabelle td {
+  padding-left: 1.5rem;
+}
+
+.card.rueckblick .gestern-tabelle th:first-child {
+  padding-left: 0.35rem;
 }
 
 .diagramm.rueckblick-diagramm svg {

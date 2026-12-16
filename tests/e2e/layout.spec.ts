@@ -190,3 +190,54 @@ test('TC-29.2: stündlich bei schmalem Fenster füllt die Tagesliste die Breite 
   expect(Math.abs(tag.x + tag.width - (rahmen.x + rahmen.width))).toBeLessThan(1);
   expect(tag.x + tag.width).toBeLessThanOrEqual(800);
 });
+
+test('TC-31.1: Vorhersage-Panel endet rechts kurz hinter der rechten Y-Achse (1920 px, Raster 3 h)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await page.getByLabel('Zeitraster').selectOption('3');
+  await expect(page.getByTestId('stunde')).toHaveCount(16);
+  const panel = (await page.locator('.card.vorhersage').boundingBox())!;
+  const achse = (await page.getByTestId('achse-niederschlag').boundingBox())!;
+  const haupt = (await page.locator('.hauptbereich').boundingBox())!;
+  const rand = panel.x + panel.width - (achse.x + achse.width);
+  expect(rand).toBeGreaterThanOrEqual(0);
+  expect(rand).toBeLessThanOrEqual(20);
+  expect(panel.x + panel.width).toBeLessThan(haupt.x + haupt.width - 100);
+});
+
+test('TC-31.2: stündlich bei schmalem Fenster füllt das Panel die Breite, kein Seitenüberlauf', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await expect(page.getByTestId('stunde')).toHaveCount(48);
+  const panel = (await page.locator('.card.vorhersage').boundingBox())!;
+  const haupt = (await page.locator('.hauptbereich').boundingBox())!;
+  expect(Math.abs(panel.x + panel.width - (haupt.x + haupt.width))).toBeLessThan(1);
+  const ueberlauf = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(ueberlauf).toBe(false);
+});
+
+test('TC-31.3: Rückblick-Panel so breit wie das Vorhersage-Panel (3 h), Tabelle rückt zusammen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await page.getByLabel('Zeitraster').selectOption('3');
+  await expect(page.getByTestId('stunde')).toHaveCount(16);
+  const v = (await page.locator('.card.vorhersage').boundingBox())!;
+  await page.getByRole('link', { name: 'Rückblick' }).click();
+  await expect(page.getByTestId('gestern-stunde')).toHaveCount(24);
+  const r = (await page.locator('.card.rueckblick').boundingBox())!;
+  expect(Math.abs(r.x - v.x)).toBeLessThan(1);
+  expect(Math.abs(r.width - v.width)).toBeLessThan(1);
+  const tabelle = (await page.locator('.gestern-tabelle').boundingBox())!;
+  expect(tabelle.width).toBeLessThan(r.width / 2);
+});
