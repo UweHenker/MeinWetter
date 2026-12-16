@@ -89,6 +89,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-34 (#76)](https://github.com/UweHenker/MeinWetter/issues/76) | Wochentag im Rückblick | M2 – Rückblick (Kernfunktion) |
 | [MW-35 (#74)](https://github.com/UweHenker/MeinWetter/issues/74) | Rückblick: Windrichtung nicht als Böenrichtung anzeigen | M2 – Rückblick (Kernfunktion) |
 | [MW-36 (#75)](https://github.com/UweHenker/MeinWetter/issues/75) | Rückblick: Spaltenüberschrift an gewählten Vorlauf anpassen | M2 – Rückblick (Kernfunktion) |
+| [MW-37 (#80)](https://github.com/UweHenker/MeinWetter/issues/80) | E2E-Test TC-34.2 unter WebKit stabilisieren (Breite per ResizeObserver) | M2 – Rückblick (Kernfunktion) |
 
 Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
 MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.

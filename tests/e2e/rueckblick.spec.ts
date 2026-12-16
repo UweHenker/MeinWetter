@@ -177,8 +177,18 @@ test('TC-34.2: Tagesband im Rückblick zeigt den Wochentag über die ganze Zeita
   await expect(bereich.getByTestId('gestern-stunde')).toHaveCount(24);
   const abschnitt = bereich.getByTestId('tagesabschnitt');
   await expect(abschnitt).toHaveText(['Freitag']);
+  const diagramm = bereich.getByTestId('wert-diagramm');
+  // MW-37: Die Breite wird per ResizeObserver gemessen (Start 480 px). WebKit meldet sie
+  // manchmal erst nach dem ersten Zeichnen, deshalb warten, bis Band und Grafik passen.
+  await expect
+    .poll(async () => {
+      const b = (await abschnitt.boundingBox())!;
+      const s = (await diagramm.boundingBox())!;
+      return b.width > s.width - 2 * 46 - 10;
+    })
+    .toBe(true);
   const band = (await abschnitt.boundingBox())!;
-  const svg = (await bereich.getByTestId('wert-diagramm').boundingBox())!;
+  const svg = (await diagramm.boundingBox())!;
   // Innerhalb der Zeitachse: rechts von der linken Achse (46 px), links von der rechten.
   expect(band.x).toBeGreaterThanOrEqual(svg.x + 46 - 1);
   expect(band.x + band.width).toBeLessThanOrEqual(svg.x + svg.width - 46 + 1);
