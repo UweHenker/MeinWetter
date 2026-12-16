@@ -812,7 +812,10 @@ svg.diagramm {
  * (16 Spalten × 62 px + 2 Achsen × 46 px + Innenabstand = 69,75rem). Das Diagramm nutzt diese
  * Breite, die Stundentabelle rückt zusammen statt über die ganze Breite zu laufen.
  */
-.card.rueckblick {
+/* MW-32: Genauigkeit und Info bekommen dieselbe Höchstbreite. */
+.card.rueckblick,
+.card.genauigkeit,
+.card.info {
   box-sizing: border-box;
   max-width: 69.75rem;
 }

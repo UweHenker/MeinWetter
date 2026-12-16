@@ -319,3 +319,10 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-31.2 | E2E | 1100 × 900, stündlich | Panel endet am Rand des Inhaltsbereichs, kein Seitenüberlauf | ✅ 16.12.2026 |
 | TC-31.3 | E2E | 1920 × 1000: Vorhersage (3 h), dann Rückblick | Rückblick-Panel gleich breit und bündig mit dem Vorhersage-Panel; Stundentabelle schmaler als die halbe Panelbreite | ✅ 16.12.2026 |
 | TC-31.4 | Manuell | Windows-App, Raster 1/2/3 h, Fenster breit und schmal, Vorhersage und Rückblick | Panels schließen rechts mit dem Inhalt ab, Tabelle gut lesbar | ⬜ |
+
+## MW-32 – Genauigkeit und Info mit derselben Panelbreite ([#70](https://github.com/UweHenker/MeinWetter/issues/70))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-32.1 | E2E | 1920 × 1000, /genauigkeit und /info | beide Panels 1116 px (±1) breit | ✅ 16.12.2026 |
+| TC-32.2 | Manuell | Windows-App, alle vier Seiten nacheinander | Panels gleich breit, nichts abgeschnitten | ⬜ |
