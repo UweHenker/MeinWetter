@@ -84,6 +84,7 @@ Die App hat kein eigenes Backend, und der Standort bleibt auf dem Gerät.
 | [MW-29 (#61)](https://github.com/UweHenker/MeinWetter/issues/61) | Tagesliste rechtsbündig an der rechten Y-Achse | M1 – Vorhersage (MVP) |
 | [MW-30 (#63)](https://github.com/UweHenker/MeinWetter/issues/63) | Nachts Mond statt Sonne in den Stundenkacheln | M1 – Vorhersage (MVP) |
 | [MW-31 (#68)](https://github.com/UweHenker/MeinWetter/issues/68) | Vorhersage- und Rückblick-Panel schmaler, Tabelle kompakter | M1 – Vorhersage (MVP) |
+| [MW-32 (#70)](https://github.com/UweHenker/MeinWetter/issues/70) | Genauigkeit und Info mit derselben Panelbreite | M1 – Vorhersage (MVP) |
 
 Reihenfolge: M0 → M1 → **M2 (Kernfunktion)** → M4 (PWA, damit die App früh auf dem iPhone läuft) → M3 → M5.
 MW-09 (Vergleichs-Engine) kann direkt nach MW-02 mit Fixtures beginnen.

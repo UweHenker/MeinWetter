@@ -4,6 +4,24 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-32: Genauigkeit und Info mit derselben Panelbreite
+
+**Bearbeitet:** MW-32 (#70, neu angelegt nach Uwes Wunsch), Branch `claude/mw-32-panelbreite` (auf `main`)
+
+**Erledigt**
+- `.card.genauigkeit` und `.card.info` haben dieselbe Höchstbreite wie der Rückblick (69,75rem = Vorhersage-Panel bei 16 Spalten).
+
+**Testergebnisse**
+- TC-32.1 ✅, Unit 258/258, E2E Chromium 47/47, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-32.2 manuell unter Windows.
+
+**Nächste Schritte**
+- Nach Freigabe pushen, PR direkt gegen `main`, danach MSI.
+
+---
+
 ## 16.12.2026 – MW-31: Vorhersage- und Rückblick-Panel schmaler
 
 **Bearbeitet:** MW-31 (#68, neu angelegt nach Uwes Wunsch mit Screenshot), Branch `claude/project-thread-7s78eq` (auf `main`)

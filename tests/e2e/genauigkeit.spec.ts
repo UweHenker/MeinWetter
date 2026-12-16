@@ -150,3 +150,20 @@ test('MW-12: bei 360 px kein horizontaler Überlauf', async ({ page }) => {
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(360);
 });
+
+test('TC-32.1: Genauigkeit und Info so breit wie Vorhersage (3 h) und Rückblick, nicht breiter', async ({
+  page,
+}) => {
+  await vorbereiten(page, []);
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto('/genauigkeit');
+  await expect(page.getByTestId('rang')).toHaveCount(6);
+  const g = (await page.locator('.card.genauigkeit').boundingBox())!;
+  // 69,75rem = Vorhersage-Panel bei 16 Spalten (MW-31).
+  expect(Math.abs(g.width - 1116)).toBeLessThan(1);
+  await page.screenshot({ path: 'test-results/tc-32-genauigkeit.png', fullPage: true });
+  await page.goto('/info');
+  const i = (await page.locator('.card.info').boundingBox())!;
+  expect(Math.abs(i.width - 1116)).toBeLessThan(1);
+  await page.screenshot({ path: 'test-results/tc-32-info.png', fullPage: true });
+});
