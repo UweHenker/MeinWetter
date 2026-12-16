@@ -83,7 +83,7 @@ describe('Vorhersage von gestern', () => {
     expect(screen.getByTestId('achse-abweichung-rechts').textContent).toMatch(/\+\d/);
   });
 
-  it('TC-28.2: Wind und Böen zeigen die Richtung von Vorhersage und Ist, Temperatur nicht', async () => {
+  it('TC-28.2/TC-35.1: Wind zeigt die Richtung von Vorhersage und Ist, Böen und Temperatur nicht', async () => {
     const pr = JSON.parse(fixture('previous-runs-berlin-2026-12-11.json')) as {
       hourly: Record<string, unknown[]>;
     };
@@ -93,14 +93,19 @@ describe('Vorhersage von gestern', () => {
     await screen.findAllByTestId('gestern-stunde');
     expect(screen.queryAllByTestId('richtung')).toHaveLength(0);
     expect(vorhersagen()[0]).toContain('wind_direction_10m_previous_day1');
-    for (const g of ['wind', 'boe']) {
-      fireEvent.change(screen.getByLabelText('Größe'), { target: { value: g } });
-      const zeile = screen.getAllByTestId('gestern-stunde')[0]!;
-      const [vorhersage, ist] = within(zeile).getAllByTestId('richtung');
-      expect(vorhersage).toHaveAccessibleName('aus SW');
-      expect(vorhersage!.querySelector('.windpfeil')).toHaveStyle({ transform: 'rotate(225deg)' });
-      expect(ist).toHaveAccessibleName('aus N');
-    }
+    fireEvent.change(screen.getByLabelText('Größe'), { target: { value: 'wind' } });
+    const zeile = screen.getAllByTestId('gestern-stunde')[0]!;
+    const [vorhersage, ist] = within(zeile).getAllByTestId('richtung');
+    expect(vorhersage).toHaveAccessibleName('aus SW');
+    expect(vorhersage!.querySelector('.windpfeil')).toHaveStyle({ transform: 'rotate(225deg)' });
+    expect(ist).toHaveAccessibleName('aus N');
+    // Böen: Werte ja, aber kein Pfeil, keine Himmelsrichtung, kein Richtungstext.
+    fireEvent.change(screen.getByLabelText('Größe'), { target: { value: 'boe' } });
+    const boe = screen.getAllByTestId('gestern-stunde')[0]!;
+    expect(within(boe).queryAllByTestId('richtung')).toHaveLength(0);
+    expect(boe.querySelector('.windpfeil')).toBeNull();
+    expect(boe).not.toHaveTextContent(/\b(N|NO|O|SO|S|SW|W|NW)\b/);
+    expect(boe.querySelectorAll('td')[0]!.textContent).toMatch(/^\d+$/);
     // Nur ein Abruf je Quelle, auch nach dem Wechsel der Größe.
     expect(vorhersagen()).toHaveLength(1);
   });
