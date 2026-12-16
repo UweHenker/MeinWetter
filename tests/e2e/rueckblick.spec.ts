@@ -166,3 +166,21 @@ test('Navigation zwischen Vorhersage und Rückblick, Zurück-Taste', async ({ pa
   await page.goBack();
   await expect(page.getByTestId('tag')).toHaveCount(7);
 });
+
+test('TC-34.2: Tagesband im Rückblick zeigt den Wochentag über die ganze Zeitachse', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await vorbereiten(page);
+  await page.goto('/rueckblick');
+  const bereich = rueckblick(page);
+  await expect(bereich.getByTestId('gestern-stunde')).toHaveCount(24);
+  const abschnitt = bereich.getByTestId('tagesabschnitt');
+  await expect(abschnitt).toHaveText(['Freitag']);
+  const band = (await abschnitt.boundingBox())!;
+  const svg = (await bereich.getByTestId('wert-diagramm').boundingBox())!;
+  // Innerhalb der Zeitachse: rechts von der linken Achse (46 px), links von der rechten.
+  expect(band.x).toBeGreaterThanOrEqual(svg.x + 46 - 1);
+  expect(band.x + band.width).toBeLessThanOrEqual(svg.x + svg.width - 46 + 1);
+  expect(band.width).toBeGreaterThan(svg.width - 2 * 46 - 10);
+});

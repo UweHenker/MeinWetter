@@ -336,3 +336,11 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-33.3 | Unit | Fixture Berlin, stündlich | Samstag (9), Sonntag (24), Montag (15); Breite = Anzahl × Spalte − 4 px | ✅ 16.12.2026 |
 | TC-33.4 | E2E | 1600 × 900, Raster 3 h | Abschnitte ±1 px unter den Kacheln ihres Tages | ✅ 16.12.2026 |
 | TC-33.5 | Manuell | Windows-App, Raster 1/2/3 h, scrollen | Wochentag immer erkennbar, Tageswechsel klar | ⬜ |
+
+## MW-34 – Wochentag im Rückblick ([#76](https://github.com/UweHenker/MeinWetter/issues/76))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-34.1 | Unit | Rückblick gestern (Fr. 11.12.2026) | ein Abschnitt „Freitag“ mit 24 Stunden, zwischen Werte- und Abweichungsdiagramm | ✅ 16.12.2026 |
+| TC-34.2 | E2E | 1600 × 1000, /rueckblick | Band „Freitag“ innerhalb der Zeitachse, nahezu volle Breite | ✅ 16.12.2026 |
+| TC-34.3 | Manuell | Windows-App, Rückblick, verschiedene Tage | Wochentag passt zum gewählten Tag | ⬜ |
