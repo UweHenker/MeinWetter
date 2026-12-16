@@ -329,6 +329,20 @@ summary {
 }
 
 /* MW-23: Y-Achsen stehen fest links und rechts, dazwischen scrollen Diagramm und Kacheln. */
+/*
+ * MW-29: Grafik, Legende und Tagesliste teilen sich eine Spalte, die so breit ist wie die Grafik
+ * mit beiden Achsen. Die übrigen Kinder zählen für die Breite nicht mit (contain), sondern füllen
+ * sie aus; so endet die Tagesliste rechtsbündig an der rechten Y-Achse.
+ */
+.vorhersage-spalte {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.vorhersage-spalte > :not(.stundenrahmen) {
+  contain: inline-size;
+}
+
 .stundenrahmen {
   display: flex;
   align-items: flex-start;

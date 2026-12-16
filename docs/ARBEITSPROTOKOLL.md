@@ -4,6 +4,29 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-29: Tagesliste rechtsbündig an der rechten Y-Achse
+
+**Bearbeitet:** MW-29 (#61, neu angelegt nach Uwes Wunsch mit Screenshot), lokal auf MW-27 aufgesetzt
+
+**Erledigt**
+- Grafik, Legende und Tagesliste stehen in einer gemeinsamen Spalte `.vorhersage-spalte` (`width: fit-content`, höchstens 100 %). Ihre Breite bestimmt allein der Grafikrahmen mit beiden Achsen; die übrigen Kinder haben `contain: inline-size` und füllen die Spalte.
+- Dadurch enden Temperaturen und „mm · %“ der Tageszeilen an der rechten Kante der Niederschlagsachse statt am Fensterrand. Bei schmalem Fenster scrollt die Grafik wie bisher, die Liste endet am Grafikrahmen.
+
+**Entscheidungen**
+- Bezug ist die rechte Kante der Achsenspalte (Kante der Grafik mit Achse), nicht die einzelnen Beschriftungen, deren Breite mit dem Wert schwankt.
+- MW-29 vor MW-28 (Wind) umgesetzt, weil es klein ist; MW-28 liegt lokal in Arbeit.
+
+**Testergebnisse**
+- TC-29.1 ✅, TC-29.2 ✅, Unit 248/248, E2E Chromium 43/43, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-29.3 manuell unter Windows.
+
+**Nächste Schritte**
+- Nach dem Merge von MW-27 pushen, PR öffnen, danach MSI aus `main`.
+
+---
+
 ## 16.12.2026 – MW-27: Y-Achsen im Rückblick-Diagramm
 
 **Bearbeitet:** MW-27 (#59, neu angelegt nach Uwes Wunsch), Branch `claude/project-thread-7s78eq`
