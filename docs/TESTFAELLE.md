@@ -280,3 +280,11 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 |---|---|---|---|---|
 | TC-27.1 | Unit | Rückblick „Gestern“, Temperatur | Achsen links/rechts mit „°C“ bzw. „± °C“; Wertachse umfasst alle Tabellenwerte; Abweichungsachse symmetrisch mit 0 und Vorzeichen | ✅ 16.12.2026 |
 | TC-27.2 | Manuell | Windows-App, Rückblick, Größen Temperatur/Wind/Niederschlag | Achsen passend zur Einheit, gut lesbar | ⬜ |
+
+## MW-29 – Tagesliste rechtsbündig an der rechten Y-Achse ([#61](https://github.com/UweHenker/MeinWetter/issues/61))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-29.1 | E2E | 1600 × 900, Raster 3 h | Tageszeilen, `.temps` und `.nass` enden ±1 px an der rechten Achse; deutlich vor dem Rand des Inhaltsbereichs | ✅ 16.12.2026 |
+| TC-29.2 | E2E | 800 × 900, stündlich (Grafik scrollt) | Tagesliste endet ±1 px am rechten Rand des Grafikrahmens, innerhalb des Fensters | ✅ 16.12.2026 |
+| TC-29.3 | Manuell | Windows-App, Raster 1/2/3 h, Fenster breit und schmal | Tageswerte stehen rechtsbündig unter der rechten Y-Achse | ⬜ |

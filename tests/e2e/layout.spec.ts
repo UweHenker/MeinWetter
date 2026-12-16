@@ -152,3 +152,41 @@ test('TC-26.3: Jetzt-Punkt liegt zwischen den Kacheln 15:00 und 16:00 (Uhr 15:30
   expect(Math.abs(mitte - erwartet)).toBeLessThan(1);
   await expect(page.getByTestId('jetzt-punkt')).toContainText('Jetzt');
 });
+
+test('TC-29.1: Tagesliste endet rechtsbündig an der rechten Y-Achse (Raster 3 h, breites Fenster)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await page.getByLabel('Zeitraster').selectOption('3');
+  await expect(page.getByTestId('stunde')).toHaveCount(16);
+  const achse = (await page.getByTestId('achse-niederschlag').boundingBox())!;
+  const achseRechts = achse.x + achse.width;
+  const tage = page.getByTestId('tag');
+  await expect(tage.first()).toBeVisible();
+  for (const i of [0, 1]) {
+    const tag = (await tage.nth(i).boundingBox())!;
+    expect(Math.abs(tag.x + tag.width - achseRechts)).toBeLessThan(1);
+    for (const teil of ['.temps', '.nass']) {
+      const b = (await tage.nth(i).locator(teil).boundingBox())!;
+      expect(Math.abs(b.x + b.width - achseRechts)).toBeLessThan(1);
+    }
+  }
+  // Deutlich vor dem Fensterrand, nicht mehr am rechten Rand des Inhaltsbereichs.
+  const main = (await page.locator('.hauptbereich').boundingBox())!;
+  expect(achseRechts).toBeLessThan(main.x + main.width - 50);
+});
+
+test('TC-29.2: stündlich bei schmalem Fenster füllt die Tagesliste die Breite der Grafik', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await expect(page.getByTestId('stunde')).toHaveCount(48);
+  const rahmen = (await page.locator('.stundenrahmen').boundingBox())!;
+  const tag = (await page.getByTestId('tag').first().boundingBox())!;
+  expect(Math.abs(tag.x + tag.width - (rahmen.x + rahmen.width))).toBeLessThan(1);
+  expect(tag.x + tag.width).toBeLessThanOrEqual(800);
+});
