@@ -24,6 +24,25 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-35: Rückblick – Windrichtung nicht als Böenrichtung anzeigen
+
+**Bearbeitet:** MW-35 (#74, Nachkorrektur zu MW-28, von Uwe freigegeben), Branch `claude/mw-35-boeenrichtung` (auf `main`)
+
+**Erledigt**
+- Stundentabelle im Rückblick zeigt Pfeil und Himmelsrichtung nur noch bei „Wind“. Bei „Böen“ stehen nur die Werte, weil sich die stündliche Windrichtung nicht auf die maximale Böe der vorangehenden Stunde bezieht.
+- Ticket um MW-Nummer und Testfälle ergänzt.
+
+**Testergebnisse**
+- TC-35.1, TC-35.2 ✅, Unit 262/262, E2E Chromium 49/49, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-35.3 manuell unter Windows.
+
+**Nächste Schritte**
+- Nach Freigabe pushen, PR direkt gegen `main`; danach MW-36 (#75).
+
+---
+
 ## 16.12.2026 – MW-34: Wochentag im Rückblick
 
 **Bearbeitet:** MW-34 (#76, neu angelegt nach Uwes Wunsch), Branch `claude/mw-34-rueckblick-wochentag` (auf `main`)

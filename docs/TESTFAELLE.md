@@ -286,7 +286,7 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
 | TC-28.1 | Unit | Fixture Berlin, Vorhersage | 48 Kacheln mit Wind; 15:00: „Wind 17 km/h aus W“, Pfeil rotate(265deg); Legende erklärt Pfeil | ✅ 16.12.2026 |
-| TC-28.2 | Unit | Rückblick gestern, Größe Wind und Böen | Richtung „aus SW“ (Vorhersage 225°) und „aus N“ (Ist 340°); bei Temperatur keine Richtung; nur ein Abruf | ✅ 16.12.2026 |
+| TC-28.2 | Unit | Rückblick gestern, Größe Wind und Böen | Richtung „aus SW“ (Vorhersage 225°) und „aus N“ (Ist 340°); bei Temperatur keine Richtung; nur ein Abruf (seit MW-35: bei Böen keine Richtung) | ✅ 16.12.2026 |
 | TC-28.3 | Unit | Bright Sky normalisieren | 24 Richtungen, 340° bzw. `null` bei fehlendem Wert | ✅ 16.12.2026 |
 | TC-28.4 | Unit | Modellanalyse mit/ohne `wind_direction_10m` | Richtung übernommen; ohne Variable `null` | ✅ 16.12.2026 |
 | TC-28.5 | Unit | Previous-Runs-URL | 5 Variablen, Abrufgewicht 1 | ✅ 16.12.2026 |
@@ -344,6 +344,14 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | TC-34.1 | Unit | Rückblick gestern (Fr. 11.12.2026) | ein Abschnitt „Freitag“ mit 24 Stunden, zwischen Werte- und Abweichungsdiagramm | ✅ 16.12.2026 |
 | TC-34.2 | E2E | 1600 × 1000, /rueckblick | Band „Freitag“ innerhalb der Zeitachse, nahezu volle Breite | ✅ 16.12.2026 |
 | TC-34.3 | Manuell | Windows-App, Rückblick, verschiedene Tage | Wochentag passt zum gewählten Tag | ⬜ |
+
+## MW-35 – Rückblick: Windrichtung nicht als Böenrichtung anzeigen ([#74](https://github.com/UweHenker/MeinWetter/issues/74))
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-35.1 | Unit | Rückblick gestern, Größe Wind, dann Böen (Vorhersage 225°, Ist 340°) | Wind: „aus SW“/„aus N“ mit Pfeil; Böen: Werte ohne Pfeil, Himmelsrichtung und Richtungstext; nur ein Abruf | ✅ 16.12.2026 |
+| TC-35.2 | Unit | Wind ohne Richtungswert (Fixture ohne `wind_direction_10m_previous_day1`) | Vorhersagewert ohne Pfeil (Test „Einheiten °F und m/s“) | ✅ 16.12.2026 |
+| TC-35.3 | Manuell | Windows-App, Rückblick, Wind und Böen | Richtung nur bei Wind | ⬜ |
 
 ## MW-36 – Rückblick: Spaltenüberschrift an gewählten Vorlauf anpassen ([#75](https://github.com/UweHenker/MeinWetter/issues/75))
 

@@ -460,7 +460,9 @@ export function StundenTabelle({
 }) {
   const einheit = einheitText(g, e);
   const n = stellen(g, e);
-  const mitRichtung = g === 'wind' || g === 'boe';
+  // MW-35 (#74): Die stündliche Windrichtung gilt für den Wind, nicht für die maximale Böe der
+  // vorangehenden Stunde; deshalb nur bei „Wind“ anzeigen.
+  const mitRichtung = g === 'wind';
   return (
     <div className="tabelle-rahmen" tabIndex={0} aria-labelledby={`${id}-tabelle`}>
       <table className="gestern-tabelle">
