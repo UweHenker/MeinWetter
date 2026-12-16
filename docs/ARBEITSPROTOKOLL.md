@@ -4,6 +4,32 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-28: Windrichtung und -stärke in Vorhersage und Rückblick
+
+**Bearbeitet:** MW-28 (#66, neu angelegt nach Uwes Wunsch), auf MW-30 aufgesetzt
+
+**Erledigt**
+- Vorhersage: neue Komponente `WindAnzeige` in jeder Stundenkachel (Pfeil in Zugrichtung, Stärke in der gewählten Einheit, Himmelsrichtung); Legende erklärt Einheit und Pfeil. Kacheln haben `min-width: 0`, damit Inhalt die Spalten nie verschiebt.
+- Rückblick: `Windrichtung` (Core) und `richtungen` an Vorhersage von gestern und Ist-Wetter. Previous Runs fragt `wind_direction_10m_previous_dayN` mit ab, die Modellanalyse `wind_direction_10m`, Bright Sky liefert `wind_direction` schon.
+- Rückblick-Tabelle zeigt bei Wind und Böen die Richtung hinter Vorhersage- und Ist-Wert.
+
+**Entscheidungen**
+- Richtung ist keine Vergleichsgröße (keine Abweichung), deshalb getrennt von der Zeitreihe.
+- Ratenlimits: keine zusätzlichen Abrufe; Open-Meteo-Anfragen haben 5 statt 4 Variablen und bleiben bei Gewicht 1 (TC-28.5).
+- Gespeicherte Vorhersagen (Snapshots) enthalten keine Richtung; dort bleibt die Spalte ohne Pfeil.
+
+**Testergebnisse**
+- TC-28.1 bis TC-28.6 ✅, Unit 258/258, E2E Chromium 43/43, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-28.7 manuell unter Windows.
+- PR 62 und 64 (MW-29, MW-30) waren gestapelt und landeten in ihren Basis-Branches; PR 65 bringt sie nach `main`. Künftig PRs nur direkt gegen `main`.
+
+**Nächste Schritte**
+- Nach dem Merge von PR 65 auf `main` aufsetzen, pushen (nach Freigabe), PR öffnen, MSI.
+
+---
+
 ## 16.12.2026 – MW-30: Nachts Mond statt Sonne in den Stundenkacheln
 
 **Bearbeitet:** MW-30 (#63, neu angelegt nach Uwes Fehlermeldung mit Screenshot), lokal auf MW-29 aufgesetzt

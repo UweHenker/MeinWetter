@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHttpClient } from '../../core/http/client';
 import type { Standort } from '../../core/standort';
@@ -199,6 +199,23 @@ describe('Vorhersage-Ansicht', () => {
     expect(symbol('19:00')).toHaveAccessibleName('Teilweise bewölkt');
     expect(symbol('21:00')).toHaveTextContent('🌙');
     expect(symbol('23:00')).toHaveTextContent('🌙');
+  });
+
+  it('TC-28.1: jede Stundenkachel zeigt Windstärke und Richtungspfeil', async () => {
+    const { d } = dienste(new Response(fixture));
+    render(<VorhersageAnsicht dienste={d} standort={BERLIN} />);
+    const kacheln = await screen.findAllByTestId('stunde');
+    expect(kacheln).toHaveLength(48);
+    for (const k of kacheln) expect(within(k).getByTestId('wind')).toBeInTheDocument();
+    // Fixture 15:00: 16,6 km/h aus 265° (W).
+    const wind = within(kacheln[0]!).getByTestId('wind');
+    expect(wind).toHaveAccessibleName('Wind 17 km/h aus W');
+    expect(wind).toHaveTextContent('17 W');
+    const pfeil = within(wind).getByTestId('windpfeil');
+    expect(pfeil).toHaveStyle({ transform: 'rotate(265deg)' });
+    expect(
+      screen.getByText(/Wind in km\/h, der Pfeil zeigt, wohin der Wind weht/),
+    ).toBeInTheDocument();
   });
 
   it('TC-26.2: jetztPunkt – Rand, Raster und fehlende Werte', () => {

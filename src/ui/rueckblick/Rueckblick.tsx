@@ -30,14 +30,14 @@ import {
   niederschlagKategorien,
   type Gegenueberstellung,
 } from '../../core/vergleich';
-import { standText, tagesname, uhrzeit } from '../../core/vorhersage';
+import { himmelsrichtung, standText, tagesname, uhrzeit } from '../../core/vorhersage';
 import {
   erlaubteTage,
   fetchPastForecast,
   STANDARD_VORLAUF,
   type VergangeneVorhersage,
 } from '../../core/vorhersageVonGestern';
-import { GROESSEN, type Groesse } from '../../core/zeitreihe';
+import { GROESSEN, type Groesse, type Windrichtung } from '../../core/zeitreihe';
 import type { Dienste } from '../dienste';
 import { IstQuelle } from './IstQuelle';
 import { RueckblickDiagramm } from './RueckblickDiagramm';
@@ -316,6 +316,11 @@ function Vergleich({
 }) {
   const istWerte = ist.art === 'daten' ? ist.ist.werte : [];
   const stunden = vergleichsStunden(v.werte, istWerte);
+  // MW-28: Windrichtung je Stunde für die Tabelle (Vorhersage und Ist).
+  const richtung = {
+    vorhersage: richtungsKarte(v.richtungen),
+    ist: richtungsKarte(ist.art === 'daten' ? ist.ist.richtungen : undefined),
+  };
   if (stunden.length === 0)
     return <p className="hinweis">Für diesen Tag liegen noch keine Stunden vor.</p>;
   return (
@@ -331,7 +336,14 @@ function Vergleich({
       {ansicht === 'stunden' ? (
         <>
           <RueckblickDiagramm stunden={stunden} groesse={g} einstellungen={e} />
-          <StundenTabelle stunden={stunden} g={g} e={e} vorlauf={v.vorlaufTage} id={id} />
+          <StundenTabelle
+            stunden={stunden}
+            g={g}
+            e={e}
+            vorlauf={v.vorlaufTage}
+            id={id}
+            richtung={richtung}
+          />
         </>
       ) : (
         <TagesTabelle stunden={stunden} zeitzone={v.zeitzone} e={e} id={id} />
@@ -409,21 +421,45 @@ function Kennzahlenkarte({
   );
 }
 
+type RichtungsKarte = ReadonlyMap<number, number | null>;
+
+function richtungsKarte(r: readonly Windrichtung[] | undefined): RichtungsKarte {
+  return new Map((r ?? []).map((x) => [x.zeit, x.grad]));
+}
+
+/** MW-28: Richtung hinter dem Windwert, z. B. „↓ SW“; ohne Richtung nichts. */
+function Richtung({ grad }: { grad: number | null | undefined }) {
+  const h = himmelsrichtung(grad ?? null);
+  if (h === null || grad === null || grad === undefined) return null;
+  return (
+    <span className="richtung" data-testid="richtung" aria-label={`aus ${h}`}>
+      {' '}
+      <span className="windpfeil" aria-hidden="true" style={{ transform: `rotate(${grad}deg)` }}>
+        ↓
+      </span>
+      <span aria-hidden="true">{h}</span>
+    </span>
+  );
+}
+
 function StundenTabelle({
   stunden,
   g,
   e,
   vorlauf,
   id,
+  richtung,
 }: {
   stunden: readonly RueckblickStunde[];
   g: Groesse;
   e: Einstellungen;
   vorlauf: number;
   id: string;
+  richtung: { vorhersage: RichtungsKarte; ist: RichtungsKarte };
 }) {
   const einheit = einheitText(g, e);
   const n = stellen(g, e);
+  const mitRichtung = g === 'wind' || g === 'boe';
   return (
     <div className="tabelle-rahmen" tabIndex={0} aria-labelledby={`${id}-tabelle`}>
       <table className="gestern-tabelle">
@@ -450,8 +486,14 @@ function StundenTabelle({
             return (
               <tr key={s.zeit} data-testid="gestern-stunde">
                 <th scope="row">{uhrzeit(s.lokal)}</th>
-                <td>{formatNumber(wertIn(g, a, e), n)}</td>
-                <td>{formatNumber(wertIn(g, b, e), n)}</td>
+                <td>
+                  {formatNumber(wertIn(g, a, e), n)}
+                  {mitRichtung && <Richtung grad={richtung.vorhersage.get(s.zeit)} />}
+                </td>
+                <td>
+                  {formatNumber(wertIn(g, b, e), n)}
+                  {mitRichtung && <Richtung grad={richtung.ist.get(s.zeit)} />}
+                </td>
                 <td className={d === null ? '' : d > 0 ? 'plus' : d < 0 ? 'minus' : ''}>
                   {formatAbweichung(d, n)}
                 </td>

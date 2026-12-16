@@ -79,13 +79,28 @@ describe('URLs', () => {
     expect(q.get('tz')).toBe(TZ);
   });
 
-  it('Historical Forecast: ein Tag, 4 Variablen', () => {
+  it('TC-28.4: Modellanalyse liefert Windrichtung, ohne Variable bleibt sie null', () => {
+    const h = historicalBerlin();
+    const hourly = h.hourly as Record<string, unknown[]>;
+    hourly.wind_direction_10m = hourly.time!.map((_, i) => (i === 1 ? null : 270));
+    const m = parseModellAnalyse(h, TAG);
+    expect(m.richtungen).toHaveLength(24);
+    expect(m.richtungen[0]!.grad).toBe(270);
+    expect(m.richtungen[1]!.grad).toBeNull();
+    expect(
+      parseModellAnalyse(historicalBerlin(), TAG).richtungen.every((r) => r.grad === null),
+    ).toBe(true);
+  });
+
+  it('Historical Forecast: ein Tag, 5 Variablen (MW-28: mit Windrichtung)', () => {
     const url = modellAnalyseUrl(BERLIN, TAG);
     expect(url).toContain('historical-forecast-api.open-meteo.com/v1/forecast');
     const q = new URL(url).searchParams;
     expect(q.get('start_date')).toBe(TAG);
     expect(q.get('end_date')).toBe(TAG);
-    expect(q.get('hourly')).toBe('temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m');
+    expect(q.get('hourly')).toBe(
+      'temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m',
+    );
   });
 });
 
@@ -99,6 +114,15 @@ describe('Bright Sky normalisieren', () => {
     expect(temp[0]!.wert).toBe(3.8);
     expect(temp.at(-1)!.lokal).toBe('2026-12-11T23:00');
     expect(e.werte.find((w) => w.variable === 'wind')!.einheit).toBe('km/h');
+  });
+
+  it('TC-28.3: Windrichtung je Stunde aus wind_direction', () => {
+    const e = parseBrightSky(brightSkyBerlin(), TAG, TZ);
+    expect(e.richtungen).toHaveLength(24);
+    expect(e.richtungen[0]).toEqual({ zeit: Date.UTC(2026, 11, 10, 23), grad: 340 });
+    const a = brightSkyBerlin();
+    (a.weather as Json[])[0] = { ...(a.weather as Json[])[0], wind_direction: null };
+    expect(parseBrightSky(a, TAG, TZ).richtungen[0]!.grad).toBeNull();
   });
 
   it('Hauptstation ist die Quelle der meisten Temperaturwerte', () => {

@@ -1,5 +1,10 @@
 import { achsenTeilung, type Achse } from '../../core/achse';
-import { EINHEIT_TEXT, temperaturIn, type TemperaturEinheit } from '../../core/einstellungen';
+import {
+  EINHEIT_TEXT,
+  temperaturIn,
+  type TemperaturEinheit,
+  type WindEinheit,
+} from '../../core/einstellungen';
 import { formatNumber } from '../../core/format';
 import { uhrzeit, type VorhersageStunde } from '../../core/vorhersage';
 
@@ -248,12 +253,19 @@ export function DiagrammAchse({
 }
 
 /** Legende zum Diagramm; steht außerhalb des scrollbaren Bereichs. */
-export function DiagrammLegende({ einheit = 'C' }: { einheit?: TemperaturEinheit }) {
+export function DiagrammLegende({
+  einheit = 'C',
+  wind = 'kmh',
+}: {
+  einheit?: TemperaturEinheit;
+  wind?: WindEinheit;
+}) {
   return (
     <p className="legende">
       <span className="legende-linie" aria-hidden="true" /> Temperatur in {EINHEIT_TEXT[einheit]}{' '}
       (linke Achse) <span className="legende-balken" aria-hidden="true" /> Niederschlag in mm/h
-      (rechte Achse)
+      (rechte Achse) · <span aria-hidden="true">↓</span> Wind in {EINHEIT_TEXT[wind]}, der Pfeil
+      zeigt, wohin der Wind weht
     </p>
   );
 }

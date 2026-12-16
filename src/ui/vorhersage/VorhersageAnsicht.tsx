@@ -38,6 +38,7 @@ import {
 import { wetterbild } from '../../core/wettercode';
 import type { Dienste } from '../dienste';
 import { Diagramm, DiagrammAchse, DiagrammLegende, SPALTE } from './Diagramm';
+import { WindAnzeige } from '../WindAnzeige';
 
 interface Props {
   dienste: Dienste;
@@ -319,6 +320,7 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
                     <span className="wkt">
                       {formatNumber(s.niederschlagWahrscheinlichkeit, 0)} %
                     </span>
+                    <WindAnzeige kmh={s.wind} grad={s.windrichtung} einheit={e.wind} />
                   </li>
                 );
               })}
@@ -326,7 +328,7 @@ function Daten({ v, jetzt, id, e, info }: DatenProps) {
           </div>
           <DiagrammAchse stunden={stunden} einheit={e.temperatur} seite="niederschlag" />
         </div>
-        <DiagrammLegende einheit={e.temperatur} />
+        <DiagrammLegende einheit={e.temperatur} wind={e.wind} />
         {luecke && (
           <Reichweite
             ab={`${tagesname(luecke.lokal.slice(0, 10), heute)}, ${uhrzeit(luecke.lokal)} Uhr`}

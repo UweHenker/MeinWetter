@@ -475,6 +475,8 @@ svg.diagramm {
   box-sizing: border-box;
   flex: 0 0 calc(var(--spalte, 62px) - 4px);
   margin: 0 2px;
+  /* MW-28: Inhalt darf die Kachel nie verbreitern, sonst verschieben sich die Spalten. */
+  min-width: 0;
   display: grid;
   justify-items: center;
   gap: 0.1rem;
@@ -496,6 +498,22 @@ svg.diagramm {
 .stunde .nass,
 .stunde .wkt {
   font-size: 0.75rem;
+}
+
+.stunde .wind {
+  font-size: 0.7rem;
+  letter-spacing: -0.02em;
+}
+
+.wind {
+  white-space: nowrap;
+}
+
+.windpfeil {
+  display: inline-block;
+  margin-right: 0.1em;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .tagesliste {

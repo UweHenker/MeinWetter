@@ -16,6 +16,17 @@ export const EINHEITEN: Record<Groesse, string> = {
   boe: 'km/h',
 };
 
+/**
+ * MW-28: Windrichtung einer Stunde in Grad (woher der Wind kommt, 0 = Nord). Getrennt von der
+ * Zeitreihe, weil eine Richtung keine Abweichung im Sinne von Vorhersage − Ist hat.
+ */
+export interface Windrichtung {
+  /** Zeitstempel der Stunde als UTC in Millisekunden. */
+  zeit: number;
+  /** Fehlende Werte bleiben `null`. */
+  grad: Wert;
+}
+
 export interface ZeitreihenWert {
   /** Zeitstempel der Stunde als UTC in Millisekunden. */
   zeit: number;
