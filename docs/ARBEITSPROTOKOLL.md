@@ -4,6 +4,26 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 16.12.2026 – MW-37: E2E-Test TC-34.2 unter WebKit stabilisieren
+
+**Bearbeitet:** MW-37 (#80, Folge aus MW-34), Branch `claude/mw-37-tagesband-test` (auf `main`)
+
+**Erledigt**
+- CI auf `main` war nach MW-34/MW-36 rot: TC-34.2 schlug nur im Projekt iPhone/WebKit fehl (Bandbreite 384 px statt > 982 px).
+- Ursache: Das Rückblick-Diagramm startet mit 480 px und übernimmt die echte Breite per ResizeObserver; WebKit meldet sie gelegentlich erst nach dem ersten Zeichnen, der Test hat zu früh gemessen. Die App selbst korrigiert sich sofort.
+- Test wartet jetzt per `expect.poll`, bis Band und Diagramm zusammenpassen.
+
+**Testergebnisse**
+- TC-37.1 Chromium ✅ (rueckblick.spec 9/9), Prettier ✅; WebKit läuft nur in der CI.
+
+**Probleme / Offene Punkte**
+- MSI-Build war trotz roter E2E grün (0.3.94).
+
+**Nächste Schritte**
+- Nach Freigabe Issue anlegen, pushen, PR direkt gegen `main`.
+
+---
+
 ## 16.12.2026 – MW-36: Rückblick – Spaltenüberschrift an gewählten Vorlauf anpassen
 
 **Bearbeitet:** MW-36 (#75, von Uwe freigegeben), Branch `claude/mw-36-vorlauf-spalte` (auf `main`)
