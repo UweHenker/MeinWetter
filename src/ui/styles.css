@@ -759,6 +759,30 @@ svg.diagramm {
   margin: 0.35rem 0 0.5rem;
 }
 
+/* MW-27: Rückblick-Diagramm in echten Pixeln (gemessene Breite), mit Y-Achsen */
+.rueckblick-diagramm {
+  max-width: 64rem;
+}
+
+.diagramm.rueckblick-diagramm svg {
+  width: auto;
+  max-width: none;
+}
+
+.rueckblick-diagramm .achsenlinie {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.rueckblick-diagramm .titel {
+  font-weight: 600;
+}
+
+.rueckblick-diagramm .hinweis-text {
+  opacity: 0.6;
+}
+
 .rueckblick-diagramm .linie-vorhersage {
   fill: none;
   stroke: #d9480f;
