@@ -365,3 +365,13 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
 | TC-37.1 | E2E | TC-34.2 in Chromium und iPhone/WebKit (CI) | Test wartet, bis das Tagesband die gemessene Diagrammbreite hat, und ist in beiden Projekten grün | ✅ Chromium 16.12.2026, WebKit in CI offen |
+
+## MW-38 – Temperaturkurve der Vorhersage glätten (Issue folgt)
+
+| ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| TC-38.1 | Unit | `glatterPfad`/`glatterWert` mit 6 Punkten | Kurve geht durch jeden Stundenwert, Pfad besteht nur aus Bézier-Stücken (`C`), keine Strecken | ✅ 18.12.2026 |
+| TC-38.2 | Unit | Reihe mit Spitzen, Plateaus und Tiefpunkten | Kurve bleibt zwischen zwei Stunden immer zwischen deren Werten (kein Überschießen), Hoch-/Tiefpunkte und Plateaus waagerecht | ✅ 18.12.2026 |
+| TC-38.3 | Unit | Gerade, zwei Punkte, leer, ein Punkt, x außerhalb | Gerade bleibt Gerade, zwei Punkte = Strecke, Randfälle ohne Fehler | ✅ 18.12.2026 |
+| TC-38.4 | E2E | Vorhersage mit Fixture, 1600 px | Temperaturlinie als glatte Kurve, Jetzt-Punkt sichtbar; TC-26.1 prüft, dass er auf der Kurve liegt | ✅ Chromium 18.12.2026 |
+| TC-38.5 | Manuell | Vorhersage auf iPhone und Windows ansehen | Linie ohne Knicke, Lücken bei fehlenden Werten bleiben | ⬜ |

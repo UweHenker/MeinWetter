@@ -175,14 +175,17 @@ describe('Vorhersage-Ansicht', () => {
     const kreis = punkt.querySelector('circle')!;
     expect(Number(kreis.getAttribute('cx'))).toBeCloseTo(spaltenMitte(0) + SPALTE / 2, 5);
     expect(punkt).toHaveTextContent(/^Jetzt -?\d+,\d °C$/);
-    // Der Punkt liegt auf der Linie: y zwischen den y-Werten der ersten beiden Punkte.
+    // Der Punkt liegt auf der (seit MW-38 glatten) Linie: y zwischen den y-Werten der ersten
+    // beiden Stundenpunkte (Anfang M und Ende des ersten C-Stücks).
     const d0 = document.querySelector('svg.diagramm path.linie')!.getAttribute('d')!;
-    const [p0, p1] = d0
-      .split(/[ML ]+/)
+    const zahlen = d0
+      .split(/[MC ]+/)
       .filter(Boolean)
       .map((p) => Number(p.split(',')[1]));
+    const [p0, p1] = [zahlen[0]!, zahlen[3]!];
     const cy = Number(kreis.getAttribute('cy'));
-    expect(cy).toBeCloseTo((p0! + p1!) / 2, 0);
+    expect(cy).toBeGreaterThanOrEqual(Math.min(p0, p1) - 0.1);
+    expect(cy).toBeLessThanOrEqual(Math.max(p0, p1) + 0.1);
   });
 
   it('TC-30.4: Kacheln nach Sonnenuntergang zeigen kein Sonnensymbol (Fixture: 19–23 Uhr klar bis teils bewölkt)', async () => {
