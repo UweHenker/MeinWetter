@@ -6,7 +6,7 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ## 18.12.2026 – MW-38: Temperaturkurve der Vorhersage glätten
 
-**Bearbeitet:** MW-38 (Issue nach Freigabe), Branch `claude/project-thread-80g32c` (auf `main`)
+**Bearbeitet:** MW-38 (#82, von Uwe freigegeben), Branch `claude/project-thread-80g32c` (auf `main`)
 
 **Erledigt**
 - Neues Modul `src/core/glaettung.ts`: monotone kubische Interpolation nach Steffen. Die Kurve geht durch jeden Stundenwert und schießt nie darüber hinaus, Höchst- und Tiefstwerte bleiben echt.
@@ -21,7 +21,7 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 - TC-38.5 manuell auf iPhone/Windows.
 
 **Nächste Schritte**
-- Nach Freigabe Issue anlegen, pushen, PR direkt gegen `main`.
+- PR direkt gegen `main`, danach TC-38.5 manuell prüfen.
 
 ---
 
