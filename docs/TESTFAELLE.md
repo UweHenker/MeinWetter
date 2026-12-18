@@ -366,7 +366,7 @@ Status: ⬜ offen · ✅ bestanden · ❌ fehlgeschlagen
 |---|---|---|---|---|
 | TC-37.1 | E2E | TC-34.2 in Chromium und iPhone/WebKit (CI) | Test wartet, bis das Tagesband die gemessene Diagrammbreite hat, und ist in beiden Projekten grün | ✅ Chromium 16.12.2026, WebKit in CI offen |
 
-## MW-38 – Temperaturkurve der Vorhersage glätten (Issue folgt)
+## MW-38 – Temperaturkurve der Vorhersage glätten ([#82](https://github.com/UweHenker/MeinWetter/issues/82))
 
 | ID | Art | Schritte / Eingabe | Erwartetes Ergebnis | Status |
 |---|---|---|---|---|
