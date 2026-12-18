@@ -6,6 +6,7 @@ import {
   type WindEinheit,
 } from '../../core/einstellungen';
 import { formatNumber } from '../../core/format';
+import { glatterPfad, glatterWert, type Punkt } from '../../core/glaettung';
 import type { VorhersageStunde } from '../../core/vorhersage';
 
 /**
@@ -68,8 +69,9 @@ export function skalen(
 
 /**
  * MW-26: Position der aktuellen Uhrzeit auf der Temperaturkurve. Liegt `jetzt` zwischen der ersten
- * und zweiten Spalte, wird linear zwischen beiden Zeitpunkten und Temperaturen interpoliert
- * (funktioniert auch im 2- oder 3-Stunden-Raster). Ohne Temperatur an diesen Stellen: `null`.
+ * und zweiten Spalte, wird der Anteil linear aus den Zeitpunkten bestimmt (funktioniert auch im
+ * 2- oder 3-Stunden-Raster). Die Temperatur kommt seit MW-38 von der geglätteten Kurve, damit der
+ * Punkt auf der Linie liegt. Ohne Temperatur an der ersten Stelle: `null`.
  */
 export function jetztPunkt(
   stunden: readonly VorhersageStunde[],
@@ -84,8 +86,26 @@ export function jetztPunkt(
   const ta = temp(a);
   const tb = temp(b);
   if (ta === null) return null;
-  const t = tb === null ? ta : ta + (tb - ta) * anteil;
+  const t = tb === null ? ta : glatterWert(kurvenStueck(stunden, temp, 0), anteil)!;
   return { x: spaltenMitte(0) + anteil * SPALTE, t, anteil };
+}
+
+/**
+ * Zusammenhängendes Stück der Temperaturkurve ab Spalte `start` bis zum ersten fehlenden Wert,
+ * als Punkte (x = Spaltenindex, y = Temperatur).
+ */
+function kurvenStueck(
+  stunden: readonly VorhersageStunde[],
+  temp: (s: VorhersageStunde) => number | null,
+  start: number,
+): Punkt[] {
+  const punkte: Punkt[] = [];
+  for (let i = start; i < stunden.length; i++) {
+    const t = temp(stunden[i]!);
+    if (t === null) break;
+    punkte.push({ x: i, y: t });
+  }
+  return punkte;
 }
 
 /**
@@ -111,19 +131,20 @@ export function Diagramm({
   const x = spaltenMitte;
   const punkt = jetzt === undefined ? null : jetztPunkt(stunden, jetzt, sk.temp);
 
-  // Fehlende Werte unterbrechen die Linie statt als 0 zu zählen.
+  // Fehlende Werte unterbrechen die Linie statt als 0 zu zählen. MW-38: Jedes Stück wird als glatte
+  // Kurve gezeichnet, die durch alle Stundenwerte geht und nicht über sie hinausschießt.
   const segmente: string[] = [];
-  let aktuell = '';
+  let aktuell: Punkt[] = [];
   stunden.forEach((s, i) => {
     const t = sk.temp(s);
     if (t === null) {
-      if (aktuell) segmente.push(aktuell);
-      aktuell = '';
+      if (aktuell.length) segmente.push(glatterPfad(aktuell));
+      aktuell = [];
     } else {
-      aktuell += `${aktuell ? ' L' : 'M'}${x(i).toFixed(1)},${sk.yT(t).toFixed(1)}`;
+      aktuell.push({ x: x(i), y: sk.yT(t) });
     }
   });
-  if (aktuell) segmente.push(aktuell);
+  if (aktuell.length) segmente.push(glatterPfad(aktuell));
 
   const beschreibung =
     `Temperatur zwischen ${formatNumber(sk.tMin, 1)} und ${formatNumber(sk.tMax, 1)} ${tEinheit}, ` +

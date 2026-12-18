@@ -4,6 +4,27 @@ Neueste Einträge oben. Pro Arbeitssitzung ein Eintrag nach der Vorlage am Ende.
 
 ---
 
+## 18.12.2026 – MW-38: Temperaturkurve der Vorhersage glätten
+
+**Bearbeitet:** MW-38 (#82, von Uwe freigegeben), Branch `claude/project-thread-80g32c` (auf `main`)
+
+**Erledigt**
+- Neues Modul `src/core/glaettung.ts`: monotone kubische Interpolation nach Steffen. Die Kurve geht durch jeden Stundenwert und schießt nie darüber hinaus, Höchst- und Tiefstwerte bleiben echt.
+- Vorhersage-Diagramm zeichnet die Temperatur als glatte Kurve statt als Polygonzug; Lücken bei fehlenden Werten bleiben.
+- Jetzt-Punkt (MW-26) nimmt die Temperatur von der geglätteten Kurve und liegt damit weiter auf der Linie.
+- Rückblick-Diagramm unverändert.
+
+**Testergebnisse**
+- TC-38.1–38.4 ✅, Unit 266/266, E2E Chromium 50/50, Lint, Prettier, Typecheck ✅.
+
+**Probleme / Offene Punkte**
+- TC-38.5 manuell auf iPhone/Windows.
+
+**Nächste Schritte**
+- PR direkt gegen `main`, danach TC-38.5 manuell prüfen.
+
+---
+
 ## 16.12.2026 – MW-37: E2E-Test TC-34.2 unter WebKit stabilisieren
 
 **Bearbeitet:** MW-37 (#80, Folge aus MW-34), Branch `claude/mw-37-tagesband-test` (auf `main`)

@@ -153,6 +153,20 @@ test('TC-26.3: Jetzt-Punkt liegt zwischen den Kacheln 15:00 und 16:00 (Uhr 15:30
   await expect(page.getByTestId('jetzt-punkt')).toContainText('Jetzt');
 });
 
+test('TC-38.4: Temperaturkurve der Vorhersage ist glatt, Jetzt-Punkt liegt auf ihr', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await vorbereiten(page);
+  await page.goto('/');
+  await expect(page.getByTestId('stunde')).toHaveCount(48);
+  const d = (await page.locator('svg.diagramm path.linie').first().getAttribute('d'))!;
+  expect(d).toMatch(/^M[\d.]+,[\d.]+ C/);
+  expect(d).not.toMatch(/L/);
+  await expect(page.getByTestId('jetzt-punkt')).toBeVisible();
+  await page.locator('.stundenrahmen').screenshot({ path: 'test-results/tc-38-kurve.png' });
+});
+
 test('TC-29.1: Tagesliste endet rechtsbündig an der rechten Y-Achse (Raster 3 h, breites Fenster)', async ({
   page,
 }) => {
